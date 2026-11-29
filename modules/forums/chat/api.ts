@@ -54,20 +54,24 @@ function readMessages(response: AxiosResponse): MessagePage {
   return { items, has_more: hasMore };
 }
 
+/**
+ * Messages and read use `/groups/{groupId}/...`.
+ * The nested `/forums/{forumId}/groups/{groupId}/...` route passes the forum id
+ * into the group argument, so the API looks up a group that does not exist.
+ */
 export async function getGroupMessages(
-  forumId: string,
+  _forumId: string,
   groupId: string,
   beforeId?: string,
 ) {
-  const response = await forumClient.get(
-    `/forums/${forumId}/groups/${groupId}/messages`,
-    { params: { limit: 30, before_id: beforeId || undefined } },
-  );
+  const response = await forumClient.get(`/groups/${groupId}/messages`, {
+    params: { limit: 30, before_id: beforeId || undefined },
+  });
   return readMessages(response);
 }
 
 export async function sendGroupMessage(
-  forumId: string,
+  _forumId: string,
   groupId: string,
   input: SendMessageInput,
 ) {
@@ -78,15 +82,12 @@ export async function sendGroupMessage(
   if (input.duration_seconds) {
     body.append("duration_seconds", input.duration_seconds);
   }
-  const response = await forumClient.post(
-    `/forums/${forumId}/groups/${groupId}/messages`,
-    body,
-  );
+  const response = await forumClient.post(`/groups/${groupId}/messages`, body);
   return readPayload<ChatMessage>(response);
 }
 
-export async function markGroupRead(forumId: string, groupId: string) {
-  await forumClient.post(`/forums/${forumId}/groups/${groupId}/read`);
+export async function markGroupRead(_forumId: string, groupId: string) {
+  await forumClient.post(`/groups/${groupId}/read`);
 }
 
 export async function getChatAnnouncements(forumId: string) {
