@@ -1,0 +1,513 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  FileText,
+  Loader2,
+  Mic,
+  Paperclip,
+  Send,
+  Smile,
+  Users,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { formatDuration, formatNumber } from "../utils/format";
+import { useGroupMessages, useMarkGroupRead, useSendMessage } from "./hooks";
+import { formatChatTime, isSameDay, isToday } from "./time";
+import type { ChatAttachment, ChatGroup, ChatMessage } from "./types";
+
+const EMOJIS = ["😀", "😂", "❤️", "👍", "🙏", "🔥", "🎉", "✅"];
+const IMAGE_LIMIT = 10 * 1024 * 1024;
+const FILE_LIMIT = 20 * 1024 * 1024;
+
+function previewKind(
+  type: string | undefined,
+  labels: { image: string; voice: string; file: string },
+) {
+  if (type === "image") return labels.image;
+  if (type === "voice") return labels.voice;
+  if (type === "file") return labels.file;
+  return "";
+}
+
+function AttachmentView({
+  attachment,
+  mine,
+}: {
+  attachment: ChatAttachment;
+  mine: boolean;
+}) {
+  if (attachment.type === "image" || attachment.mime_type?.startsWith("image/")) {
+    return (
+      <a href={attachment.url} target="_blank" rel="noreferrer">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={attachment.url}
+          alt={attachment.name || ""}
+          className="max-h-52 w-full rounded-xl object-cover"
+        />
+      </a>
+    );
+  }
+
+  if (attachment.type === "voice" || attachment.mime_type?.startsWith("audio/")) {
+    return <audio controls src={attachment.url} className="h-9 max-w-full" />;
+  }
+
+  return (
+    <a
+      href={attachment.url}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs underline",
+        mine ? "bg-white/15" : "bg-muted",
+      )}
+    >
+      <FileText className="size-4 shrink-0" />
+      <span className="truncate">{attachment.name || attachment.url}</span>
+    </a>
+  );
+}
+
+export default function GroupChatView({
+  forumId,
+  group,
+  userId,
+  onBack,
+}: {
+  forumId: string;
+  group: ChatGroup;
+  userId: string;
+  onBack: () => void;
+}) {
+  const t = useTranslations("Forums");
+  const locale = useLocale();
+  const scroller = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordingStream = useRef<MediaStream | null>(null);
+  const loadingOlder = useRef(false);
+  const chunks = useRef<Blob[]>([]);
+  const startedAt = useRef(0);
+  const stickToBottom = useRef(true);
+  const didInitialScroll = useRef(false);
+  const preserveHeight = useRef<number | null>(null);
+
+  const [text, setText] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+
+  const messagesQuery = useGroupMessages(forumId, group.id);
+  const send = useSendMessage(forumId, group.id);
+  const markRead = useMarkGroupRead(forumId, group.id);
+  const canSend = group.access?.can_send !== false && !group.is_locked;
+  const allowed = new Set(
+    group.access?.allowed_message_types ?? ["text", "image", "voice", "file"],
+  );
+
+  const messages = useMemo(
+    () =>
+      [...(messagesQuery.data?.pages ?? [])]
+        .reverse()
+        .flatMap((page) => page.items),
+    [messagesQuery.data],
+  );
+
+  useEffect(() => {
+    didInitialScroll.current = false;
+    markRead.mutate();
+    // Reset the unread badge when this chat opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [forumId, group.id]);
+
+  useEffect(() => {
+    return () => {
+      const active = recorder.current;
+      if (active && active.state !== "inactive") {
+        active.onstop = null;
+        active.stop();
+      }
+      recordingStream.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    if (preserveHeight.current != null) {
+      el.scrollTop = el.scrollHeight - preserveHeight.current;
+      preserveHeight.current = null;
+      return;
+    }
+    if (!didInitialScroll.current && messages.length > 0) {
+      el.scrollTop = el.scrollHeight;
+      didInitialScroll.current = true;
+      return;
+    }
+    if (stickToBottom.current) el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
+
+  function onScroll() {
+    const el = scroller.current;
+    if (!el) return;
+    stickToBottom.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (
+      el.scrollTop < 48 &&
+      messagesQuery.hasNextPage &&
+      !messagesQuery.isFetchingNextPage &&
+      !loadingOlder.current
+    ) {
+      loadingOlder.current = true;
+      preserveHeight.current = el.scrollHeight;
+      messagesQuery.fetchNextPage().finally(() => {
+        loadingOlder.current = false;
+      });
+    }
+  }
+
+  function failSend() {
+    toast.error(t("chat.sendFailed"));
+  }
+
+  function submitText() {
+    const body = text.trim();
+    if (!body || send.isPending) return;
+    stickToBottom.current = true;
+    send.mutate(
+      { type: "text", body },
+      {
+        onSuccess: () => setText(""),
+        onError: failSend,
+      },
+    );
+  }
+
+  function submitFile(file: File) {
+    const isImage = file.type.startsWith("image/");
+    const isAudio = file.type.startsWith("audio/");
+    if (isImage && !allowed.has("image")) return;
+    if (!isImage && !isAudio && !allowed.has("file")) return;
+    if (isImage && file.size > IMAGE_LIMIT) {
+      toast.error(t("chat.fileTooLarge"));
+      return;
+    }
+    if (!isImage && file.size > FILE_LIMIT) {
+      toast.error(t("chat.fileTooLarge"));
+      return;
+    }
+    const caption = text.trim();
+    stickToBottom.current = true;
+    if (isImage) {
+      send.mutate(
+        { type: "image", attachment: file, body: caption || undefined },
+        { onSuccess: () => setText(""), onError: failSend },
+      );
+      return;
+    }
+    send.mutate(
+      { type: "file", attachment: file, body: caption || undefined },
+      { onSuccess: () => setText(""), onError: failSend },
+    );
+  }
+
+  async function toggleRecording() {
+    if (!allowed.has("voice") || send.isPending) return;
+    const active = recorder.current;
+    if (active && active.state === "recording") {
+      active.stop();
+      setRecording(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStream.current = stream;
+      const mime = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+      const rec = new MediaRecorder(stream, { mimeType: mime });
+      chunks.current = [];
+      startedAt.current = Date.now();
+      rec.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.current.push(event.data);
+      };
+      rec.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(chunks.current, { type: mime });
+        if (blob.size === 0) return;
+        if (blob.size > FILE_LIMIT) {
+          toast.error(t("chat.fileTooLarge"));
+          return;
+        }
+        const extension = mime.includes("webm") ? "webm" : "m4a";
+        const file = new File([blob], `voice.${extension}`, { type: mime });
+        const seconds = Math.max(
+          1,
+          Math.round((Date.now() - startedAt.current) / 1000),
+        );
+        stickToBottom.current = true;
+        send.mutate(
+          {
+            type: "voice",
+            attachment: file,
+            duration_seconds: formatDuration(seconds) || "0:01",
+          },
+          { onError: failSend },
+        );
+      };
+      rec.start();
+      recorder.current = rec;
+      setRecording(true);
+    } catch {
+      toast.error(t("chat.micDenied"));
+    }
+  }
+
+  const showName = group.show_name_in_chat !== false;
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-3 border-b border-border px-3 py-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
+          <Users className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1 text-start">
+          <h2 className="truncate text-base font-bold">{group.name}</h2>
+          <p className="text-xs text-muted-foreground">
+            {t("chat.membersCount", {
+              count: formatNumber(group.members_count ?? 0, locale),
+            })}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={t("chat.back")}
+          className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+        >
+          <ChevronLeft className="size-5 ltr:rotate-180" />
+        </button>
+      </header>
+
+      <div
+        ref={scroller}
+        onScroll={onScroll}
+        className="flex flex-1 flex-col gap-2 overflow-y-auto bg-muted/30 px-3 py-3"
+      >
+        {messagesQuery.isLoading && (
+          <div className="flex flex-1 items-center justify-center text-muted-foreground">
+            <Loader2 className="size-5 animate-spin" />
+          </div>
+        )}
+        {messagesQuery.isError && !messagesQuery.isLoading && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+            <p>{t("chat.loadFailed")}</p>
+            <button
+              type="button"
+              onClick={() => messagesQuery.refetch()}
+              className="font-medium text-primary"
+            >
+              {t("chat.retry")}
+            </button>
+          </div>
+        )}
+        {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
+          <p className="m-auto text-sm text-muted-foreground">{t("chat.noMessages")}</p>
+        )}
+
+        {messages.map((message, index) => {
+          const previous = messages[index - 1];
+          const showDay =
+            !previous || !isSameDay(previous.created_at, message.created_at);
+          return (
+            <div key={message.id} className="flex flex-col gap-2">
+              {showDay && (
+                <span className="mx-auto rounded-full bg-background px-3 py-1 text-[11px] text-muted-foreground">
+                  {isToday(message.created_at)
+                    ? t("chat.today")
+                    : formatChatTime(message.created_at, locale)}
+                </span>
+              )}
+              <MessageBubble
+                message={message}
+                mine={message.sender?.id === userId}
+                showName={showName}
+                locale={locale}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {canSend ? (
+        <div className="relative border-t border-border bg-background p-2">
+          {emojiOpen && (
+            <div className="absolute bottom-16 start-14 z-10 flex gap-1 rounded-xl border border-border bg-background p-2 shadow-md">
+              {EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="rounded-md px-1 text-lg hover:bg-accent"
+                  onClick={() => {
+                    setText((current) => current + emoji);
+                    setEmojiOpen(false);
+                  }}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex items-end gap-2">
+            {(allowed.has("image") || allowed.has("file")) && (
+              <button
+                type="button"
+                aria-label={t("chat.file")}
+                onClick={() => fileRef.current?.click()}
+                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+              >
+                <Paperclip className="size-4" />
+              </button>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              accept={
+                allowed.has("image") && allowed.has("file")
+                  ? "image/*,*/*"
+                  : allowed.has("image")
+                    ? "image/*"
+                    : "*/*"
+              }
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) submitFile(file);
+              }}
+            />
+            <textarea
+              value={recording ? "" : text}
+              readOnly={recording}
+              rows={1}
+              placeholder={recording ? t("chat.recording") : t("chat.writeMessage")}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  submitText();
+                }
+              }}
+              className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl border border-border bg-sidebar px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
+            />
+            <button
+              type="button"
+              aria-label="emoji"
+              onClick={() => setEmojiOpen((open) => !open)}
+              className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+            >
+              <Smile className="size-4" />
+            </button>
+            {text.trim() ? (
+              <button
+                type="button"
+                onClick={submitText}
+                disabled={send.isPending}
+                className="flex size-10 items-center justify-center rounded-full bg-primary text-white disabled:opacity-60"
+              >
+                {send.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Send className="size-4 rtl:rotate-180" />
+                )}
+              </button>
+            ) : (
+              allowed.has("voice") && (
+                <button
+                  type="button"
+                  onClick={toggleRecording}
+                  aria-label={t("chat.voice")}
+                  className={cn(
+                    "flex size-10 items-center justify-center rounded-full text-white",
+                    recording ? "bg-destructive" : "bg-primary",
+                  )}
+                >
+                  <Mic className="size-4" />
+                </button>
+              )
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground">
+          {t("chat.readOnly")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function MessageBubble({
+  message,
+  mine,
+  showName,
+  locale,
+}: {
+  message: ChatMessage;
+  mine: boolean;
+  showName: boolean;
+  locale: string;
+}) {
+  const t = useTranslations("Forums");
+  const attachments = message.attachments ?? [];
+        const fallback = previewKind(message.type, {
+          image: t("chat.image"),
+          voice: t("chat.voice"),
+          file: t("chat.file"),
+        });
+
+  return (
+    <div className={cn("flex w-full", mine ? "justify-end" : "justify-start")}>
+      <div
+        className={cn(
+          "flex max-w-[80%] flex-col gap-1 rounded-2xl px-3 py-2 text-sm",
+          mine
+            ? "rounded-ee-md bg-primary text-white"
+            : "rounded-es-md border border-border bg-background text-foreground",
+        )}
+      >
+        {!mine && showName && message.sender?.name && (
+          <span className="text-xs font-semibold text-primary">
+            {message.sender.name}
+          </span>
+        )}
+        {attachments.map((attachment) => (
+          <AttachmentView key={attachment.id} attachment={attachment} mine={mine} />
+        ))}
+        {message.body && (
+          <p className="whitespace-pre-wrap break-words">{message.body}</p>
+        )}
+        {!message.body && attachments.length === 0 && fallback && (
+          <p>{fallback}</p>
+        )}
+        {message.type === "voice" && message.duration_seconds && (
+          <span className={cn("text-[11px]", mine ? "text-white/80" : "text-muted-foreground")}>
+            {String(message.duration_seconds)}
+          </span>
+        )}
+        <span
+          className={cn(
+            "text-[10px]",
+            mine ? "text-white/70" : "text-muted-foreground",
+          )}
+        >
+          {formatChatTime(message.created_at, locale)}
+        </span>
+      </div>
+    </div>
+  );
+}

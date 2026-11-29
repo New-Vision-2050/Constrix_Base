@@ -1,0 +1,122 @@
+/** Employee chat shapes. These follow the mobile forum API, not the management screens. */
+
+export type ChatSender = { id: string; name: string };
+
+export type ChatLastMessage = {
+  id?: string;
+  group_id?: string;
+  group_name?: string;
+  type?: string;
+  preview?: string | null;
+  sender?: ChatSender | null;
+  created_at?: string | null;
+};
+
+export type ChatForum = {
+  id: string;
+  name: string;
+  description?: string | null;
+  logo_url?: string | null;
+  unread_count?: number;
+  groups_count?: number;
+  last_message?: ChatLastMessage | null;
+};
+
+export type GroupAccess = {
+  group_id?: string;
+  is_member?: boolean;
+  my_role?: "admin" | "member" | null;
+  can_read?: boolean;
+  can_send?: boolean;
+  allowed_message_types?: Array<"text" | "image" | "voice" | "file">;
+  can_manage?: boolean;
+};
+
+export type ChatGroup = {
+  id: string;
+  forum_id?: string;
+  name: string;
+  description?: string | null;
+  icon_url?: string | null;
+  members_count?: number;
+  unread_count?: number;
+  is_locked?: boolean;
+  show_name_in_chat?: boolean;
+  last_message?: ChatLastMessage | null;
+  access?: GroupAccess;
+};
+
+/** Role flags from GET /forums, overview, and access. A button is shown only when its flag is true. */
+export type ForumCapabilities = {
+  can_create: boolean;
+  can_update: boolean;
+  can_archive: boolean;
+  can_restore: boolean;
+  can_manage_members: boolean;
+  can_manage_admins: boolean;
+  can_create_groups: boolean;
+  can_update_groups: boolean;
+  can_delete_groups: boolean;
+  can_archive_groups: boolean;
+  can_restore_groups: boolean;
+  can_publish_announcements: boolean;
+  can_delete_announcements: boolean;
+  can_review_reports: boolean;
+};
+
+export type ForumHome = {
+  forum: {
+    id: string;
+    name: string;
+    description?: string | null;
+    logo_url?: string | null;
+  };
+  capabilities?: ForumCapabilities;
+  announcements?: { unread_count?: number; latest?: unknown };
+  my_groups?: ChatGroup[];
+  other_groups?: ChatGroup[];
+};
+
+export type ChatAttachment = {
+  id: number | string;
+  url: string;
+  name?: string;
+  mime_type?: string;
+  type?: "image" | "file" | "voice";
+  size?: number;
+};
+
+export type ChatMessage = {
+  id: string;
+  forum_id?: string;
+  group_id?: string;
+  type: "text" | "image" | "voice" | "file" | string;
+  body?: string | null;
+  duration_seconds?: string | number | null;
+  sender: ChatSender;
+  attachments?: ChatAttachment[];
+  created_at: string;
+};
+
+export type MessagePage = {
+  items: ChatMessage[];
+  has_more: boolean;
+};
+
+export type ChatAnnouncement = {
+  id: string;
+  title: string;
+  body?: string | null;
+  status?: string;
+  author?: ChatSender | null;
+  attachments?: ChatAttachment[];
+  is_read?: boolean;
+  created_at: string;
+};
+
+export type SendMessageInput = {
+  type: "text" | "image" | "voice" | "file";
+  body?: string;
+  attachment?: File;
+  duration_seconds?: string;
+};
