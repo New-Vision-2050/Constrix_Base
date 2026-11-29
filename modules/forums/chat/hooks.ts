@@ -1,0 +1,134 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { forumKeys } from "../query-keys";
+import {
+  getChatAnnouncements,
+  getForumHome,
+  getGroupMessages,
+  getVisibleForums,
+  markAnnouncementsRead,
+  markGroupRead,
+  sendGroupMessage,
+} from "./api";
+import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
+
+export function useVisibleForums() {
+  return useQuery({
+    queryKey: forumKeys.visibleForums(),
+    queryFn: getVisibleForums,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useForumHome(forumId: string, enabled = true) {
+  return useQuery({
+    queryKey: forumKeys.overview(forumId),
+    queryFn: () => getForumHome(forumId),
+    enabled: Boolean(forumId) && enabled,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useGroupMessages(forumId: string, groupId: string) {
+  return useInfiniteQuery({
+    queryKey: forumKeys.chatMessages(forumId, groupId),
+    queryFn: ({ pageParam }) =>
+      getGroupMessages(forumId, groupId, pageParam as string | undefined),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => {
+      if (!last.has_more || last.items.length === 0) return undefined;
+      return last.items[0]?.id;
+    },
+    enabled: Boolean(forumId && groupId),
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function appendChatMessage(
+  current: InfiniteData<MessagePage> | undefined,
+  message: ChatMessage,
+): InfiniteData<MessagePage> {
+  if (!message?.id) return current ?? { pages: [], pageParams: [] };
+  if (!current || current.pages.length === 0) {
+    return {
+      pages: [{ items: [message], has_more: false }],
+      pageParams: [undefined],
+    };
+  }
+  const already = current.pages.some((page) =>
+    page.items.some((item) => item.id === message.id),
+  );
+  if (already) return current;
+  const [latest, ...older] = current.pages;
+  return {
+    ...current,
+    pages: [{ ...latest, items: [...latest.items, message] }, ...older],
+  };
+}
+
+export function dropChatMessage(
+  current: InfiniteData<MessagePage> | undefined,
+  messageId: string,
+) {
+  if (!current) return current;
+  return {
+    ...current,
+    pages: current.pages.map((page) => ({
+      ...page,
+      items: page.items.filter((item) => item.id !== messageId),
+    })),
+  };
+}
+
+export function useSendMessage(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SendMessageInput) =>
+      sendGroupMessage(forumId, groupId, input),
+    onSuccess: (message) => {
+      if (!message?.id) {
+        queryClient.invalidateQueries({
+          queryKey: forumKeys.chatMessages(forumId, groupId),
+        });
+        return;
+      }
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => appendChatMessage(current, message),
+      );
+    },
+  });
+}
+
+export function useMarkGroupRead(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => markGroupRead(forumId, groupId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: forumKeys.visibleForums() });
+      queryClient.invalidateQueries({ queryKey: forumKeys.overview(forumId) });
+    },
+  });
+}
+
+export function useChatAnnouncements(forumId: string) {
+  return useQuery({
+    queryKey: forumKeys.chatAnnouncements(forumId),
+    queryFn: () => getChatAnnouncements(forumId),
+    enabled: Boolean(forumId),
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useMarkAnnouncementsRead(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => markAnnouncementsRead(forumId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: forumKeys.chatAnnouncements(forumId),
+      });
+      queryClient.invalidateQueries({ queryKey: forumKeys.overview(forumId) });
+      queryClient.invalidateQueries({ queryKey: forumKeys.visibleForums() });
+    },
+  });
+}

@@ -44,4 +44,11 @@ export const forumKeys = {
   managements: (branchId?: string) =>
     [...root, "managements", branchId ?? "all"] as const,
   projects: [...root, "projects"] as const,
+
+  visibleForums: () => [...root, "visible"] as const,
+  overview: (forumId: string) => [...root, forumId, "overview"] as const,
+  chatMessages: (forumId: string, groupId: string) =>
+    [...root, forumId, groupId, "chat-messages"] as const,
+  chatAnnouncements: (forumId: string) =>
+    [...root, forumId, "chat-announcements"] as const,
 };

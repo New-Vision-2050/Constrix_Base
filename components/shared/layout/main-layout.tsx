@@ -11,6 +11,7 @@ import { useSidebarStore } from "@/store/useSidebarStore";
 import { UserRoleType } from "@/app/[locale]/(main)/client-profile/[id]/types";
 import { MobileDrawer } from "./mobile-drawer";
 import AppFooter from "./app-footer";
+import ForumChatWidget from "@/modules/forums/chat/ForumChatWidget";
 
 export default function MainLayout({
   children,
@@ -108,6 +109,7 @@ export default function MainLayout({
           <AppFooter />
         </SidebarInset>
       </SidebarProvider>
+      <ForumChatWidget />
     </main>
   );
 }

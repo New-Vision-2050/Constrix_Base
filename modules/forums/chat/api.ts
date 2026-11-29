@@ -1,0 +1,106 @@
+import type { AxiosResponse } from "axios";
+import { forumClient, readList, readPayload } from "../api/client";
+import { readCapabilities } from "./capabilities";
+import type {
+  ChatAnnouncement,
+  ChatForum,
+  ChatMessage,
+  ForumCapabilities,
+  ForumHome,
+  MessagePage,
+  SendMessageInput,
+} from "./types";
+
+export async function getVisibleForums() {
+  const response = await forumClient.get("/forums", {
+    params: { scope: "visible", per_page: 50 },
+  });
+  return {
+    ...readList<ChatForum>(response),
+    capabilities: readCapabilities(response.data?.capabilities),
+  };
+}
+
+export async function getForumHome(forumId: string): Promise<ForumHome> {
+  const response = await forumClient.get(`/forums/${forumId}/overview`);
+  const home = readPayload<ForumHome>(response) ?? {
+    forum: { id: forumId, name: "" },
+  };
+  const raw = (home.capabilities ??
+    response.data?.capabilities) as ForumCapabilities | undefined;
+  return { ...home, capabilities: readCapabilities(raw) };
+}
+
+function readMessages(response: AxiosResponse): MessagePage {
+  const data = response?.data ?? {};
+  const payload = data.payload;
+  let items: ChatMessage[] = [];
+  let hasMore = Boolean(data.has_more);
+
+  if (Array.isArray(payload)) {
+    items = payload;
+  } else if (payload && typeof payload === "object") {
+    const record = payload as {
+      messages?: ChatMessage[];
+      data?: ChatMessage[];
+      has_more?: boolean;
+    };
+    if (Array.isArray(record.messages)) items = record.messages;
+    else if (Array.isArray(record.data)) items = record.data;
+    if (typeof record.has_more === "boolean") hasMore = record.has_more;
+  }
+
+  if (data.pagination?.next_page) hasMore = true;
+  return { items, has_more: hasMore };
+}
+
+export async function getGroupMessages(
+  forumId: string,
+  groupId: string,
+  beforeId?: string,
+) {
+  const response = await forumClient.get(
+    `/forums/${forumId}/groups/${groupId}/messages`,
+    { params: { limit: 30, before_id: beforeId || undefined } },
+  );
+  return readMessages(response);
+}
+
+export async function sendGroupMessage(
+  forumId: string,
+  groupId: string,
+  input: SendMessageInput,
+) {
+  const body = new FormData();
+  body.append("type", input.type);
+  if (input.body) body.append("body", input.body);
+  if (input.attachment) body.append("attachment", input.attachment);
+  if (input.duration_seconds) {
+    body.append("duration_seconds", input.duration_seconds);
+  }
+  const response = await forumClient.post(
+    `/forums/${forumId}/groups/${groupId}/messages`,
+    body,
+  );
+  return readPayload<ChatMessage>(response);
+}
+
+export async function markGroupRead(forumId: string, groupId: string) {
+  await forumClient.post(`/forums/${forumId}/groups/${groupId}/read`);
+}
+
+export async function getChatAnnouncements(forumId: string) {
+  const response = await forumClient.get(
+    `/forums/${forumId}/announcements`,
+    { params: { per_page: 30 } },
+  );
+  const list = readList<ChatAnnouncement>(response);
+  return {
+    ...list,
+    unread_count: Number(response.data?.unread_count ?? 0),
+  };
+}
+
+export async function markAnnouncementsRead(forumId: string) {
+  await forumClient.post(`/forums/${forumId}/announcements/read`, {});
+}
