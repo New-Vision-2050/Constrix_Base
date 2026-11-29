@@ -7,6 +7,8 @@ import {
   Loader2,
   Mic,
   Paperclip,
+  Pause,
+  Play,
   Send,
   Smile,
   Users,
@@ -33,13 +35,150 @@ function previewKind(
   return "";
 }
 
+const AUDIO_NAME = /\.(m4a|aac|mp3|ogg|wav|webm|caf|mp4)$/i;
+
+function isVoiceAttachment(messageType: string, attachment: ChatAttachment) {
+  if (messageType === "voice" || attachment.type === "voice") return true;
+  const mime = attachment.mime_type ?? "";
+  if (mime.startsWith("audio/")) return true;
+  if (mime === "video/webm") return true;
+  return AUDIO_NAME.test(attachment.name ?? "");
+}
+
+function voiceClock(value: string | number | null | undefined) {
+  if (typeof value === "number" || (typeof value === "string" && /^\d+(\.\d+)?$/.test(value))) {
+    return formatDuration(Number(value));
+  }
+  if (typeof value === "string" && value.includes(":")) return value;
+  return "";
+}
+
+/** One voice plays at a time. A second tap pauses it, and it never leaves the chat. */
+let activeVoice: HTMLAudioElement | null = null;
+
+function VoicePlayer({
+  src,
+  duration,
+  mine,
+}: {
+  src: string;
+  duration?: string | number | null;
+  mine: boolean;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [label, setLabel] = useState(voiceClock(duration));
+
+  useEffect(() => {
+    const audio = new Audio(src);
+    audio.preload = "metadata";
+    audioRef.current = audio;
+
+    const onTime = () => {
+      if (audio.duration) setProgress(audio.currentTime / audio.duration);
+    };
+    const onMeta = () => {
+      if (!voiceClock(duration) && Number.isFinite(audio.duration)) {
+        setLabel(formatDuration(audio.duration));
+      }
+    };
+    const onEnd = () => {
+      setPlaying(false);
+      setProgress(0);
+      if (activeVoice === audio) activeVoice = null;
+    };
+    const onPause = () => setPlaying(false);
+    audio.addEventListener("timeupdate", onTime);
+    audio.addEventListener("loadedmetadata", onMeta);
+    audio.addEventListener("ended", onEnd);
+    audio.addEventListener("pause", onPause);
+    return () => {
+      audio.pause();
+      audio.removeEventListener("timeupdate", onTime);
+      audio.removeEventListener("loadedmetadata", onMeta);
+      audio.removeEventListener("ended", onEnd);
+      audio.removeEventListener("pause", onPause);
+      if (activeVoice === audio) activeVoice = null;
+    };
+  }, [src, duration]);
+
+  async function toggle() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
+      return;
+    }
+    if (activeVoice && activeVoice !== audio) {
+      activeVoice.pause();
+    }
+    activeVoice = audio;
+    try {
+      await audio.play();
+      setPlaying(true);
+    } catch {
+      try {
+        const response = await fetch(src);
+        const blob = await response.blob();
+        const type =
+          blob.type.startsWith("audio/") || blob.type.startsWith("video/")
+            ? blob.type
+            : "audio/mp4";
+        audio.src = URL.createObjectURL(new Blob([await blob.arrayBuffer()], { type }));
+        await audio.play();
+        setPlaying(true);
+      } catch {
+        setPlaying(false);
+      }
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className="flex w-44 items-center gap-2 text-start"
+    >
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full",
+          mine ? "bg-white/20" : "bg-primary text-white",
+        )}
+      >
+        {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={cn("h-1 overflow-hidden rounded-full", mine ? "bg-white/30" : "bg-primary/20")}>
+          <span
+            className={cn("block h-full", mine ? "bg-white" : "bg-primary")}
+            style={{ width: `${Math.round(progress * 100)}%` }}
+          />
+        </span>
+        <span className={cn("text-[11px]", mine ? "text-white/80" : "text-muted-foreground")}>
+          {label || "0:00"}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function AttachmentView({
   attachment,
   mine,
+  messageType,
+  duration,
 }: {
   attachment: ChatAttachment;
   mine: boolean;
+  messageType: string;
+  duration?: string | number | null;
 }) {
+  if (isVoiceAttachment(messageType, attachment)) {
+    return <VoicePlayer src={attachment.url} duration={duration} mine={mine} />;
+  }
+
   if (attachment.type === "image" || attachment.mime_type?.startsWith("image/")) {
     return (
       <a href={attachment.url} target="_blank" rel="noreferrer">
@@ -51,10 +190,6 @@ function AttachmentView({
         />
       </a>
     );
-  }
-
-  if (attachment.type === "voice" || attachment.mime_type?.startsWith("audio/")) {
-    return <audio controls src={attachment.url} className="h-9 max-w-full" />;
   }
 
   return (
@@ -486,18 +621,19 @@ function MessageBubble({
           </span>
         )}
         {attachments.map((attachment) => (
-          <AttachmentView key={attachment.id} attachment={attachment} mine={mine} />
+          <AttachmentView
+            key={attachment.id}
+            attachment={attachment}
+            mine={mine}
+            messageType={message.type}
+            duration={message.duration_seconds}
+          />
         ))}
-        {message.body && (
+        {message.body && message.type !== "voice" && (
           <p className="whitespace-pre-wrap break-words">{message.body}</p>
         )}
         {!message.body && attachments.length === 0 && fallback && (
           <p>{fallback}</p>
-        )}
-        {message.type === "voice" && message.duration_seconds && (
-          <span className={cn("text-[11px]", mine ? "text-white/80" : "text-muted-foreground")}>
-            {String(message.duration_seconds)}
-          </span>
         )}
         <span
           className={cn(
