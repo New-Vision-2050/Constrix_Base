@@ -243,6 +243,10 @@ export default function GroupChatView({
   const allowed = new Set(
     group.access?.allowed_message_types ?? ["text", "image", "voice", "file"],
   );
+  // Group settings are the source of truth when the access list omitted a type.
+  if (group.allow_images) allowed.add("image");
+  if (group.allow_voice) allowed.add("voice");
+  if (group.allow_files) allowed.add("file");
 
   const messages = useMemo(
     () =>
@@ -499,32 +503,32 @@ export default function GroupChatView({
           )}
           <div className="flex items-end gap-2">
             {(allowed.has("image") || allowed.has("file")) && (
-              <button
-                type="button"
+              <label
                 aria-label={t("chat.file")}
-                onClick={() => fileRef.current?.click()}
-                className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
               >
-                <Paperclip className="size-4" />
-              </button>
+                {send.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Paperclip className="size-4" />
+                )}
+                <input
+                  ref={fileRef}
+                  type="file"
+                  className="sr-only"
+                  accept={
+                    allowed.has("file")
+                      ? undefined
+                      : "image/*"
+                  }
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) submitFile(file);
+                  }}
+                />
+              </label>
             )}
-            <input
-              ref={fileRef}
-              type="file"
-              hidden
-              accept={
-                allowed.has("image") && allowed.has("file")
-                  ? "image/*,*/*"
-                  : allowed.has("image")
-                    ? "image/*"
-                    : "*/*"
-              }
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (file) submitFile(file);
-              }}
-            />
             <textarea
               value={recording ? "" : text}
               readOnly={recording}

@@ -42,6 +42,9 @@ export type ChatGroup = {
   unread_count?: number;
   is_locked?: boolean;
   show_name_in_chat?: boolean;
+  allow_images?: boolean;
+  allow_voice?: boolean;
+  allow_files?: boolean;
   last_message?: ChatLastMessage | null;
   access?: GroupAccess;
 };
