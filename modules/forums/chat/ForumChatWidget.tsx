@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MessagesSquare } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import ForumHomeView from "./ForumHomeView";
 import ForumsListView from "./ForumsListView";
 import GroupChatView from "./GroupChatView";
 import { useForumHome, useVisibleForums } from "./hooks";
+import { setOpenForumGroup } from "./notification-store";
 import { useForumChatRealtime } from "./realtime";
 import type { ChatForum, ChatGroup, ForumCapabilities } from "./types";
 
@@ -46,6 +47,41 @@ export default function ForumChatWidget() {
   const userId = me?.payload?.id ?? "";
   const [open, setOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>({ name: "forums" });
+
+  useEffect(() => {
+    setOpenForumGroup(open && screen.name === "chat" ? screen.group.id : null);
+  }, [open, screen]);
+
+  useEffect(() => {
+    function onOpenNotice(event: Event) {
+      const detail = (event as CustomEvent<{
+        forumId?: string;
+        groupId?: string;
+        kind?: string;
+        title?: string;
+      }>).detail;
+      setOpen(true);
+      if (!detail?.forumId) {
+        setScreen({ name: "forums" });
+        return;
+      }
+      const forum = { id: detail.forumId, name: detail.title || "" };
+      if (detail.groupId) {
+        setScreen({
+          name: "chat",
+          forum,
+          group: { id: detail.groupId, name: detail.title || "" },
+        });
+        return;
+      }
+      setScreen({
+        name: detail.kind === "announcement" ? "announcements" : "forum",
+        forum,
+      });
+    }
+    window.addEventListener("constrix-forum-open", onOpenNotice);
+    return () => window.removeEventListener("constrix-forum-open", onOpenNotice);
+  }, []);
 
   const forumsQuery = useVisibleForums();
   const forumsDenied =

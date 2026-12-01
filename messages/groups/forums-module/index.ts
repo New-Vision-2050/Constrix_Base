@@ -105,6 +105,8 @@ export const forumsModuleMessages = new MessagesGroup({
     saved: _m("Saved", "تم الحفظ"),
     makeAdmin: _m("Admin", "أدمن"),
     makeMember: _m("Member", "عضو"),
+    notifyTitle: _m("Notifications", "الإشعارات"),
+    notifyEmpty: _m("No notifications yet", "لا توجد إشعارات"),
   }),
 
   status: new MessagesGroup({
