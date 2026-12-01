@@ -1,5 +1,5 @@
 import { apiClient } from "@/config/axios-config";
-import { cleanParams } from "./client";
+import { cleanParams, forumClient } from "./client";
 import type { EmployeeOption } from "../types";
 
 type RawRow = Record<string, unknown>;
@@ -33,11 +33,9 @@ function toEmployee(row: RawRow): EmployeeOption {
 }
 
 /**
- * Employee directory for every picker in the module.
- *
- * The spec names `GET /employees`; this repo has always used
- * `company-users/employees`, so the first call falls back to the second when the
- * spec route is not deployed.
+ * Employee directory for every picker.
+ * The live forum route is `GET /api/v1/forum/employees`. The company-users
+ * list is only a fallback.
  */
 export async function searchEmployees(params: {
   search?: string;
@@ -46,11 +44,10 @@ export async function searchEmployees(params: {
   per_page?: number;
 }): Promise<EmployeeOption[]> {
   const { search, branch_id, project_id, per_page = 50 } = params;
+  const query = cleanParams({ search, branch_id, project_id, per_page });
 
   try {
-    const response = await apiClient.get("/employees", {
-      params: cleanParams({ search, branch_id, project_id, per_page }),
-    });
+    const response = await forumClient.get("/employees", { params: query });
     return readRows(response.data)
       .map(toEmployee)
       .filter((employee) => employee.id);
