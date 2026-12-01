@@ -28,27 +28,24 @@ export async function createGroup(forumId: string, body: GroupBody) {
 }
 
 export async function updateGroup(
-  forumId: string,
+  _forumId: string,
   groupId: string,
   body: GroupBody,
 ) {
   const { icon, ...rest } = body;
   const payload = hasFile(icon) ? toFormData({ ...rest, icon }) : rest;
-  const response = await forumClient.post(
-    `/forums/${forumId}/groups/${groupId}`,
-    payload,
-  );
+  const response = await forumClient.post(`/groups/${groupId}`, payload);
   return readPayload<ForumGroup>(response);
 }
 
-export async function archiveGroup(forumId: string, groupId: string) {
-  await forumClient.post(`/forums/${forumId}/groups/${groupId}/archive`);
+export async function archiveGroup(_forumId: string, groupId: string) {
+  await forumClient.post(`/groups/${groupId}/archive`);
 }
 
-export async function restoreGroup(forumId: string, groupId: string) {
-  await forumClient.post(`/forums/${forumId}/groups/${groupId}/restore`);
+export async function restoreGroup(_forumId: string, groupId: string) {
+  await forumClient.post(`/groups/${groupId}/restore`);
 }
 
-export async function deleteGroup(forumId: string, groupId: string) {
-  await forumClient.delete(`/forums/${forumId}/groups/${groupId}`);
+export async function deleteGroup(_forumId: string, groupId: string) {
+  await forumClient.delete(`/groups/${groupId}`);
 }
