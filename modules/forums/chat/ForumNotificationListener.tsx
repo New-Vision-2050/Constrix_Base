@@ -49,14 +49,58 @@ function previewText(event: ActivityEvent) {
   return "رسالة جديدة";
 }
 
+const FORUM_NOTIFICATION_SW = "/forum-notifications-sw.js";
+
+function ensureForumNotificationWorker() {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    return Promise.resolve(null);
+  }
+  return navigator.serviceWorker
+    .register(FORUM_NOTIFICATION_SW)
+    .then(() => navigator.serviceWorker.ready)
+    .catch(() => null);
+}
+
+function askNotificationPermission() {
+  if (typeof window === "undefined" || typeof Notification === "undefined") return;
+  if (Notification.permission !== "default") return;
+  Notification.requestPermission().catch(() => undefined);
+}
+
+/**
+ * System notification in the browser shade (desktop and mobile Chrome).
+ * Shown while the Constrix tab is open. Mobile Chrome only paints the shade
+ * from a service worker; `new Notification()` stays inside the page there.
+ */
 function chromeNotify(title: string, body: string) {
   if (typeof window === "undefined" || typeof Notification === "undefined") return;
-  if (Notification.permission !== "granted" || !document.hidden) return;
-  const notice = new Notification(title, { body });
-  notice.onclick = () => {
-    window.focus();
-    notice.close();
+  if (Notification.permission !== "granted") {
+    askNotificationPermission();
+    return;
+  }
+
+  const fallback = () => {
+    const notice = new Notification(title, { body });
+    notice.onclick = () => {
+      window.focus();
+      notice.close();
+    };
   };
+
+  ensureForumNotificationWorker().then((registration) => {
+    if (!registration) {
+      fallback();
+      return;
+    }
+    registration
+      .showNotification(title, {
+        body,
+        icon: "/favicon.ico",
+        tag: `forum-${Date.now()}`,
+        data: { url: window.location.href },
+      })
+      .catch(fallback);
+  });
 }
 
 /**
@@ -71,6 +115,14 @@ export default function ForumNotificationListener() {
   const push = useForumNotices((state) => state.push);
   const userId = me?.payload?.id ?? "";
   const companyId = echoContext?.companyId ?? "";
+
+  useEffect(() => {
+    if (!userId) return;
+    askNotificationPermission();
+    const onGesture = () => askNotificationPermission();
+    window.addEventListener("pointerdown", onGesture, { once: true });
+    return () => window.removeEventListener("pointerdown", onGesture);
+  }, [userId]);
 
   useEffect(() => {
     if (!userId || !process.env.NEXT_PUBLIC_REVERB_KEY) return;
