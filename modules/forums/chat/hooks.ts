@@ -5,6 +5,7 @@ import {
   getForumHome,
   deleteGroupMessage,
   editGroupMessage,
+  getGroupMentions,
   getGroupMessages,
   getVisibleForums,
   markAnnouncementsRead,
@@ -95,6 +96,16 @@ export function dropChatMessage(
   };
 }
 
+export function useGroupMentions(groupId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...forumKeys.root, groupId, "mentions"],
+    queryFn: () => getGroupMentions(groupId),
+    enabled: Boolean(groupId) && enabled,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+}
+
 export function useSendMessage(forumId: string, groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -118,8 +129,8 @@ export function useSendMessage(forumId: string, groupId: string) {
 export function useEditMessage(forumId: string, groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { messageId: string; body: string }) =>
-      editGroupMessage(forumId, groupId, input.messageId, input.body),
+    mutationFn: (input: { messageId: string; body: string; mentions?: string[] }) =>
+      editGroupMessage(forumId, groupId, input.messageId, input.body, input.mentions ?? []),
     onSuccess: (message) => {
       if (!message?.id) return;
       queryClient.setQueryData<InfiniteData<MessagePage>>(
