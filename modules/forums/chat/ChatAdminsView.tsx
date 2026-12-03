@@ -68,7 +68,7 @@ export default function ChatAdminsView({
       })),
       ...fromSearch,
     ];
-  }, [employees.data, selected]);
+  }, [employees.data?.items, selected]);
 
   function toggle(id: string, name: string, email?: string) {
     setSelected((current) => {

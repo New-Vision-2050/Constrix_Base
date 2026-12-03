@@ -21,8 +21,9 @@ import EmployeePicker from "../../components/EmployeePicker";
 import { readValidationErrors } from "../../api/client";
 import { useGroupsList } from "../../hooks/use-groups";
 import {
+  useAddForumMembers,
   useForumMembers,
-  useSaveForumMembers,
+  useRemoveForumMember,
   useSaveMemberGroups,
 } from "../../hooks/use-members";
 import { useDebounced, useEmployeeSearch } from "../../hooks/use-lookups";
