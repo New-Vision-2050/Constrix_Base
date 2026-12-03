@@ -9,7 +9,7 @@ import { baseURL } from "@/config/axios-config";
 import { getCurrentHost } from "@/utils/get-current-host";
 import { forumKeys } from "../query-keys";
 import { markGroupRead } from "./api";
-import { appendChatMessage, dropChatMessage } from "./hooks";
+import { appendChatMessage, replaceChatMessage } from "./hooks";
 import type { ChatMessage, MessagePage } from "./types";
 
 type MembershipEvent = {
@@ -28,6 +28,7 @@ type DeletedEvent = {
   forum_id?: string;
   group_id?: string;
   message_id?: string;
+  message?: ChatMessage;
 };
 
 /**
@@ -141,12 +142,20 @@ export function useForumChatRealtime({
             );
             markGroupRead(openForumId, openGroupId).catch(() => undefined);
           })
-          .listen(".forum.message.deleted", (event: DeletedEvent) => {
-            const messageId = event.message_id;
-            if (!messageId) return;
+          .listen(".forum.message.updated", (event: CreatedEvent) => {
+            const message = event.message;
+            if (!message?.id) return;
             queryClient.setQueryData<InfiniteData<MessagePage>>(
               forumKeys.chatMessages(openForumId, openGroupId),
-              (current) => dropChatMessage(current, messageId),
+              (current) => replaceChatMessage(current, message),
+            );
+          })
+          .listen(".forum.message.deleted", (event: DeletedEvent) => {
+            const message = event.message;
+            if (!message?.id) return;
+            queryClient.setQueryData<InfiniteData<MessagePage>>(
+              forumKeys.chatMessages(openForumId, openGroupId),
+              (current) => replaceChatMessage(current, message),
             );
           });
       }

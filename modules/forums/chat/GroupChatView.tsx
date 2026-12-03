@@ -1,23 +1,36 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Ban,
   ChevronLeft,
   FileText,
   Loader2,
   Mic,
+  MoreHorizontal,
   Paperclip,
   Pause,
+  Pencil,
   Play,
+  Reply,
   Send,
   Smile,
+  Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatDuration, formatNumber } from "../utils/format";
-import { useGroupMessages, useMarkGroupRead, useSendMessage } from "./hooks";
+import ConfirmDialog from "../components/ui/ConfirmDialog";
+import {
+  useDeleteMessage,
+  useEditMessage,
+  useGroupMessages,
+  useMarkGroupRead,
+  useSendMessage,
+} from "./hooks";
 import { formatChatTime, isSameDay, isToday } from "./time";
 import type { ChatAttachment, ChatGroup, ChatMessage } from "./types";
 
@@ -235,9 +248,14 @@ export default function GroupChatView({
   const [text, setText] = useState("");
   const [recording, setRecording] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ChatMessage | null>(null);
 
   const messagesQuery = useGroupMessages(forumId, group.id);
   const send = useSendMessage(forumId, group.id);
+  const editMessage = useEditMessage(forumId, group.id);
+  const removeMessage = useDeleteMessage(forumId, group.id);
   const markRead = useMarkGroupRead(forumId, group.id);
   const canSend = group.access?.can_send !== false && !group.is_locked;
   const allowed = new Set(
@@ -313,14 +331,53 @@ export default function GroupChatView({
     toast.error(t("chat.sendFailed"));
   }
 
+  function clearComposerAction() {
+    setReplyTo(null);
+    setEditing(null);
+  }
+
+  function beginReply(message: ChatMessage) {
+    setEditing(null);
+    setReplyTo(message);
+    setText("");
+  }
+
+  function beginEdit(message: ChatMessage) {
+    setReplyTo(null);
+    setEditing(message);
+    setText(message.body ?? "");
+  }
+
+  function jumpTo(messageId: string) {
+    document
+      .getElementById(`chat-message-${messageId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function submitText() {
     const body = text.trim();
-    if (!body || send.isPending) return;
+    if (!body || send.isPending || editMessage.isPending) return;
+    if (editing) {
+      editMessage.mutate(
+        { messageId: editing.id, body },
+        {
+          onSuccess: () => {
+            setText("");
+            setEditing(null);
+          },
+          onError: () => toast.error(t("chat.editFailed")),
+        },
+      );
+      return;
+    }
     stickToBottom.current = true;
     send.mutate(
-      { type: "text", body },
+      { type: "text", body, reply_to_id: replyTo?.id },
       {
-        onSuccess: () => setText(""),
+        onSuccess: () => {
+          setText("");
+          setReplyTo(null);
+        },
         onError: failSend,
       },
     );
@@ -339,18 +396,19 @@ export default function GroupChatView({
       toast.error(t("chat.fileTooLarge"));
       return;
     }
-    const caption = text.trim();
+    const caption = editing ? "" : text.trim();
     stickToBottom.current = true;
+    const replyId = editing ? undefined : replyTo?.id;
     if (isImage) {
       send.mutate(
-        { type: "image", attachment: file, body: caption || undefined },
-        { onSuccess: () => setText(""), onError: failSend },
+        { type: "image", attachment: file, body: caption || undefined, reply_to_id: replyId },
+        { onSuccess: () => { setText(""); setReplyTo(null); }, onError: failSend },
       );
       return;
     }
     send.mutate(
-      { type: "file", attachment: file, body: caption || undefined },
-      { onSuccess: () => setText(""), onError: failSend },
+      { type: "file", attachment: file, body: caption || undefined, reply_to_id: replyId },
+      { onSuccess: () => { setText(""); setReplyTo(null); }, onError: failSend },
     );
   }
 
@@ -394,8 +452,12 @@ export default function GroupChatView({
             type: "voice",
             attachment: file,
             duration_seconds: formatDuration(seconds) || "0:01",
+            reply_to_id: editing ? undefined : replyTo?.id,
           },
-          { onError: failSend },
+          {
+            onSuccess: () => setReplyTo(null),
+            onError: failSend,
+          },
         );
       };
       rec.start();
@@ -476,14 +538,63 @@ export default function GroupChatView({
                 mine={message.sender?.id === userId}
                 showName={showName}
                 locale={locale}
+                canReply={canSend}
+                onReply={beginReply}
+                onEdit={beginEdit}
+                onDelete={setPendingDelete}
+                onJump={jumpTo}
               />
             </div>
           );
         })}
       </div>
 
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={t("chat.deleteTitle")}
+        body={t("chat.deleteBody")}
+        confirmLabel={t("chat.delete")}
+        destructive
+        loading={removeMessage.isPending}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          removeMessage.mutate(pendingDelete.id, {
+            onSuccess: () => setPendingDelete(null),
+            onError: () => toast.error(t("chat.deleteFailed")),
+          });
+        }}
+      />
+
       {canSend ? (
         <div className="relative border-t border-border bg-background p-2">
+          {(replyTo || editing) && (
+            <div className="mb-2 flex items-center gap-2 rounded-xl border-s-2 border-primary bg-primary/5 px-3 py-2">
+              <div className="min-w-0 flex-1 text-start">
+                <p className="text-xs font-semibold text-primary">
+                  {editing
+                    ? t("chat.editing")
+                    : t("chat.replyingTo", {
+                        name: replyTo?.sender?.name || "",
+                      })}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {editing ? editing.body : quoteText(replyTo, t)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={t("chat.cancel")}
+                onClick={() => {
+                  clearComposerAction();
+                  if (editing) setText("");
+                }}
+                className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
           {emojiOpen && (
             <div className="absolute bottom-16 start-14 z-10 flex gap-1 rounded-xl border border-border bg-background p-2 shadow-md">
               {EMOJIS.map((emoji) => (
@@ -590,64 +701,265 @@ export default function GroupChatView({
   );
 }
 
+function quoteText(
+  message: ChatMessage | null,
+  t: ReturnType<typeof useTranslations>,
+) {
+  if (!message) return "";
+  if (message.is_deleted || message.deleted_at || message.type === "deleted") {
+    return t("chat.deleted");
+  }
+  if (message.reply_to?.is_deleted) return t("chat.deleted");
+  if (message.body) return message.body;
+  return previewKind(message.type, {
+    image: t("chat.image"),
+    voice: t("chat.voice"),
+    file: t("chat.file"),
+  });
+}
+
+function isRemoved(message: ChatMessage) {
+  return Boolean(message.is_deleted || message.deleted_at || message.type === "deleted");
+}
+
 function MessageBubble({
   message,
   mine,
   showName,
   locale,
+  canReply,
+  onReply,
+  onEdit,
+  onDelete,
+  onJump,
 }: {
   message: ChatMessage;
   mine: boolean;
   showName: boolean;
   locale: string;
+  canReply: boolean;
+  onReply: (message: ChatMessage) => void;
+  onEdit: (message: ChatMessage) => void;
+  onDelete: (message: ChatMessage) => void;
+  onJump: (messageId: string) => void;
 }) {
   const t = useTranslations("Forums");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const removed = isRemoved(message);
   const attachments = message.attachments ?? [];
-        const fallback = previewKind(message.type, {
-          image: t("chat.image"),
-          voice: t("chat.voice"),
-          file: t("chat.file"),
-        });
+  const fallback = previewKind(message.type, {
+    image: t("chat.image"),
+    voice: t("chat.voice"),
+    file: t("chat.file"),
+  });
+  const canEdit = mine && !removed && message.type === "text";
+  const canDelete = mine && !removed;
+  const showMenu = !removed && (canReply || canEdit || canDelete);
 
   return (
-    <div className={cn("flex w-full", mine ? "justify-end" : "justify-start")}>
+    <div
+      id={`chat-message-${message.id}`}
+      className={cn("group flex w-full items-center gap-1", mine ? "justify-end" : "justify-start")}
+    >
+      {mine && showMenu && (
+        <MessageMenu
+          open={menuOpen}
+          onToggle={() => setMenuOpen((open) => !open)}
+          onClose={() => setMenuOpen(false)}
+          canReply={canReply}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          align="end"
+          onReply={() => onReply(message)}
+          onEdit={() => onEdit(message)}
+          onDelete={() => onDelete(message)}
+        />
+      )}
       <div
         className={cn(
           "flex max-w-[80%] flex-col gap-1 rounded-2xl px-3 py-2 text-sm",
-          mine
-            ? "rounded-ee-md bg-primary text-white"
-            : "rounded-es-md border border-border bg-background text-foreground",
+          removed
+            ? "rounded-md border border-dashed border-border bg-background text-muted-foreground"
+            : mine
+              ? "rounded-ee-md bg-primary text-white"
+              : "rounded-es-md border border-border bg-background text-foreground",
         )}
       >
-        {!mine && showName && message.sender?.name && (
+        {!mine && showName && message.sender?.name && !removed && (
           <span className="text-xs font-semibold text-primary">
             {message.sender.name}
           </span>
         )}
-        {attachments.map((attachment) => (
-          <AttachmentView
-            key={attachment.id}
-            attachment={attachment}
-            mine={mine}
-            messageType={message.type}
-            duration={message.duration_seconds}
-          />
-        ))}
-        {message.body && message.type !== "voice" && (
-          <p className="whitespace-pre-wrap break-words">{message.body}</p>
+        {message.reply_to && !removed && (
+          <button
+            type="button"
+            onClick={() => onJump(message.reply_to!.id)}
+            className={cn(
+              "rounded-lg border-s-2 px-2 py-1 text-start",
+              mine ? "border-white/80 bg-white/15" : "border-primary bg-primary/10",
+            )}
+          >
+            <span className={cn("block text-xs font-semibold", mine ? "text-white" : "text-primary")}>
+              {message.reply_to.sender?.name}
+            </span>
+            <span className={cn("block truncate text-xs", mine ? "text-white/80" : "text-muted-foreground")}>
+              {message.reply_to.is_deleted ? t("chat.deleted") : message.reply_to.preview}
+            </span>
+          </button>
         )}
-        {!message.body && attachments.length === 0 && fallback && (
-          <p>{fallback}</p>
+        {removed ? (
+          <p className="flex items-center gap-1 italic">
+            <Ban className="size-3.5" />
+            {t("chat.deleted")}
+          </p>
+        ) : (
+          <>
+            {attachments.map((attachment) => (
+              <AttachmentView
+                key={attachment.id}
+                attachment={attachment}
+                mine={mine}
+                messageType={message.type}
+                duration={message.duration_seconds}
+              />
+            ))}
+            {message.body && message.type !== "voice" && (
+              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+            )}
+            {!message.body && attachments.length === 0 && fallback && (
+              <p>{fallback}</p>
+            )}
+          </>
         )}
         <span
           className={cn(
             "text-[10px]",
-            mine ? "text-white/70" : "text-muted-foreground",
+            removed || !mine ? "text-muted-foreground" : "text-white/70",
           )}
         >
+          {message.edited_at && !removed ? `${t("chat.edited")} · ` : ""}
           {formatChatTime(message.created_at, locale)}
         </span>
       </div>
+      {!mine && showMenu && (
+        <MessageMenu
+          open={menuOpen}
+          onToggle={() => setMenuOpen((open) => !open)}
+          onClose={() => setMenuOpen(false)}
+          canReply={canReply}
+          canEdit={false}
+          canDelete={false}
+          align="start"
+          onReply={() => onReply(message)}
+          onEdit={() => onEdit(message)}
+          onDelete={() => onDelete(message)}
+        />
+      )}
     </div>
+  );
+}
+
+function MessageMenu({
+  open,
+  onToggle,
+  onClose,
+  canReply,
+  canEdit,
+  canDelete,
+  align,
+  onReply,
+  onEdit,
+  onDelete,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  canReply: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  align: "start" | "end";
+  onReply: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const t = useTranslations("Forums");
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-label={t("chat.reply")}
+        onClick={onToggle}
+        className="flex size-7 items-center justify-center rounded-full text-muted-foreground opacity-80 hover:bg-accent md:opacity-0 md:group-hover:opacity-100"
+      >
+        <MoreHorizontal className="size-4" />
+      </button>
+      {open && (
+        <div
+          className={cn(
+            "absolute bottom-8 z-10 flex min-w-32 flex-col rounded-xl border border-border bg-background py-1 text-sm shadow-md",
+            align === "end" ? "end-0" : "start-0",
+          )}
+        >
+          {canReply && (
+            <MenuItem
+              icon={<Reply className="size-3.5" />}
+              label={t("chat.reply")}
+              onClick={() => {
+                onClose();
+                onReply();
+              }}
+            />
+          )}
+          {canEdit && (
+            <MenuItem
+              icon={<Pencil className="size-3.5" />}
+              label={t("chat.edit")}
+              onClick={() => {
+                onClose();
+                onEdit();
+              }}
+            />
+          )}
+          {canDelete && (
+            <MenuItem
+              icon={<Trash2 className="size-3.5" />}
+              label={t("chat.delete")}
+              danger
+              onClick={() => {
+                onClose();
+                onDelete();
+              }}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuItem({
+  icon,
+  label,
+  danger,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  danger?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-2 px-3 py-1.5 text-start hover:bg-accent",
+        danger && "text-destructive",
+      )}
+    >
+      {icon}
+      {label}
+    </button>
   );
 }

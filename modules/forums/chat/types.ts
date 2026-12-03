@@ -89,15 +89,27 @@ export type ChatAttachment = {
   size?: number;
 };
 
+export type ChatReply = {
+  id: string;
+  type?: string;
+  preview?: string | null;
+  sender?: ChatSender | null;
+  is_deleted?: boolean;
+};
+
 export type ChatMessage = {
   id: string;
   forum_id?: string;
   group_id?: string;
-  type: "text" | "image" | "voice" | "file" | string;
+  type: "text" | "image" | "voice" | "file" | "deleted" | string;
   body?: string | null;
   duration_seconds?: string | number | null;
   sender: ChatSender;
   attachments?: ChatAttachment[];
+  reply_to?: ChatReply | null;
+  is_deleted?: boolean;
+  edited_at?: string | null;
+  deleted_at?: string | null;
   created_at: string;
 };
 
@@ -122,4 +134,5 @@ export type SendMessageInput = {
   body?: string;
   attachment?: File;
   duration_seconds?: string;
+  reply_to_id?: string;
 };
