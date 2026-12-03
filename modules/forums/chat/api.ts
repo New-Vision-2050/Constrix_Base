@@ -82,7 +82,32 @@ export async function sendGroupMessage(
   if (input.duration_seconds) {
     body.append("duration_seconds", input.duration_seconds);
   }
+  if (input.reply_to_id) body.append("reply_to_id", input.reply_to_id);
   const response = await forumClient.post(`/groups/${groupId}/messages`, body);
+  return readPayload<ChatMessage>(response);
+}
+
+export async function editGroupMessage(
+  _forumId: string,
+  groupId: string,
+  messageId: string,
+  body: string,
+) {
+  const response = await forumClient.put(
+    `/groups/${groupId}/messages/${messageId}`,
+    { body },
+  );
+  return readPayload<ChatMessage>(response);
+}
+
+export async function deleteGroupMessage(
+  _forumId: string,
+  groupId: string,
+  messageId: string,
+) {
+  const response = await forumClient.delete(
+    `/groups/${groupId}/messages/${messageId}`,
+  );
   return readPayload<ChatMessage>(response);
 }
 

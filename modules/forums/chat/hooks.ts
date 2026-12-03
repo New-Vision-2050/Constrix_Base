@@ -3,6 +3,8 @@ import { forumKeys } from "../query-keys";
 import {
   getChatAnnouncements,
   getForumHome,
+  deleteGroupMessage,
+  editGroupMessage,
   getGroupMessages,
   getVisibleForums,
   markAnnouncementsRead,
@@ -65,6 +67,20 @@ export function appendChatMessage(
   };
 }
 
+export function replaceChatMessage(
+  current: InfiniteData<MessagePage> | undefined,
+  message: ChatMessage,
+) {
+  if (!current || !message?.id) return current;
+  return {
+    ...current,
+    pages: current.pages.map((page) => ({
+      ...page,
+      items: page.items.map((item) => (item.id === message.id ? message : item)),
+    })),
+  };
+}
+
 export function dropChatMessage(
   current: InfiniteData<MessagePage> | undefined,
   messageId: string,
@@ -94,6 +110,36 @@ export function useSendMessage(forumId: string, groupId: string) {
       queryClient.setQueryData<InfiniteData<MessagePage>>(
         forumKeys.chatMessages(forumId, groupId),
         (current) => appendChatMessage(current, message),
+      );
+    },
+  });
+}
+
+export function useEditMessage(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; body: string }) =>
+      editGroupMessage(forumId, groupId, input.messageId, input.body),
+    onSuccess: (message) => {
+      if (!message?.id) return;
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => replaceChatMessage(current, message),
+      );
+    },
+  });
+}
+
+export function useDeleteMessage(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) =>
+      deleteGroupMessage(forumId, groupId, messageId),
+    onSuccess: (message) => {
+      if (!message?.id) return;
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => replaceChatMessage(current, message),
       );
     },
   });
