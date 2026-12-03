@@ -51,6 +51,16 @@ export default function EmployeePicker({
 }) {
   const t = useTranslations("Forums.common");
   const selected = new Set(selectedIds);
+  const allSelected =
+    employees.length > 0 && employees.every((employee) => selected.has(employee.id));
+  const someSelected = employees.some((employee) => selected.has(employee.id));
+
+  function toggleAll() {
+    const shouldSelect = !allSelected;
+    for (const employee of employees) {
+      if (selected.has(employee.id) !== shouldSelect) onToggle(employee);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,6 +91,29 @@ export default function EmployeePicker({
               {clearLabel ?? t("remove")}
             </Button>
           ) : null}
+        </div>
+      ) : null}
+
+      {!loading && employees.length > 0 ? (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={toggleAll}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              toggleAll();
+            }
+          }}
+          className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-background/40 p-3 text-start hover:border-primary/40"
+        >
+          <span className="text-sm font-medium text-foreground">{t("selectAll")}</span>
+          <Checkbox
+            checked={allSelected ? true : someSelected ? "indeterminate" : false}
+            tabIndex={-1}
+            onCheckedChange={toggleAll}
+            onClick={(event) => event.stopPropagation()}
+          />
         </div>
       ) : null}
 

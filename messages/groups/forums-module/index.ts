@@ -199,6 +199,7 @@ export const forumsModuleMessages = new MessagesGroup({
       "ابحث بالاسم أو الرقم الوظيفي",
     ),
     pngOrJpg: _m("PNG or JPG", "PNG أو JPG"),
+    selectAll: _m("Select all", "تحديد الكل"),
     noResults: _m("No results", "لا توجد نتائج"),
     noData: _m("No data", "لا توجد بيانات"),
     close: _m("Close", "إغلاق"),
