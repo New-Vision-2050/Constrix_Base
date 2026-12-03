@@ -38,6 +38,7 @@ export const forumsModuleMessages = new MessagesGroup({
       "المجموعة للقراءة فقط · الإرسال للأدمنز",
     ),
     writeMessage: _m("Write a message...", "اكتب رسالة..."),
+    noMentions: _m("No members match", "لا يوجد أعضاء مطابقون"),
     noMessages: _m("No messages yet", "لا توجد رسائل بعد"),
     today: _m("Today", "اليوم"),
     sendFailed: _m("Could not send the message", "تعذر إرسال الرسالة"),

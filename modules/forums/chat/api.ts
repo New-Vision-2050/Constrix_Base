@@ -5,6 +5,7 @@ import type {
   ChatAnnouncement,
   ChatForum,
   ChatMessage,
+  ChatSender,
   ForumCapabilities,
   ForumHome,
   MessagePage,
@@ -83,6 +84,7 @@ export async function sendGroupMessage(
     body.append("duration_seconds", input.duration_seconds);
   }
   if (input.reply_to_id) body.append("reply_to_id", input.reply_to_id);
+  if (input.mentions?.length) body.append("mentions", JSON.stringify(input.mentions));
   const response = await forumClient.post(`/groups/${groupId}/messages`, body);
   return readPayload<ChatMessage>(response);
 }
@@ -92,12 +94,21 @@ export async function editGroupMessage(
   groupId: string,
   messageId: string,
   body: string,
+  mentions: string[] = [],
 ) {
   const response = await forumClient.put(
     `/groups/${groupId}/messages/${messageId}`,
-    { body },
+    { body, mentions },
   );
   return readPayload<ChatMessage>(response);
+}
+
+export async function getGroupMentions(groupId: string, search?: string) {
+  const response = await forumClient.get(`/groups/${groupId}/mentions`, {
+    params: search ? { search } : undefined,
+  });
+  const list = readList<ChatSender>(response);
+  return list.items;
 }
 
 export async function deleteGroupMessage(

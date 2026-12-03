@@ -103,6 +103,7 @@ export type ChatMessage = {
   group_id?: string;
   type: "text" | "image" | "voice" | "file" | "deleted" | string;
   body?: string | null;
+  mentions?: ChatSender[];
   duration_seconds?: string | number | null;
   sender: ChatSender;
   attachments?: ChatAttachment[];
@@ -135,4 +136,5 @@ export type SendMessageInput = {
   attachment?: File;
   duration_seconds?: string;
   reply_to_id?: string;
+  mentions?: string[];
 };

@@ -27,12 +27,13 @@ import ConfirmDialog from "../components/ui/ConfirmDialog";
 import {
   useDeleteMessage,
   useEditMessage,
+  useGroupMentions,
   useGroupMessages,
   useMarkGroupRead,
   useSendMessage,
 } from "./hooks";
 import { formatChatTime, isSameDay, isToday } from "./time";
-import type { ChatAttachment, ChatGroup, ChatMessage } from "./types";
+import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types";
 
 const EMOJIS = ["😀", "😂", "❤️", "👍", "🙏", "🔥", "🎉", "✅"];
 const IMAGE_LIMIT = 10 * 1024 * 1024;
@@ -236,6 +237,7 @@ export default function GroupChatView({
   const locale = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const recordingStream = useRef<MediaStream | null>(null);
   const loadingOlder = useRef(false);
@@ -246,6 +248,9 @@ export default function GroupChatView({
   const preserveHeight = useRef<number | null>(null);
 
   const [text, setText] = useState("");
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const [pickedMentions, setPickedMentions] = useState<ChatSender[]>([]);
   const [recording, setRecording] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
@@ -258,6 +263,7 @@ export default function GroupChatView({
   const removeMessage = useDeleteMessage(forumId, group.id);
   const markRead = useMarkGroupRead(forumId, group.id);
   const canSend = group.access?.can_send !== false && !group.is_locked;
+  const mentionPeople = useGroupMentions(group.id, canSend);
   const allowed = new Set(
     group.access?.allowed_message_types ?? ["text", "image", "voice", "file"],
   );
@@ -346,6 +352,48 @@ export default function GroupChatView({
     setReplyTo(null);
     setEditing(message);
     setText(message.body ?? "");
+    setPickedMentions(message.mentions ?? []);
+    setMentionQuery(null);
+  }
+
+  const suggestions = useMemo(() => {
+    if (mentionQuery === null) return [];
+    const query = mentionQuery.trim().toLocaleLowerCase();
+    return (mentionPeople.data ?? [])
+      .filter((person) => person.name.toLocaleLowerCase().includes(query))
+      .slice(0, 8);
+  }, [mentionQuery, mentionPeople.data]);
+
+  function mentionIdsIn(body: string) {
+    return pickedMentions
+      .filter((person) => body.includes(`@${person.name}`))
+      .map((person) => person.id);
+  }
+
+  function onComposerChange(value: string, cursor: number) {
+    setText(value);
+    const before = value.slice(0, cursor);
+    const match = before.match(/(^|\s)@([^\n@]*)$/);
+    setMentionQuery(match ? match[2] : null);
+    setMentionIndex(0);
+  }
+
+  function chooseMention(person: ChatSender) {
+    const cursor = composerRef.current?.selectionStart ?? text.length;
+    const before = text.slice(0, cursor);
+    const after = text.slice(cursor);
+    const nextBefore = before.replace(/@([^\n@]*)$/, `@${person.name} `);
+    setText(nextBefore + after);
+    setPickedMentions((current) =>
+      current.some((item) => item.id === person.id) ? current : [...current, person],
+    );
+    setMentionQuery(null);
+    requestAnimationFrame(() => {
+      const field = composerRef.current;
+      if (!field) return;
+      field.focus();
+      field.setSelectionRange(nextBefore.length, nextBefore.length);
+    });
   }
 
   function jumpTo(messageId: string) {
@@ -359,11 +407,12 @@ export default function GroupChatView({
     if (!body || send.isPending || editMessage.isPending) return;
     if (editing) {
       editMessage.mutate(
-        { messageId: editing.id, body },
+        { messageId: editing.id, body, mentions: mentionIdsIn(body) },
         {
           onSuccess: () => {
             setText("");
             setEditing(null);
+            setPickedMentions([]);
           },
           onError: () => toast.error(t("chat.editFailed")),
         },
@@ -372,11 +421,13 @@ export default function GroupChatView({
     }
     stickToBottom.current = true;
     send.mutate(
-      { type: "text", body, reply_to_id: replyTo?.id },
+      { type: "text", body, reply_to_id: replyTo?.id, mentions: mentionIdsIn(body) },
       {
         onSuccess: () => {
           setText("");
           setReplyTo(null);
+          setPickedMentions([]);
+          setMentionQuery(null);
         },
         onError: failSend,
       },
@@ -640,20 +691,70 @@ export default function GroupChatView({
                 />
               </label>
             )}
+            <div className="relative min-w-0 flex-1">
+              {mentionQuery !== null && (
+                <div className="absolute bottom-full z-20 mb-2 max-h-52 w-full overflow-y-auto rounded-xl border border-border bg-background py-1 shadow-md">
+                  {suggestions.length === 0 ? (
+                    <p className="px-3 py-2 text-xs text-muted-foreground">{t("chat.noMentions")}</p>
+                  ) : (
+                    suggestions.map((person, index) => (
+                      <button
+                        key={person.id}
+                        type="button"
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          chooseMention(person);
+                        }}
+                        className={cn(
+                          "block w-full px-3 py-2 text-start text-sm",
+                          index === mentionIndex ? "bg-primary/10 text-primary" : "hover:bg-accent",
+                        )}
+                      >
+                        {person.name}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
             <textarea
+              ref={composerRef}
               value={recording ? "" : text}
               readOnly={recording}
               rows={1}
               placeholder={recording ? t("chat.recording") : t("chat.writeMessage")}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => onComposerChange(event.target.value, event.target.selectionStart)}
               onKeyDown={(event) => {
+                if (mentionQuery !== null && suggestions.length > 0) {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setMentionIndex((current) => (current + 1) % suggestions.length);
+                    return;
+                  }
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setMentionIndex((current) => (current - 1 + suggestions.length) % suggestions.length);
+                    return;
+                  }
+                  if (event.key === "Enter" || event.key === "Tab") {
+                    event.preventDefault();
+                    const person = suggestions[mentionIndex] ?? suggestions[0];
+                    if (person) chooseMention(person);
+                    return;
+                  }
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    setMentionQuery(null);
+                    return;
+                  }
+                }
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
                   submitText();
                 }
               }}
-              className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl border border-border bg-sidebar px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
+              className="max-h-24 min-h-10 w-full resize-none rounded-2xl border border-border bg-sidebar px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
             />
+            </div>
             <button
               type="button"
               aria-label="emoji"
@@ -716,6 +817,45 @@ function quoteText(
     voice: t("chat.voice"),
     file: t("chat.file"),
   });
+}
+
+function MentionText({
+  body,
+  mentions,
+  mine,
+}: {
+  body: string;
+  mentions?: ChatSender[];
+  mine: boolean;
+}) {
+  const names = (mentions ?? [])
+    .map((person) => person.name)
+    .filter(Boolean)
+    .sort((left, right) => right.length - left.length);
+  if (names.length === 0) {
+    return <p className="whitespace-pre-wrap break-words">{body}</p>;
+  }
+  const pattern = new RegExp(
+    `(${names.map((name) => `@${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).join("|")})`,
+    "g",
+  );
+  const parts = body.split(pattern);
+  return (
+    <p className="whitespace-pre-wrap break-words">
+      {parts.map((part, index) =>
+        names.some((name) => part === `@${name}`) ? (
+          <span
+            key={index}
+            className={mine ? "font-semibold underline" : "font-semibold text-primary"}
+          >
+            {part}
+          </span>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </p>
+  );
 }
 
 function isRemoved(message: ChatMessage) {
@@ -824,7 +964,7 @@ function MessageBubble({
               />
             ))}
             {message.body && message.type !== "voice" && (
-              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+              <MentionText body={message.body} mentions={message.mentions} mine={mine} />
             )}
             {!message.body && attachments.length === 0 && fallback && (
               <p>{fallback}</p>
