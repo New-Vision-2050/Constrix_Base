@@ -21,9 +21,8 @@ import EmployeePicker from "../../components/EmployeePicker";
 import { readValidationErrors } from "../../api/client";
 import { useGroupsList } from "../../hooks/use-groups";
 import {
-  useAddForumMembers,
   useForumMembers,
-  useRemoveForumMember,
+  useSaveForumMembers,
   useSaveMemberGroups,
 } from "../../hooks/use-members";
 import { useDebounced, useEmployeeSearch } from "../../hooks/use-lookups";
@@ -54,11 +53,12 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
 
   const { data, isLoading, isError } = useForumMembers(forumId, params);
   const groups = useGroupsList(forumId, { per_page: 100, status: "active" });
+  const saveMembers = useSaveForumMembers(forumId);
   const addMembers = useAddForumMembers(forumId);
   const removeMembers = useRemoveForumMember(forumId);
-  const saveMemberGroups = useSaveMemberGroups(forumId);
 
   const rows = useMemo(() => data?.items ?? [], [data?.items]);
+  const memberIds = useMemo(
 
   // «توزيع الموظفين على المجموعات»: the selected rows get the chosen groups.
   const [distributionGroups, setDistributionGroups] = useState<string[]>([]);
@@ -427,7 +427,6 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
         confirmLabel={t("common.remove")}
         destructive
         loading={removeMembers.isPending}
-        onConfirm={() => pendingRemoval && removeMember(pendingRemoval)}
         onClose={() => setPendingRemoval(null)}
       />
     </ForumShell>

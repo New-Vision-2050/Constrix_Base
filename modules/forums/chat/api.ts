@@ -141,3 +141,16 @@ export async function getChatAnnouncements(forumId: string) {
 export async function markAnnouncementsRead(forumId: string) {
   await forumClient.post(`/forums/${forumId}/announcements/read`, {});
 }
+
+export async function publishChatAnnouncement(
+  forumId: string,
+  input: { title?: string; body: string },
+) {
+  const response = await forumClient.post(`/forums/${forumId}/announcements`, {
+    title: input.title?.trim() || null,
+    body: input.body,
+    status: "published",
+    notify: true,
+  });
+  return readPayload<ChatAnnouncement>(response);
+}

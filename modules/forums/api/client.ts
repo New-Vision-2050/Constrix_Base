@@ -43,6 +43,7 @@ export type ListEnvelope<TRow, TStats = undefined> = {
   };
   stats: TStats;
   can_create: boolean;
+  can_publish_announcements: boolean;
 };
 
 /** Reads the shared list envelope: `payload` array with `pagination` / `stats` siblings. */
@@ -62,6 +63,9 @@ export function readList<TRow, TStats = undefined>(
     },
     stats: (data.stats ?? {}) as TStats,
     can_create: Boolean(data.can_create),
+    can_publish_announcements: Boolean(
+      data.can_publish_announcements ?? data.can_create,
+    ),
   };
 }
 
