@@ -1,6 +1,6 @@
 import { apiClient } from "@/config/axios-config";
-import { cleanParams, forumClient } from "./client";
-import type { EmployeeOption } from "../types";
+import { cleanParams, forumClient, readList } from "./client";
+import type { EmployeeOption, EmployeePage } from "../types";
 
 type RawRow = Record<string, unknown>;
 
@@ -29,6 +29,8 @@ function toEmployee(row: RawRow): EmployeeOption {
     ),
     employee_number: text(row.employee_number ?? row.job_number ?? row.code),
     avatar_url: text(row.avatar_url ?? row.image ?? row.avatar) ?? null,
+    is_forum_member: row.is_forum_member === true,
+    is_forum_admin: row.is_forum_admin === true,
   };
 }
 
@@ -41,23 +43,36 @@ export async function searchEmployees(params: {
   search?: string;
   branch_id?: string;
   project_id?: string;
+  forum_id?: string;
+  page?: number;
   per_page?: number;
-}): Promise<EmployeeOption[]> {
-  const { search, branch_id, project_id, per_page = 50 } = params;
-  const query = cleanParams({ search, branch_id, project_id, per_page });
+}): Promise<EmployeePage> {
+  const { search, branch_id, project_id, forum_id, page = 1, per_page = 50 } = params;
+  const query = cleanParams({ search, branch_id, project_id, forum_id, page, per_page });
 
   try {
     const response = await forumClient.get("/employees", { params: query });
-    return readRows(response.data)
-      .map(toEmployee)
-      .filter((employee) => employee.id);
+    const list = readList<EmployeeOption>(response);
+    return {
+      items: list.items.filter((employee) => employee.id),
+      pagination: list.pagination,
+    };
   } catch {
     const response = await apiClient.get("/company-users/employees", {
       params: cleanParams({ name: search, branch_id, per_page }),
     });
-    return readRows(response.data)
+    const items = readRows(response.data)
       .map(toEmployee)
       .filter((employee) => employee.id);
+    return {
+      items,
+      pagination: {
+        page: 1,
+        next_page: null,
+        last_page: 1,
+        result_count: items.length,
+      },
+    };
   }
 }
 

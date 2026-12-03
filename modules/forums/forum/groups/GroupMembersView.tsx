@@ -59,8 +59,13 @@ export default function GroupMembersView({
   const [draft, setDraft] = useState<Draft[]>([]);
   const [dirty, setDirty] = useState(false);
   const [searchInput, setSearchInput] = useState("");
+  const [directoryPage, setDirectoryPage] = useState(1);
   const search = useDebounced(searchInput);
-  const directory = useEmployeeSearch({ search });
+  const directory = useEmployeeSearch({ search, page: directoryPage, per_page: 50 });
+
+  useEffect(() => {
+    setDirectoryPage(1);
+  }, [search]);
 
   // Hydrate the draft from the server rows until the user edits it.
   useEffect(() => {
@@ -291,7 +296,7 @@ export default function GroupMembersView({
               onSearchChange={setSearchInput}
               searchLabel={t("forum.members.directorySearch")}
               searchPlaceholder={t("forum.members.directoryPlaceholder")}
-              employees={directory.data ?? []}
+              employees={directory.data?.items ?? []}
               loading={directory.isLoading}
               selectedIds={selectedIds}
               onToggle={toggleEmployee}
@@ -299,6 +304,9 @@ export default function GroupMembersView({
               countLabel={t("wizard.members.selected", {
                 count: draft.length,
               })}
+              page={directory.data?.pagination.page ?? directoryPage}
+              lastPage={directory.data?.pagination.last_page ?? 1}
+              onPageChange={setDirectoryPage}
             />
           </SectionCard>
         ) : null}

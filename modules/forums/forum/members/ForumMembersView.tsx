@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Info, Trash2, UserPlus, Users } from "lucide-react";
 import { Alert } from "@mui/material";
@@ -21,8 +21,9 @@ import EmployeePicker from "../../components/EmployeePicker";
 import { readValidationErrors } from "../../api/client";
 import { useGroupsList } from "../../hooks/use-groups";
 import {
+  useAddForumMembers,
   useForumMembers,
-  useSaveForumMembers,
+  useRemoveForumMember,
   useSaveMemberGroups,
 } from "../../hooks/use-members";
 import { useDebounced, useEmployeeSearch } from "../../hooks/use-lookups";
@@ -53,14 +54,11 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
 
   const { data, isLoading, isError } = useForumMembers(forumId, params);
   const groups = useGroupsList(forumId, { per_page: 100, status: "active" });
-  const saveMembers = useSaveForumMembers(forumId);
+  const addMembers = useAddForumMembers(forumId);
+  const removeMembers = useRemoveForumMember(forumId);
   const saveMemberGroups = useSaveMemberGroups(forumId);
 
   const rows = useMemo(() => data?.items ?? [], [data?.items]);
-  const memberIds = useMemo(
-    () => rows.map((member) => member.user_id),
-    [rows],
-  );
 
   // «توزيع الموظفين على المجموعات»: the selected rows get the chosen groups.
   const [distributionGroups, setDistributionGroups] = useState<string[]>([]);
@@ -68,21 +66,39 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
 
   // Directory card used to add new employees to the forum.
   const [directorySearch, setDirectorySearch] = useState("");
+  const [directoryPage, setDirectoryPage] = useState(1);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [adminIds, setAdminIds] = useState<string[]>([]);
   const debouncedDirectory = useDebounced(directorySearch);
-  const directory = useEmployeeSearch({ search: debouncedDirectory });
+  const directory = useEmployeeSearch({
+    search: debouncedDirectory,
+    page: directoryPage,
+    per_page: 50,
+    forum_id: forumId,
+  });
+
+  useEffect(() => {
+    setDirectoryPage(1);
+  }, [debouncedDirectory]);
 
   const groupOptions = (groups.data?.items ?? []).map((group) => ({
     id: group.id,
     name: group.name,
   }));
 
+  const directoryEmployees = directory.data?.items ?? [];
+  const lockedIds = directoryEmployees
+    .filter((employee) => employee.is_forum_member)
+    .map((employee) => employee.id);
+
   const addPicked = () => {
     if (pickedIds.length === 0) return;
-    const next = Array.from(new Set([...memberIds, ...pickedIds]));
-    saveMembers.mutate(next, {
+    addMembers.mutate(
+      { memberIds: pickedIds, adminIds },
+      {
       onSuccess: () => {
         setPickedIds([]);
+        setAdminIds([]);
         setDirectorySearch("");
         toast({ title: t("common.saved") });
       },
@@ -94,20 +110,18 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
   };
 
   const removeMember = (member: ForumMember) => {
-    saveMembers.mutate(
-      memberIds.filter((id) => id !== member.user_id),
-      {
-        onSuccess: () => {
-          setPendingRemoval(null);
-          toast({ title: t("common.saved") });
-        },
-        onError: (error) => {
-          setPendingRemoval(null);
-          if (readValidationErrors(error)) return;
-          toast({ variant: "destructive", title: t("common.saveFailed") });
-        },
+    removeMembers.mutate(member.user_id, {
+      onSuccess: () => {
+        setPendingRemoval(null);
+        setPickedIds((current) => current.filter((id) => id !== member.user_id));
+        toast({ title: t("common.saved") });
       },
-    );
+      onError: (error) => {
+        setPendingRemoval(null);
+        if (readValidationErrors(error)) return;
+        toast({ variant: "destructive", title: t("common.saveFailed") });
+      },
+    });
   };
 
   const columns = useMemo(
@@ -351,24 +365,41 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
               onSearchChange={setDirectorySearch}
               searchLabel={t("forum.members.directorySearch")}
               searchPlaceholder={t("forum.members.directoryPlaceholder")}
-              employees={(directory.data ?? []).filter(
-                (employee) => !memberIds.includes(employee.id),
-              )}
+              employees={directoryEmployees}
               loading={directory.isLoading}
-              selectedIds={pickedIds}
-              onToggle={(employee: EmployeeOption) =>
+              lockedIds={lockedIds}
+              selectedIds={Array.from(new Set([...lockedIds, ...pickedIds]))}
+              onToggle={(employee: EmployeeOption) => {
+                if (employee.is_forum_member) return;
                 setPickedIds((current) =>
+                  current.includes(employee.id)
+                    ? current.filter((id) => id !== employee.id)
+                    : [...current, employee.id],
+                );
+                setAdminIds((current) => current.filter((id) => id !== employee.id));
+              }}
+              adminIds={adminIds}
+              onToggleAdmin={(employee) =>
+                setAdminIds((current) =>
                   current.includes(employee.id)
                     ? current.filter((id) => id !== employee.id)
                     : [...current, employee.id],
                 )
               }
+              promoteLabel={t("forum.members.makeForumAdmin")}
+              adminBadgeLabel={t("roles.forumAdmin")}
               badgeLabel={t("roles.member")}
               countLabel={t("wizard.members.selected", {
                 count: pickedIds.length,
               })}
-              onClearSelection={() => setPickedIds([])}
+              onClearSelection={() => {
+                setPickedIds([]);
+                setAdminIds([]);
+              }}
               clearLabel={t("wizard.members.clearSelection")}
+              page={directory.data?.pagination.page ?? directoryPage}
+              lastPage={directory.data?.pagination.last_page ?? 1}
+              onPageChange={setDirectoryPage}
               footer={
                 <div className="flex flex-col gap-3">
                   <InfoNote icon={<Info />}>
@@ -376,7 +407,7 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
                   </InfoNote>
                   <Button
                     onClick={addPicked}
-                    loading={saveMembers.isPending}
+                    loading={addMembers.isPending}
                     disabled={pickedIds.length === 0}
                   >
                     <UserPlus />
@@ -395,7 +426,7 @@ export default function ForumMembersView({ forumId }: { forumId: string }) {
         body={t("forum.members.removeConfirm")}
         confirmLabel={t("common.remove")}
         destructive
-        loading={saveMembers.isPending}
+        loading={removeMembers.isPending}
         onConfirm={() => pendingRemoval && removeMember(pendingRemoval)}
         onClose={() => setPendingRemoval(null)}
       />

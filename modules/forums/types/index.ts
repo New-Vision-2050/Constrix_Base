@@ -159,6 +159,18 @@ export type EmployeeOption = {
   branch_name?: string;
   employee_number?: string;
   avatar_url?: string | null;
+  is_forum_member?: boolean;
+  is_forum_admin?: boolean;
+};
+
+export type EmployeePage = {
+  items: EmployeeOption[];
+  pagination: {
+    page: number;
+    next_page: number | null;
+    last_page: number;
+    result_count: number;
+  };
 };
 
 // ---------------------------------------------------------------------------

@@ -56,7 +56,7 @@ export default function ChatAdminsView({
   );
 
   const rows = useMemo(() => {
-    const fromSearch = employees.data ?? [];
+    const fromSearch = employees.data?.items ?? [];
     const missing = selected.filter(
       (admin) => !fromSearch.some((employee) => employee.id === admin.user_id),
     );
@@ -68,7 +68,7 @@ export default function ChatAdminsView({
       })),
       ...fromSearch,
     ];
-  }, [employees.data, selected]);
+  }, [employees.data?.items, selected]);
 
   function toggle(id: string, name: string, email?: string) {
     setSelected((current) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 import EmployeePicker from "../../EmployeePicker";
@@ -11,16 +11,24 @@ import type { WizardController } from "../useCreateForumWizard";
 export default function AdminsStep({ wizard }: { wizard: WizardController }) {
   const t = useTranslations("Forums");
   const [searchInput, setSearchInput] = useState("");
+  const [page, setPage] = useState(1);
   const search = useDebounced(searchInput);
-  const { data: employees, isLoading } = useEmployeeSearch({ search });
+  const { data: employees, isLoading } = useEmployeeSearch({ search, page, per_page: 50 });
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   return (
     <div className="flex flex-col gap-4">
       <EmployeePicker
         search={searchInput}
         onSearchChange={setSearchInput}
-        employees={employees ?? []}
+        employees={employees?.items ?? []}
         loading={isLoading}
+        page={employees?.pagination.page ?? page}
+        lastPage={employees?.pagination.last_page ?? 1}
+        onPageChange={setPage}
         selectedIds={wizard.admins.map((admin) => admin.id)}
         onToggle={wizard.toggleAdmin}
         badgeLabel={t("roles.admin")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Users } from "lucide-react";
 import EmployeePicker from "../../EmployeePicker";
@@ -18,6 +18,7 @@ export default function MembersStep({ wizard }: { wizard: WizardController }) {
   const t = useTranslations("Forums");
 
   const [searchInput, setSearchInput] = useState("");
+  const [page, setPage] = useState(1);
   // These two only narrow the picker; they are never part of the request.
   const [branchId, setBranchId] = useState("");
   const [projectId, setProjectId] = useState("");
@@ -29,14 +30,23 @@ export default function MembersStep({ wizard }: { wizard: WizardController }) {
     search,
     branch_id: branchId || undefined,
     project_id: projectId || undefined,
+    page,
+    per_page: 50,
   });
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, branchId, projectId]);
 
   return (
     <EmployeePicker
       search={searchInput}
       onSearchChange={setSearchInput}
-      employees={employees ?? []}
+      employees={employees?.items ?? []}
       loading={isLoading}
+      page={employees?.pagination.page ?? page}
+      lastPage={employees?.pagination.last_page ?? 1}
+      onPageChange={setPage}
       selectedIds={wizard.members.map((member) => member.id)}
       onToggle={wizard.toggleMember}
       badgeLabel={t("roles.member")}
