@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import { ChevronLeft, Loader2, Megaphone } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, Loader2, Megaphone, Plus, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { formatChatTime } from "./time";
-import { useChatAnnouncements, useMarkAnnouncementsRead } from "./hooks";
+import { useChatAnnouncements, useMarkAnnouncementsRead, usePublishChatAnnouncement } from "./hooks";
 
 export default function AnnouncementsView({
   forumId,
@@ -17,6 +18,11 @@ export default function AnnouncementsView({
   const locale = useLocale();
   const { data, isLoading, isError, refetch } = useChatAnnouncements(forumId);
   const markRead = useMarkAnnouncementsRead(forumId);
+  const publish = usePublishChatAnnouncement(forumId);
+  const [composing, setComposing] = useState(false);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const canCreate = Boolean(data?.can_create);
 
   useEffect(() => {
     markRead.mutate();
@@ -37,6 +43,16 @@ export default function AnnouncementsView({
         <h2 className="min-w-0 flex-1 truncate text-start text-base font-bold">
           {t("chat.announcements")}
         </h2>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={() => setComposing((open) => !open)}
+            aria-label={t("announcements.form.publish")}
+            className="flex size-10 items-center justify-center rounded-2xl bg-primary text-white"
+          >
+            <Plus className="size-4" />
+          </button>
+        )}
         <button
           type="button"
           onClick={onBack}
@@ -87,6 +103,52 @@ export default function AnnouncementsView({
           ))}
         </div>
       </div>
+
+      {composing && (
+        <form
+          className="flex flex-col gap-2 border-t border-border p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const text = body.trim();
+            if (!text || publish.isPending) return;
+            publish.mutate(
+              { title: title.trim(), body: text },
+              {
+                onSuccess: () => {
+                  setTitle("");
+                  setBody("");
+                  setComposing(false);
+                  toast.success(t("announcements.form.published"));
+                },
+                onError: () => toast.error(t("common.saveFailed")),
+              },
+            );
+          }}
+        >
+          <input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder={t("announcements.form.title")}
+            className="h-9 rounded-xl border border-border bg-sidebar px-3 text-sm outline-none focus:border-primary"
+          />
+          <textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            rows={3}
+            required
+            placeholder={t("announcements.form.body")}
+            className="resize-none rounded-xl border border-border bg-sidebar px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+          <button
+            type="submit"
+            disabled={!body.trim() || publish.isPending}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {publish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4 rtl:rotate-180" />}
+            {t("announcements.form.publish")}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

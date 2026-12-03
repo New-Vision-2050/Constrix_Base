@@ -135,6 +135,5 @@ export type SendMessageInput = {
   body?: string;
   attachment?: File;
   duration_seconds?: string;
-  reply_to_id?: string;
-  mentions?: string[];
 };
+  mentions?: string[];

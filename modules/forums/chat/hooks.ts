@@ -10,6 +10,7 @@ import {
   getVisibleForums,
   markAnnouncementsRead,
   markGroupRead,
+  publishChatAnnouncement,
   sendGroupMessage,
 } from "./api";
 import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
@@ -173,6 +174,21 @@ export function useChatAnnouncements(forumId: string) {
     queryFn: () => getChatAnnouncements(forumId),
     enabled: Boolean(forumId),
     refetchOnWindowFocus: false,
+  });
+}
+
+export function usePublishChatAnnouncement(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { title?: string; body: string }) =>
+      publishChatAnnouncement(forumId, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: forumKeys.chatAnnouncements(forumId),
+      });
+      queryClient.invalidateQueries({ queryKey: forumKeys.overview(forumId) });
+      queryClient.invalidateQueries({ queryKey: forumKeys.announcementsRoot });
+    },
   });
 }
 
