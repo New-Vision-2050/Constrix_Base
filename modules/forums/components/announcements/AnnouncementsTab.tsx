@@ -14,8 +14,6 @@ import { Alert } from "@mui/material";
 import HeadlessTableLayout from "@/components/headless/table";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@i18n/navigation";
-import { PERMISSIONS } from "@/lib/permissions/permission-names";
-import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 import { ROUTER } from "@/router";
 import StatCard from "../ui/StatCard";
 import StatusChip from "../ui/StatusChip";
@@ -41,9 +39,8 @@ export default function AnnouncementsTab() {
   const t = useTranslations("Forums");
   const locale = useLocale();
   const router = useRouter();
-  const { can } = usePermissions();
   const company = useCurrentCompany();
-  const canCreate = can([PERMISSIONS.forum.announcement.create]);
+  const canCreate = Boolean(data?.can_create);
 
   const [searchInput, setSearchInput] = useState("");
   const [status, setStatus] = useState<AnnouncementStatus | "">("");
@@ -147,7 +144,7 @@ export default function AnnouncementsTab() {
         render: (row: Announcement) => {
           const actions: RowAction[] = [];
 
-          if (can([PERMISSIONS.forum.announcement.update])) {
+          if (row.can_manage) {
             actions.push({
               key: "edit",
               label: t("common.edit"),
@@ -157,7 +154,7 @@ export default function AnnouncementsTab() {
             });
           }
 
-          if (can([PERMISSIONS.forum.announcement.delete])) {
+          if (row.can_manage) {
             actions.push({
               key: "delete",
               label: t("common.delete"),
@@ -171,7 +168,7 @@ export default function AnnouncementsTab() {
         },
       },
     ],
-    [t, locale, can, router],
+    [t, locale, router],
   );
 
   const columnVisibility = Table.useColumnVisibility(columns);

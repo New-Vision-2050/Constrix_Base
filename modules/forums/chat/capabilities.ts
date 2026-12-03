@@ -53,6 +53,10 @@ export function mergeCapabilities(
 ): ForumCapabilities {
   const merged = emptyCapabilities();
   for (const key of KEYS) {
+    if (key === "can_publish_announcements" || key === "can_delete_announcements") {
+      merged[key] = Boolean(apiCaps?.[key]);
+      continue;
+    }
     merged[key] = Boolean(apiCaps?.[key] || permissionCaps[key]);
   }
   return merged;

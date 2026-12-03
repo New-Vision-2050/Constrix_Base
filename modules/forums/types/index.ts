@@ -110,6 +110,7 @@ export type Announcement = {
   notify: boolean;
   author: { id: string; name: string } | null;
   attachments: AnnouncementAttachment[];
+  can_manage?: boolean;
   created_at: string;
 };
 
