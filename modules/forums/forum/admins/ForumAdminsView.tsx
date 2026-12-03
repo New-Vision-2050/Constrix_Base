@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Info, LayoutGrid, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { Alert } from "@mui/material";
@@ -35,13 +35,18 @@ export default function ForumAdminsView({ forumId }: { forumId: string }) {
   const admins = useMemo(() => data?.items ?? [], [data?.items]);
 
   const [searchInput, setSearchInput] = useState("");
+  const [directoryPage, setDirectoryPage] = useState(1);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [canManageGroups, setCanManageGroups] = useState(true);
   const [canPublish, setCanPublish] = useState(true);
   const [pendingRemoval, setPendingRemoval] = useState<ForumAdmin | null>(null);
 
   const search = useDebounced(searchInput);
-  const directory = useEmployeeSearch({ search });
+  const directory = useEmployeeSearch({ search, page: directoryPage, per_page: 50 });
+
+  useEffect(() => {
+    setDirectoryPage(1);
+  }, [search]);
 
   const tableParams = Table.useTableParams({ initialPage: 1, initialLimit: 10 });
 
@@ -256,7 +261,7 @@ export default function ForumAdminsView({ forumId }: { forumId: string }) {
               <EmployeePicker
                 search={searchInput}
                 onSearchChange={setSearchInput}
-                employees={(directory.data ?? []).filter(
+                employees={(directory.data?.items ?? []).filter(
                   (employee) =>
                     !admins.some((admin) => admin.user_id === employee.id),
                 )}
@@ -273,6 +278,9 @@ export default function ForumAdminsView({ forumId }: { forumId: string }) {
                 countLabel={t("wizard.admins.selected", {
                   count: pickedIds.length,
                 })}
+                page={directory.data?.pagination.page ?? directoryPage}
+                lastPage={directory.data?.pagination.last_page ?? 1}
+                onPageChange={setDirectoryPage}
                 footer={
                   <div className="flex flex-col gap-3">
                     {/* The design shows a role-scope select; the API models the

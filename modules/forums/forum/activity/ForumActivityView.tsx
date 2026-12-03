@@ -169,7 +169,7 @@ export default function ForumActivityView({ forumId }: { forumId: string }) {
             }}
             allLabel={t("common.allOwners")}
             placeholder={t("forum.activity.filters.actorPlaceholder")}
-            options={(actors.data ?? []).map((employee) => ({
+            options={(actors.data?.items ?? []).map((employee) => ({
               value: employee.id,
               label: employee.name,
             }))}

@@ -26,6 +26,9 @@ export function useEmployeeSearch(params: {
   search?: string;
   branch_id?: string;
   project_id?: string;
+  forum_id?: string;
+  page?: number;
+  per_page?: number;
   enabled?: boolean;
 }) {
   const { enabled = true, ...rest } = params;

@@ -240,7 +240,7 @@ function MembersPage({
   );
 
   const rows = useMemo(() => {
-    const fromSearch = employees.data ?? [];
+    const fromSearch = employees.data?.items ?? [];
     const missing = members.filter(
       (member) => !fromSearch.some((employee) => employee.id === member.user_id),
     );
@@ -252,7 +252,7 @@ function MembersPage({
       })),
       ...fromSearch,
     ];
-  }, [employees.data, members]);
+  }, [employees.data?.items, members]);
 
   function toggle(id: string, name: string, email?: string) {
     if (selectedIds.has(id)) {

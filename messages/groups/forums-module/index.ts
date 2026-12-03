@@ -601,6 +601,8 @@ export const forumsModuleMessages = new MessagesGroup({
       ),
       showGroups: _m("Show groups", "عرض المجموعات"),
       addMembers: _m("Add members", "إضافة أعضاء"),
+      makeForumAdmin: _m("Make forum admin", "اجعله أدمن"),
+      keepAsMember: _m("Keep as member", "اجعله عضو"),
       distributeTitle: _m(
         "Distribute employees across groups",
         "توزيع الموظفين على المجموعات",

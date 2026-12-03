@@ -15,6 +15,23 @@ export async function getForumMembers(
   return readList<ForumMember>(response);
 }
 
+/** Adds employees. People already in the forum stay. */
+export async function addForumMembers(
+  forumId: string,
+  memberIds: string[],
+  adminIds: string[] = [],
+) {
+  await forumClient.post(`/forums/${forumId}/members`, {
+    member_ids: memberIds,
+    admin_ids: adminIds,
+  });
+}
+
+/** Removes one employee from the forum and from its groups. */
+export async function removeForumMember(forumId: string, userId: string) {
+  await forumClient.delete(`/forums/${forumId}/members/${userId}`);
+}
+
 /** Replaces the whole member list of the forum. */
 export async function putForumMembers(forumId: string, memberIds: string[]) {
   await forumClient.put(`/forums/${forumId}/members`, {

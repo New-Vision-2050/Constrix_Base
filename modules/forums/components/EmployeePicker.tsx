@@ -31,6 +31,14 @@ export default function EmployeePicker({
   clearLabel,
   footer,
   emptyLabel,
+  lockedIds,
+  page,
+  lastPage,
+  onPageChange,
+  adminIds,
+  onToggleAdmin,
+  adminBadgeLabel,
+  promoteLabel,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -48,16 +56,29 @@ export default function EmployeePicker({
   clearLabel?: string;
   footer?: ReactNode;
   emptyLabel?: string;
+  /** Already chosen. They stay checked and are not toggled by select-all. */
+  lockedIds?: string[];
+  page?: number;
+  lastPage?: number;
+  onPageChange?: (page: number) => void;
+  /** Newly selected people who should be saved as forum admins. */
+  adminIds?: string[];
+  onToggleAdmin?: (employee: EmployeeOption) => void;
+  adminBadgeLabel?: string;
+  promoteLabel?: string;
 }) {
   const t = useTranslations("Forums.common");
   const selected = new Set(selectedIds);
+  const admins = new Set(adminIds ?? []);
+  const locked = new Set(lockedIds ?? []);
+  const selectable = employees.filter((employee) => !locked.has(employee.id));
   const allSelected =
-    employees.length > 0 && employees.every((employee) => selected.has(employee.id));
+    selectable.length > 0 && selectable.every((employee) => selected.has(employee.id));
   const someSelected = employees.some((employee) => selected.has(employee.id));
 
   function toggleAll() {
     const shouldSelect = !allSelected;
-    for (const employee of employees) {
+    for (const employee of selectable) {
       if (selected.has(employee.id) !== shouldSelect) onToggle(employee);
     }
   }
@@ -124,13 +145,18 @@ export default function EmployeePicker({
             ))
           : employees.map((employee) => {
               const isSelected = selected.has(employee.id);
+              const isLocked = locked.has(employee.id);
+              const isAdmin = admins.has(employee.id) || employee.is_forum_admin === true;
               return (
                 <div
                   key={employee.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => onToggle(employee)}
+                  onClick={() => {
+                    if (!isLocked) onToggle(employee);
+                  }}
                   onKeyDown={(event) => {
+                    if (isLocked) return;
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
                       onToggle(employee);
@@ -155,16 +181,36 @@ export default function EmployeePicker({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    {isSelected ? (
+                    {isSelected && onToggleAdmin && !isLocked ? (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleAdmin(employee);
+                        }}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs",
+                          isAdmin
+                            ? "bg-primary text-white"
+                            : "bg-primary/15 text-primary",
+                        )}
+                      >
+                        <span className={cn("size-1.5 rounded-full", isAdmin ? "bg-white" : "bg-primary")} />
+                        {isAdmin ? (adminBadgeLabel ?? badgeLabel) : (promoteLabel ?? badgeLabel)}
+                      </button>
+                    ) : isSelected ? (
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-primary/15 px-2 py-1 text-xs text-primary">
                         <span className="size-1.5 rounded-full bg-primary" />
-                        {badgeLabel}
+                        {isAdmin ? (adminBadgeLabel ?? badgeLabel) : badgeLabel}
                       </span>
                     ) : null}
                     <Checkbox
                       checked={isSelected}
+                      disabled={isLocked}
                       tabIndex={-1}
-                      onCheckedChange={() => onToggle(employee)}
+                      onCheckedChange={() => {
+                        if (!isLocked) onToggle(employee);
+                      }}
                       onClick={(event) => event.stopPropagation()}
                     />
                   </div>
@@ -178,6 +224,32 @@ export default function EmployeePicker({
           </p>
         ) : null}
       </div>
+
+      {onPageChange && lastPage && lastPage > 1 ? (
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!page || page <= 1}
+            onClick={() => page && onPageChange(page - 1)}
+          >
+            {t("previous")}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {page ?? 1} / {lastPage}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!page || page >= lastPage}
+            onClick={() => page && onPageChange(page + 1)}
+          >
+            {t("next")}
+          </Button>
+        </div>
+      ) : null}
 
       {footer}
     </div>
