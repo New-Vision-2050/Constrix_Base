@@ -1101,3 +1101,5 @@ function MenuItem({
       {icon}
       {label}
     </button>
+  );
+}
