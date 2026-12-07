@@ -12,6 +12,7 @@ import {
   markGroupRead,
   publishChatAnnouncement,
   sendGroupMessage,
+  emailGroupMessages,
 } from "./api";
 import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
 
@@ -154,6 +155,13 @@ export function useDeleteMessage(forumId: string, groupId: string) {
         (current) => replaceChatMessage(current, message),
       );
     },
+  });
+}
+
+export function useEmailGroupMessages(forumId: string, groupId: string) {
+  return useMutation({
+    mutationFn: (input: { subject: string; body: string; message_ids: string[]; mentions: string[] }) =>
+      emailGroupMessages(forumId, groupId, input),
   });
 }
 
