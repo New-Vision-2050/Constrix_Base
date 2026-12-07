@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   FileText,
   Loader2,
+  Mail,
   Mic,
   MoreHorizontal,
   Paperclip,
@@ -29,6 +30,7 @@ import {
   useEditMessage,
   useGroupMentions,
   useGroupMessages,
+  useEmailGroupMessages,
   useMarkGroupRead,
   useSendMessage,
 } from "./hooks";
@@ -38,6 +40,7 @@ import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types
 const EMOJIS = ["😀", "😂", "❤️", "👍", "🙏", "🔥", "🎉", "✅"];
 const IMAGE_LIMIT = 10 * 1024 * 1024;
 const FILE_LIMIT = 20 * 1024 * 1024;
+const FILE_BATCH_LIMIT = 10;
 
 function previewKind(
   type: string | undefined,
@@ -256,14 +259,23 @@ export default function GroupChatView({
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ChatMessage | null>(null);
+  const [selectingEmail, setSelectingEmail] = useState(false);
+  const [emailIds, setEmailIds] = useState<string[]>([]);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
+  const [emailCc, setEmailCc] = useState("");
+  const [emailMentions, setEmailMentions] = useState<ChatSender[]>([]);
+  const [emailMentionQuery, setEmailMentionQuery] = useState<string | null>(null);
 
   const messagesQuery = useGroupMessages(forumId, group.id);
   const send = useSendMessage(forumId, group.id);
+  const sendEmail = useEmailGroupMessages(forumId, group.id);
   const editMessage = useEditMessage(forumId, group.id);
   const removeMessage = useDeleteMessage(forumId, group.id);
   const markRead = useMarkGroupRead(forumId, group.id);
   const canSend = group.access?.can_send !== false && !group.is_locked;
-  const mentionPeople = useGroupMentions(group.id, canSend);
+  const mentionPeople = useGroupMentions(group.id, canSend || selectingEmail || emailOpen);
   const allowed = new Set(
     group.access?.allowed_message_types ?? ["text", "image", "voice", "file"],
   );
@@ -341,6 +353,58 @@ export default function GroupChatView({
     setReplyTo(null);
     setEditing(null);
   }
+
+  function toggleEmail(id: string) {
+    setEmailIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  }
+
+  function beginEmail(message?: ChatMessage) {
+    if (message) {
+      setEmailIds([message.id]);
+      setSelectingEmail(false);
+      setEmailOpen(true);
+      return;
+    }
+    setSelectingEmail(true);
+  }
+
+  function submitEmail() {
+    const subject = emailSubject.trim();
+    const body = emailBody.trim();
+    if (!subject || !body || emailIds.length === 0 || sendEmail.isPending) {
+      if (emailIds.length === 0) toast.error(t("chat.emailNeedMessages"));
+      return;
+    }
+    const mentions = emailMentions
+      .filter((person) => emailCc.includes(`@${person.name}`))
+      .map((person) => person.id);
+    sendEmail.mutate(
+      { subject, body, message_ids: emailIds, mentions },
+      {
+        onSuccess: () => {
+          toast.success(t("chat.emailSent"));
+          setEmailOpen(false);
+          setSelectingEmail(false);
+          setEmailIds([]);
+          setEmailSubject("");
+          setEmailBody("");
+          setEmailCc("");
+          setEmailMentions([]);
+        },
+        onError: () => toast.error(t("chat.emailFailed")),
+      },
+    );
+  }
+
+  const emailSuggestions = useMemo(() => {
+    if (emailMentionQuery === null) return [];
+    const query = emailMentionQuery.trim().toLocaleLowerCase();
+    return (mentionPeople.data ?? [])
+      .filter((person) => person.name.toLocaleLowerCase().includes(query))
+      .slice(0, 8);
+  }, [emailMentionQuery, mentionPeople.data]);
 
   function beginReply(message: ChatMessage) {
     setEditing(null);
@@ -434,31 +498,40 @@ export default function GroupChatView({
     );
   }
 
-  function submitFile(file: File) {
-    const isImage = file.type.startsWith("image/");
-    const isAudio = file.type.startsWith("audio/");
-    if (isImage && !allowed.has("image")) return;
-    if (!isImage && !isAudio && !allowed.has("file")) return;
-    if (isImage && file.size > IMAGE_LIMIT) {
-      toast.error(t("chat.fileTooLarge"));
+  function submitFiles(files: File[]) {
+    if (files.length === 0 || send.isPending) return;
+    if (files.length > FILE_BATCH_LIMIT) {
+      toast.error(t("chat.tooManyFiles"));
       return;
     }
-    if (!isImage && file.size > FILE_LIMIT) {
-      toast.error(t("chat.fileTooLarge"));
-      return;
+
+    const imagesOnly = files.every((file) => file.type.startsWith("image/"));
+    const type = imagesOnly && allowed.has("image") ? "image" : "file";
+    if (type === "file" && !allowed.has("file")) return;
+    if (type === "image" && !allowed.has("image")) return;
+
+    for (const file of files) {
+      const isImage = file.type.startsWith("image/");
+      if (isImage && file.size > IMAGE_LIMIT) {
+        toast.error(t("chat.fileTooLarge"));
+        return;
+      }
+      if (!isImage && file.size > FILE_LIMIT) {
+        toast.error(t("chat.fileTooLarge"));
+        return;
+      }
     }
+
     const caption = editing ? "" : text.trim();
     stickToBottom.current = true;
     const replyId = editing ? undefined : replyTo?.id;
-    if (isImage) {
-      send.mutate(
-        { type: "image", attachment: file, body: caption || undefined, reply_to_id: replyId },
-        { onSuccess: () => { setText(""); setReplyTo(null); }, onError: failSend },
-      );
-      return;
-    }
     send.mutate(
-      { type: "file", attachment: file, body: caption || undefined, reply_to_id: replyId },
+      {
+        type,
+        attachments: files,
+        body: caption || undefined,
+        reply_to_id: replyId,
+      },
       { onSuccess: () => { setText(""); setReplyTo(null); }, onError: failSend },
     );
   }
@@ -522,7 +595,7 @@ export default function GroupChatView({
   const showName = group.show_name_in_chat !== false;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
           <Users className="size-4" />
@@ -535,6 +608,20 @@ export default function GroupChatView({
             })}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            setSelectingEmail((current) => !current);
+            setEmailIds([]);
+          }}
+          aria-label={t("chat.emailSelect")}
+          className={cn(
+            "flex size-8 items-center justify-center rounded-full hover:bg-accent",
+            selectingEmail ? "bg-primary text-white" : "text-muted-foreground",
+          )}
+        >
+          <Mail className="size-4" />
+        </button>
         <button
           type="button"
           onClick={onBack}
@@ -590,9 +677,13 @@ export default function GroupChatView({
                 showName={showName}
                 locale={locale}
                 canReply={canSend}
+                selecting={selectingEmail}
+                selected={emailIds.includes(message.id)}
+                onToggleSelect={() => toggleEmail(message.id)}
                 onReply={beginReply}
                 onEdit={beginEdit}
                 onDelete={setPendingDelete}
+                onEmail={() => beginEmail(message)}
                 onJump={jumpTo}
               />
             </div>
@@ -616,6 +707,25 @@ export default function GroupChatView({
           });
         }}
       />
+
+      {selectingEmail && (
+        <div className="flex items-center justify-between gap-2 border-t border-border bg-background px-3 py-2">
+          <span className="text-sm">{t("chat.emailSelected", { count: emailIds.length })}</span>
+          <button
+            type="button"
+            onClick={() => {
+              if (emailIds.length === 0) {
+                toast.error(t("chat.emailNeedMessages"));
+                return;
+              }
+              setEmailOpen(true);
+            }}
+            className="rounded-full bg-primary px-4 py-1.5 text-sm text-white"
+          >
+            {t("chat.emailSend")}
+          </button>
+        </div>
+      )}
 
       {canSend ? (
         <div className="relative border-t border-border bg-background p-2">
@@ -677,6 +787,7 @@ export default function GroupChatView({
                 <input
                   ref={fileRef}
                   type="file"
+                  multiple
                   className="sr-only"
                   accept={
                     allowed.has("file")
@@ -684,9 +795,9 @@ export default function GroupChatView({
                       : "image/*"
                   }
                   onChange={(event) => {
-                    const file = event.target.files?.[0];
+                    const files = Array.from(event.target.files ?? []);
                     event.target.value = "";
-                    if (file) submitFile(file);
+                    submitFiles(files);
                   }}
                 />
               </label>
@@ -798,6 +909,32 @@ export default function GroupChatView({
           {t("chat.readOnly")}
         </p>
       )}
+      {emailOpen && (
+        <EmailDialog
+          subject={emailSubject}
+          body={emailBody}
+          cc={emailCc}
+          suggestions={emailSuggestions}
+          sending={sendEmail.isPending}
+          onSubject={setEmailSubject}
+          onBody={setEmailBody}
+          onCc={(value, cursor) => {
+            setEmailCc(value);
+            const before = value.slice(0, cursor);
+            const match = before.match(/(^|\s)@([^\n@]*)$/);
+            setEmailMentionQuery(match ? match[2] : null);
+          }}
+          onPick={(person) => {
+            setEmailCc((current) => current.replace(/@([^\n@]*)$/, `@${person.name} `));
+            setEmailMentions((current) =>
+              current.some((item) => item.id === person.id) ? current : [...current, person],
+            );
+            setEmailMentionQuery(null);
+          }}
+          onClose={() => setEmailOpen(false)}
+          onSend={submitEmail}
+        />
+      )}
     </div>
   );
 }
@@ -868,9 +1005,13 @@ function MessageBubble({
   showName,
   locale,
   canReply,
+  selecting,
+  selected,
+  onToggleSelect,
   onReply,
   onEdit,
   onDelete,
+  onEmail,
   onJump,
 }: {
   message: ChatMessage;
@@ -878,9 +1019,13 @@ function MessageBubble({
   showName: boolean;
   locale: string;
   canReply: boolean;
+  selecting: boolean;
+  selected: boolean;
+  onToggleSelect: () => void;
   onReply: (message: ChatMessage) => void;
   onEdit: (message: ChatMessage) => void;
   onDelete: (message: ChatMessage) => void;
+  onEmail: () => void;
   onJump: (messageId: string) => void;
 }) {
   const t = useTranslations("Forums");
@@ -894,13 +1039,24 @@ function MessageBubble({
   });
   const canEdit = mine && !removed && message.type === "text";
   const canDelete = mine && !removed;
-  const showMenu = !removed && (canReply || canEdit || canDelete);
+  const showMenu = !removed;
 
   return (
     <div
       id={`chat-message-${message.id}`}
       className={cn("group flex w-full items-center gap-1", mine ? "justify-end" : "justify-start")}
     >
+      {selecting && (
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={onToggleSelect}
+          className={cn(
+            "flex size-5 shrink-0 items-center justify-center rounded-full border",
+            selected ? "border-primary bg-primary text-white" : "border-border bg-background",
+          )}
+        />
+      )}
       {mine && showMenu && (
         <MessageMenu
           open={menuOpen}
@@ -909,10 +1065,12 @@ function MessageBubble({
           canReply={canReply}
           canEdit={canEdit}
           canDelete={canDelete}
+          canEmail={!removed}
           align="end"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
+          onEmail={onEmail}
         />
       )}
       <div
@@ -989,10 +1147,12 @@ function MessageBubble({
           canReply={canReply}
           canEdit={false}
           canDelete={false}
+          canEmail={!removed}
           align="start"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
+          onEmail={onEmail}
         />
       )}
     </div>
@@ -1006,10 +1166,12 @@ function MessageMenu({
   canReply,
   canEdit,
   canDelete,
+  canEmail,
   align,
   onReply,
   onEdit,
   onDelete,
+  onEmail,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -1017,10 +1179,12 @@ function MessageMenu({
   canReply: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  canEmail: boolean;
   align: "start" | "end";
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onEmail: () => void;
 }) {
   const t = useTranslations("Forums");
 
@@ -1048,6 +1212,16 @@ function MessageMenu({
               onClick={() => {
                 onClose();
                 onReply();
+              }}
+            />
+          )}
+          {canEmail && (
+            <MenuItem
+              icon={<Mail className="size-3.5" />}
+              label={t("chat.email")}
+              onClick={() => {
+                onClose();
+                onEmail();
               }}
             />
           )}
@@ -1101,5 +1275,89 @@ function MenuItem({
       {icon}
       {label}
     </button>
+  );
+}
+
+function EmailDialog({
+  subject,
+  body,
+  cc,
+  suggestions,
+  sending,
+  onSubject,
+  onBody,
+  onCc,
+  onPick,
+  onClose,
+  onSend,
+}: {
+  subject: string;
+  body: string;
+  cc: string;
+  suggestions: ChatSender[];
+  sending: boolean;
+  onSubject: (value: string) => void;
+  onBody: (value: string) => void;
+  onCc: (value: string, cursor: number) => void;
+  onPick: (person: ChatSender) => void;
+  onClose: () => void;
+  onSend: () => void;
+}) {
+  const t = useTranslations("Forums");
+
+  return (
+    <div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3 sm:items-center sm:justify-center">
+      <div className="flex w-full max-w-md flex-col gap-3 rounded-2xl bg-background p-4 shadow-lg">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold">{t("chat.emailTitle")}</h3>
+          <button type="button" aria-label={t("chat.cancel")} onClick={onClose}>
+            <X className="size-4" />
+          </button>
+        </div>
+        <input
+          value={subject}
+          onChange={(event) => onSubject(event.target.value)}
+          placeholder={t("chat.emailSubject")}
+          className="rounded-xl border border-border px-3 py-2 text-sm"
+        />
+        <textarea
+          value={body}
+          onChange={(event) => onBody(event.target.value)}
+          placeholder={t("chat.emailBody")}
+          rows={4}
+          className="rounded-xl border border-border px-3 py-2 text-sm"
+        />
+        <div className="relative">
+          {suggestions.length > 0 && (
+            <div className="absolute bottom-full z-10 mb-1 max-h-40 w-full overflow-y-auto rounded-xl border border-border bg-background py-1 shadow-md">
+              {suggestions.map((person) => (
+                <button
+                  key={person.id}
+                  type="button"
+                  onClick={() => onPick(person)}
+                  className="block w-full px-3 py-1.5 text-start text-sm hover:bg-accent"
+                >
+                  {person.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <input
+            value={cc}
+            onChange={(event) => onCc(event.target.value, event.target.selectionStart ?? event.target.value.length)}
+            placeholder={t("chat.emailCc")}
+            className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onSend}
+          disabled={sending || !subject.trim() || !body.trim()}
+          className="rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+        >
+          {sending ? <Loader2 className="mx-auto size-4 animate-spin" /> : t("chat.emailSend")}
+        </button>
+      </div>
+    </div>
   );
 }

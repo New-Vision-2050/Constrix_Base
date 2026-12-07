@@ -79,7 +79,11 @@ export async function sendGroupMessage(
   const body = new FormData();
   body.append("type", input.type);
   if (input.body) body.append("body", input.body);
-  if (input.attachment) body.append("attachment", input.attachment);
+  if (input.attachments?.length) {
+    for (const file of input.attachments) body.append("attachments[]", file);
+  } else if (input.attachment) {
+    body.append("attachment", input.attachment);
+  }
   if (input.duration_seconds) {
     body.append("duration_seconds", input.duration_seconds);
   }
@@ -87,6 +91,15 @@ export async function sendGroupMessage(
   if (input.mentions?.length) body.append("mentions", JSON.stringify(input.mentions));
   const response = await forumClient.post(`/groups/${groupId}/messages`, body);
   return readPayload<ChatMessage>(response);
+}
+
+export async function emailGroupMessages(
+  _forumId: string,
+  groupId: string,
+  input: { subject: string; body: string; message_ids: string[]; mentions: string[] },
+) {
+  const response = await forumClient.post(`/groups/${groupId}/messages/email`, input);
+  return readPayload<{ subject: string; to: string[]; cc: string[]; message_ids: string[] }>(response);
 }
 
 export async function editGroupMessage(

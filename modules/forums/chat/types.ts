@@ -134,6 +134,7 @@ export type SendMessageInput = {
   type: "text" | "image" | "voice" | "file";
   body?: string;
   attachment?: File;
+  attachments?: File[];
   duration_seconds?: string;
   reply_to_id?: string;
   mentions?: string[];
