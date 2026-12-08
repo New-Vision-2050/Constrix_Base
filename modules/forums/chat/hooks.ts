@@ -199,8 +199,14 @@ export function useForumMentions(forumId: string, enabled: boolean) {
 
 export function useEmailAnnouncements(forumId: string) {
   return useMutation({
-    mutationFn: (input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] }) =>
-      emailForumAnnouncements(forumId, input),
+    mutationFn: (input: {
+      subject: string;
+      body: string;
+      announcement_ids: string[];
+      to?: string[];
+      to_all?: boolean;
+      mentions: string[];
+    }) => emailForumAnnouncements(forumId, input),
   });
 }
 

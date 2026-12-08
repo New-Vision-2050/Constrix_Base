@@ -72,6 +72,7 @@ export const forumsModuleMessages = new MessagesGroup({
     emailTitle: _m("Send by email", "إرسال بالبريد"),
     emailSubject: _m("Subject", "العنوان"),
     emailBody: _m("Message", "نص الرسالة"),
+    emailTo: _m("To · type @ to mention, or @all", "إلى · اكتب @ للمنشن أو @all"),
     emailCc: _m("CC · type @ to mention", "نسخة إلى · اكتب @ للمنشن"),
     emailSend: _m("Send email", "إرسال البريد"),
     emailSent: _m("Email sent", "تم إرسال البريد"),

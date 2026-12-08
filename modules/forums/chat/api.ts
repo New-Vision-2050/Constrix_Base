@@ -162,7 +162,14 @@ export async function getForumMentions(forumId: string) {
 
 export async function emailForumAnnouncements(
   forumId: string,
-  input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] },
+  input: {
+    subject: string;
+    body: string;
+    announcement_ids: string[];
+    to?: string[];
+    to_all?: boolean;
+    mentions: string[];
+  },
 ) {
   const response = await forumClient.post(`/forums/${forumId}/announcements/email`, input);
   return readPayload<{ subject: string; to: string[]; cc: string[]; announcement_ids: string[] }>(response);
