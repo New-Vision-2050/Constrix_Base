@@ -231,6 +231,7 @@ export default function ForumChatWidget() {
           {screen.name === "announcements" && (
             <AnnouncementsView
               forumId={screen.forum.id}
+              userId={userId}
               onBack={() => setScreen({ name: "forum", forum: screen.forum })}
             />
           )}

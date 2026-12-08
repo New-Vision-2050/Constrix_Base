@@ -1,17 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronLeft, Loader2, Megaphone, Plus, Send } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, ChevronLeft, Loader2, Mail, Megaphone, Plus, Send, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { formatChatTime } from "./time";
-import { useChatAnnouncements, useMarkAnnouncementsRead, usePublishChatAnnouncement } from "./hooks";
+import {
+  useChatAnnouncements,
+  useEmailAnnouncements,
+  useForumMentions,
+  useMarkAnnouncementsRead,
+  usePublishChatAnnouncement,
+} from "./hooks";
+import type { ChatSender } from "./types";
 
 export default function AnnouncementsView({
   forumId,
+  userId,
   onBack,
 }: {
   forumId: string;
+  userId: string;
   onBack: () => void;
 }) {
   const t = useTranslations("Forums");
@@ -22,6 +32,16 @@ export default function AnnouncementsView({
   const [composing, setComposing] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailSubject, setEmailSubject] = useState("");
+  const [emailBody, setEmailBody] = useState("");
+  const [emailCc, setEmailCc] = useState("");
+  const [emailMentions, setEmailMentions] = useState<ChatSender[]>([]);
+  const [emailMentionQuery, setEmailMentionQuery] = useState<string | null>(null);
+  const sendEmail = useEmailAnnouncements(forumId);
+  const mentions = useForumMentions(forumId, selecting || emailOpen);
   const canCreate = Boolean(data?.can_create);
 
   useEffect(() => {
@@ -33,9 +53,51 @@ export default function AnnouncementsView({
   const items = (data?.items ?? []).filter(
     (item) => !item.status || item.status === "published",
   );
+  const ownsAny = items.some((item) => item.author?.id === userId);
+  const emailSuggestions = useMemo(() => {
+    if (emailMentionQuery === null) return [];
+    const query = emailMentionQuery.trim().toLocaleLowerCase();
+    return (mentions.data ?? [])
+      .filter((person) => person.name.toLocaleLowerCase().includes(query))
+      .slice(0, 8);
+  }, [emailMentionQuery, mentions.data]);
+
+  function toggle(id: string) {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  }
+
+  function submitEmail() {
+    const subject = emailSubject.trim();
+    const text = emailBody.trim();
+    if (!subject || !text || selectedIds.length === 0 || sendEmail.isPending) {
+      if (selectedIds.length === 0) toast.error(t("chat.emailNeedMessages"));
+      return;
+    }
+    const picked = emailMentions
+      .filter((person) => emailCc.includes(`@${person.name}`))
+      .map((person) => person.id);
+    sendEmail.mutate(
+      { subject, body: text, announcement_ids: selectedIds, mentions: picked },
+      {
+        onSuccess: () => {
+          toast.success(t("chat.emailSent"));
+          setEmailOpen(false);
+          setSelecting(false);
+          setSelectedIds([]);
+          setEmailSubject("");
+          setEmailBody("");
+          setEmailCc("");
+          setEmailMentions([]);
+        },
+        onError: () => toast.error(t("chat.emailFailed")),
+      },
+    );
+  }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Megaphone className="size-4" />
@@ -43,6 +105,22 @@ export default function AnnouncementsView({
         <h2 className="min-w-0 flex-1 truncate text-start text-base font-bold">
           {t("chat.announcements")}
         </h2>
+        {ownsAny && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelecting((current) => !current);
+              setSelectedIds([]);
+            }}
+            aria-label={t("chat.emailSelect")}
+            className={cn(
+              "flex size-8 items-center justify-center rounded-full",
+              selecting ? "bg-primary text-white" : "text-muted-foreground hover:bg-accent",
+            )}
+          >
+            <Mail className="size-4" />
+          </button>
+        )}
         {canCreate && (
           <button
             type="button"
@@ -83,11 +161,29 @@ export default function AnnouncementsView({
           </p>
         )}
         <div className="flex flex-col gap-2">
-          {items.map((item) => (
+          {items.map((item) => {
+            const mine = item.author?.id === userId;
+            const selected = selectedIds.includes(item.id);
+            return (
             <article
               key={item.id}
-              className="rounded-2xl border border-border bg-background p-3 text-start"
+              onClick={selecting && mine ? () => toggle(item.id) : undefined}
+              className={cn(
+                "flex items-start gap-2 rounded-2xl border border-border bg-background p-3 text-start",
+                selecting && mine && "cursor-pointer",
+              )}
             >
+              {selecting && mine && (
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border-2",
+                    selected ? "border-primary bg-primary text-white" : "border-border",
+                  )}
+                >
+                  {selected && <Check className="size-4" />}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
               <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
               {item.body && (
                 <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
@@ -99,10 +195,99 @@ export default function AnnouncementsView({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </div>
+
+      {selecting && (
+        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+          <span className="text-sm">{t("chat.emailSelected", { count: selectedIds.length })}</span>
+          <button
+            type="button"
+            onClick={() => {
+              if (selectedIds.length === 0) {
+                toast.error(t("chat.emailNeedMessages"));
+                return;
+              }
+              setEmailOpen(true);
+            }}
+            className="rounded-full bg-primary px-4 py-1.5 text-sm text-white"
+          >
+            {t("chat.emailSend")}
+          </button>
+        </div>
+      )}
+
+      {emailOpen && (
+        <div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3">
+          <div className="flex w-full flex-col gap-3 rounded-2xl bg-background p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold">{t("chat.emailTitle")}</h3>
+              <button type="button" aria-label={t("chat.cancel")} onClick={() => setEmailOpen(false)}>
+                <X className="size-4" />
+              </button>
+            </div>
+            <input
+              value={emailSubject}
+              onChange={(event) => setEmailSubject(event.target.value)}
+              placeholder={t("chat.emailSubject")}
+              className="rounded-xl border border-border px-3 py-2 text-sm"
+            />
+            <textarea
+              value={emailBody}
+              onChange={(event) => setEmailBody(event.target.value)}
+              placeholder={t("chat.emailBody")}
+              rows={4}
+              className="rounded-xl border border-border px-3 py-2 text-sm"
+            />
+            <div className="relative">
+              {emailSuggestions.length > 0 && (
+                <div className="absolute bottom-full mb-1 max-h-40 w-full overflow-y-auto rounded-xl border border-border bg-background py-1 shadow-md">
+                  {emailSuggestions.map((person) => (
+                    <button
+                      key={person.id}
+                      type="button"
+                      onClick={() => {
+                        setEmailCc((current) => current.replace(/@([^\n@]*)$/, `@${person.name} `));
+                        setEmailMentions((current) =>
+                          current.some((item) => item.id === person.id) ? current : [...current, person],
+                        );
+                        setEmailMentionQuery(null);
+                      }}
+                      className="block w-full px-3 py-1.5 text-start text-sm hover:bg-accent"
+                    >
+                      {person.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <input
+                value={emailCc}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setEmailCc(value);
+                  const before = value.slice(0, event.target.selectionStart ?? value.length);
+                  const match = before.match(/(^|\s)@([^\n@]*)$/);
+                  setEmailMentionQuery(match ? match[2] : null);
+                }}
+                placeholder={t("chat.emailCc")}
+                className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={submitEmail}
+              disabled={sendEmail.isPending || !emailSubject.trim() || !emailBody.trim()}
+              className="rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+            >
+              {sendEmail.isPending ? <Loader2 className="mx-auto size-4 animate-spin" /> : t("chat.emailSend")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {composing && (
         <form
