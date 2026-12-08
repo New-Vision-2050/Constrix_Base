@@ -155,6 +155,19 @@ export async function markAnnouncementsRead(forumId: string) {
   await forumClient.post(`/forums/${forumId}/announcements/read`, {});
 }
 
+export async function getForumMentions(forumId: string) {
+  const response = await forumClient.get(`/forums/${forumId}/mentions`);
+  return readList<ChatSender>(response).items;
+}
+
+export async function emailForumAnnouncements(
+  forumId: string,
+  input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] },
+) {
+  const response = await forumClient.post(`/forums/${forumId}/announcements/email`, input);
+  return readPayload<{ subject: string; to: string[]; cc: string[]; announcement_ids: string[] }>(response);
+}
+
 export async function publishChatAnnouncement(
   forumId: string,
   input: { title?: string; body: string },

@@ -2,6 +2,8 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { forumKeys } from "../query-keys";
 import {
   getChatAnnouncements,
+  getForumMentions,
+  emailForumAnnouncements,
   getForumHome,
   deleteGroupMessage,
   editGroupMessage,
@@ -182,6 +184,23 @@ export function useChatAnnouncements(forumId: string) {
     queryFn: () => getChatAnnouncements(forumId),
     enabled: Boolean(forumId),
     refetchOnWindowFocus: false,
+  });
+}
+
+export function useForumMentions(forumId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...forumKeys.root, forumId, "mentions"],
+    queryFn: () => getForumMentions(forumId),
+    enabled: Boolean(forumId) && enabled,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useEmailAnnouncements(forumId: string) {
+  return useMutation({
+    mutationFn: (input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] }) =>
+      emailForumAnnouncements(forumId, input),
   });
 }
 
