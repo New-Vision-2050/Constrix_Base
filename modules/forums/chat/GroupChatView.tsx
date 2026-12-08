@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Ban,
+  Check,
   ChevronLeft,
   FileText,
   Loader2,
@@ -1044,20 +1045,35 @@ function MessageBubble({
   return (
     <div
       id={`chat-message-${message.id}`}
-      className={cn("group flex w-full items-center gap-1", mine ? "justify-end" : "justify-start")}
-    >
-      {selecting && (
-        <button
-          type="button"
-          aria-pressed={selected}
-          onClick={onToggleSelect}
-          className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-full border",
-            selected ? "border-primary bg-primary text-white" : "border-border bg-background",
-          )}
-        />
+      role={selecting ? "checkbox" : undefined}
+      aria-checked={selecting ? selected : undefined}
+      onClick={
+        selecting && !removed
+          ? (event) => {
+              event.preventDefault();
+              onToggleSelect();
+            }
+          : undefined
+      }
+      className={cn(
+        "group flex w-full items-center gap-2",
+        mine ? "justify-end" : "justify-start",
+        selecting && !removed && "cursor-pointer",
       )}
-      {mine && showMenu && (
+    >
+      {selecting && !removed && (
+        <span
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-full border-2",
+            selected
+              ? "border-primary bg-primary text-white"
+              : "border-white/70 bg-transparent",
+          )}
+        >
+          {selected && <Check className="size-4" />}
+        </span>
+      )}
+      {!selecting && mine && showMenu && (
         <MessageMenu
           open={menuOpen}
           onToggle={() => setMenuOpen((open) => !open)}
@@ -1139,7 +1155,7 @@ function MessageBubble({
           {formatChatTime(message.created_at, locale)}
         </span>
       </div>
-      {!mine && showMenu && (
+      {!selecting && !mine && showMenu && (
         <MessageMenu
           open={menuOpen}
           onToggle={() => setMenuOpen((open) => !open)}
