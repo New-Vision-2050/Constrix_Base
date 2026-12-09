@@ -5,6 +5,7 @@ import {
   Ban,
   Check,
   ChevronLeft,
+  Eye,
   BarChart3,
   Bell,
   FileText,
@@ -48,6 +49,7 @@ import {
   useForwardMessage,
   useVotePoll,
 } from "./hooks";
+import { getMessageReaders } from "./api";
 import { formatChatTime, isSameDay, isToday } from "./time";
 import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types";
 
@@ -296,6 +298,9 @@ export default function GroupChatView({
   const [minutesSubject, setMinutesSubject] = useState("");
   const [minutesBody, setMinutesBody] = useState("");
   const [reminding, setReminding] = useState<ChatMessage | null>(null);
+  const [readersOf, setReadersOf] = useState<ChatMessage | null>(null);
+  const [readers, setReaders] = useState<Array<{ id: string; name?: string | null; seen_at?: string | null }>>([]);
+  const [readersLoading, setReadersLoading] = useState(false);
   const [remindUser, setRemindUser] = useState("");
   const [remindAt, setRemindAt] = useState("");
 
@@ -796,6 +801,24 @@ export default function GroupChatView({
                 onRemind={() => {
                   setReminding(message);
                   setRemindUser(userId);
+                }}
+                canSeeReaders={
+                  message.can_see_readers === true ||
+                  message.sender?.id === userId ||
+                  group.access?.my_role === "admin" ||
+                  group.access?.can_manage === true
+                }
+                onSeen={() => {
+                  setReadersOf(message);
+                  setReaders([]);
+                  setReadersLoading(true);
+                  getMessageReaders(group.id, message.id)
+                    .then((result) => setReaders(result.readers))
+                    .catch(() => {
+                      toast.error(t("common.saveFailed"));
+                      setReadersOf(null);
+                    })
+                    .finally(() => setReadersLoading(false));
                 }}
                 onVote={(optionId) =>
                   votePoll.mutate(
@@ -1378,6 +1401,27 @@ export default function GroupChatView({
           </button>
         </Sheet>
       )}
+      {readersOf && (
+        <Sheet title={t("chat.seenBy")} onClose={() => setReadersOf(null)}>
+          {readersLoading && (
+            <div className="flex justify-center py-6 text-muted-foreground">
+              <Loader2 className="size-5 animate-spin" />
+            </div>
+          )}
+          {!readersLoading && readers.length === 0 && (
+            <p className="py-4 text-sm text-muted-foreground">{t("chat.seenNone")}</p>
+          )}
+          {!readersLoading &&
+            readers.map((reader) => (
+              <div key={reader.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="truncate font-medium">{reader.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {reader.seen_at ? formatChatTime(reader.seen_at, locale) : ""}
+                </span>
+              </div>
+            ))}
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -1489,6 +1533,8 @@ function MessageBubble({
   onPin,
   onRemind,
   onVote,
+  canSeeReaders,
+  onSeen,
 }: {
   message: ChatMessage;
   mine: boolean;
@@ -1512,6 +1558,8 @@ function MessageBubble({
   onPin: () => void;
   onRemind: () => void;
   onVote: (optionId: string) => void;
+  canSeeReaders: boolean;
+  onSeen: () => void;
 }) {
   const t = useTranslations("Forums");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1578,6 +1626,8 @@ function MessageBubble({
           onPin={onPin}
           canRemind={!removed}
           onRemind={onRemind}
+          canSeeReaders={canSeeReaders && !removed}
+          onSeen={onSeen}
         />
       )}
       {!mine && !removed && (
@@ -1779,6 +1829,8 @@ function MessageBubble({
           onPin={onPin}
           canRemind={!removed}
           onRemind={onRemind}
+          canSeeReaders={canSeeReaders && !removed}
+          onSeen={onSeen}
         />
       )}
     </div>
@@ -1804,6 +1856,8 @@ function MessageMenu({
   onPin,
   canRemind,
   onRemind,
+  canSeeReaders,
+  onSeen,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -1816,6 +1870,7 @@ function MessageMenu({
   canPin: boolean;
   pinned: boolean;
   canRemind: boolean;
+  canSeeReaders: boolean;
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -1823,6 +1878,7 @@ function MessageMenu({
   onForward: () => void;
   onPin: () => void;
   onRemind: () => void;
+  onSeen: () => void;
 }) {
   const t = useTranslations("Forums");
 
@@ -1859,6 +1915,16 @@ function MessageMenu({
               onClick={() => {
                 onClose();
                 onPin();
+              }}
+            />
+          )}
+          {canSeeReaders && (
+            <MenuItem
+              icon={<Eye className="size-3.5" />}
+              label={t("chat.seenBy")}
+              onClick={() => {
+                onClose();
+                onSeen();
               }}
             />
           )}

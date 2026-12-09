@@ -118,6 +118,18 @@ export async function forwardGroupMessage(
   return readPayload<ChatMessage>(response);
 }
 
+export async function getMessageReaders(groupId: string, messageId: string) {
+  const response = await forumClient.get(
+    `/groups/${groupId}/messages/${messageId}/readers`,
+  );
+  return (
+    readPayload<{
+      seen_count: number;
+      readers: Array<{ id: string; name?: string | null; seen_at?: string | null }>;
+    }>(response) ?? { seen_count: 0, readers: [] }
+  );
+}
+
 export async function toggleMessageReaction(
   _forumId: string,
   groupId: string,

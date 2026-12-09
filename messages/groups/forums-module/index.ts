@@ -92,6 +92,8 @@ export const forumsModuleMessages = new MessagesGroup({
     pollOption: _m("Option", "اختيار"),
     pollAdd: _m("Add option", "إضافة اختيار"),
     pollSend: _m("Send poll", "إرسال التصويت"),
+    seenBy: _m("Seen by", "مين شاف"),
+    seenNone: _m("Nobody else has opened the chat since this message.", "لسه محدش فتح الشات بعد الرسالة دي."),
     pin: _m("Pin", "تثبيت"),
     unpin: _m("Unpin", "إلغاء التثبيت"),
     pinned: _m("Pinned", "مثبتة"),
