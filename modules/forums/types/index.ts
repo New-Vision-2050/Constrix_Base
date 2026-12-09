@@ -60,6 +60,8 @@ export type ForumGroup = {
   allow_images: boolean;
   allow_voice: boolean;
   allow_files: boolean;
+  allow_reactions?: boolean;
+  allow_forward?: boolean;
   allowed_user_ids?: string[];
   members_count: number;
   admins_count: number;
@@ -252,6 +254,8 @@ export type GroupBody = {
   allow_images?: boolean;
   allow_voice?: boolean;
   allow_files?: boolean;
+  allow_reactions?: boolean;
+  allow_forward?: boolean;
   icon?: File | null;
 };
 
@@ -261,6 +265,8 @@ export type SendSettingsBody = {
   allow_images: boolean;
   allow_voice: boolean;
   allow_files: boolean;
+  allow_reactions?: boolean;
+  allow_forward?: boolean;
 };
 
 export type ForumMemberListParams = {

@@ -15,6 +15,8 @@ import {
   publishChatAnnouncement,
   sendGroupMessage,
   emailGroupMessages,
+  toggleMessageReaction,
+  forwardGroupMessage,
 } from "./api";
 import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
 
@@ -150,6 +152,28 @@ export function useDeleteMessage(forumId: string, groupId: string) {
   return useMutation({
     mutationFn: (messageId: string) =>
       deleteGroupMessage(forumId, groupId, messageId),
+    onSuccess: (message) => {
+      if (!message?.id) return;
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => replaceChatMessage(current, message),
+      );
+    },
+  });
+}
+
+export function useForwardMessage(forumId: string, groupId: string) {
+  return useMutation({
+    mutationFn: (input: { messageId: string; targetGroupId: string }) =>
+      forwardGroupMessage(forumId, groupId, input.messageId, input.targetGroupId),
+  });
+}
+
+export function useToggleReaction(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; emoji: string }) =>
+      toggleMessageReaction(forumId, groupId, input.messageId, input.emoji),
     onSuccess: (message) => {
       if (!message?.id) return;
       queryClient.setQueryData<InfiniteData<MessagePage>>(

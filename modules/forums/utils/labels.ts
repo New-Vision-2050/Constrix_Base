@@ -43,6 +43,8 @@ export function allowedMediaLabel(group: ForumGroup, t: Translate) {
   if (group.allow_images) parts.push(t("media.images"));
   if (group.allow_voice) parts.push(t("media.voice"));
   if (group.allow_files) parts.push(t("media.files"));
+  if (group.allow_reactions !== false) parts.push(t("media.reactions"));
+  if (group.allow_forward !== false) parts.push(t("media.forward"));
   return parts.length > 0 ? parts.join("، ") : t("media.none");
 }
 

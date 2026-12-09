@@ -54,6 +54,11 @@ export const forumsModuleMessages = new MessagesGroup({
     voice: _m("Voice message", "رسالة صوتية"),
     file: _m("File", "ملف"),
     reply: _m("Reply", "رد"),
+    react: _m("React", "رياكشن"),
+    forward: _m("Forward", "تحويل"),
+    forwardTo: _m("Forward to", "تحويل إلى"),
+    forwarded: _m("Forwarded", "رسالة محوّلة"),
+    noForwardGroups: _m("No group you can send to", "لا توجد مجموعة تقدر ترسل إليها"),
     edit: _m("Edit", "تعديل"),
     delete: _m("Delete", "حذف"),
     deleted: _m("This message was deleted", "تم حذف هذه الرسالة"),
@@ -102,6 +107,8 @@ export const forumsModuleMessages = new MessagesGroup({
       "إنشاء مجموعة أو تعديل بياناتها",
     ),
     groupName: _m("Group name", "اسم المجموعة"),
+    changeGroupPhoto: _m("Change group photo", "تغيير صورة المجموعة"),
+    changeGroupPhoto: _m("Change group photo", "تغيير صورة المجموعة"),
     groupDescription: _m("Group description", "وصف المجموعة"),
     showNameInChat: _m(
       "Show the group name in the chat",
@@ -162,6 +169,8 @@ export const forumsModuleMessages = new MessagesGroup({
     images: _m("Images", "الصور"),
     voice: _m("Voice", "الصوت"),
     files: _m("Files", "الملفات"),
+    reactions: _m("Reactions", "الرياكشن"),
+    forward: _m("Forward", "الفوروارد"),
     none: _m("Text only", "النص فقط"),
   }),
 
@@ -536,6 +545,16 @@ export const forumsModuleMessages = new MessagesGroup({
       filesHint: _m(
         "Send files and documents from the device.",
         "إرسال ملفات ومستندات من الجهاز.",
+      ),
+      reactions: _m("Reactions", "الرياكشن"),
+      reactionsHint: _m(
+        "Members can react to messages in this group.",
+        "الأعضاء يقدروا يعملوا رياكشن على رسائل المجموعة.",
+      ),
+      forward: _m("Forward", "الفوروارد"),
+      forwardHint: _m(
+        "Every member can forward messages from this group.",
+        "كل موظف في المجموعة يقدر يحوّل رسائلها.",
       ),
       readHint: _m(
         "Members can always see the media published in their group.",
