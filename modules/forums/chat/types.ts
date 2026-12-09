@@ -47,6 +47,8 @@ export type ChatGroup = {
   allow_files?: boolean;
   allow_reactions?: boolean;
   allow_forward?: boolean;
+  allow_polls?: boolean;
+  max_pins?: number;
   last_message?: ChatLastMessage | null;
   access?: GroupAccess;
 };
@@ -99,11 +101,25 @@ export type ChatReply = {
   is_deleted?: boolean;
 };
 
+export type ChatPollOption = {
+  id: string;
+  label: string;
+  votes: number;
+  user_ids: string[];
+};
+
+export type ChatPoll = {
+  closes_at?: string | null;
+  closed?: boolean;
+  total?: number;
+  options: ChatPollOption[];
+};
+
 export type ChatMessage = {
   id: string;
   forum_id?: string;
   group_id?: string;
-  type: "text" | "image" | "voice" | "file" | "deleted" | string;
+  type: "text" | "image" | "voice" | "file" | "poll" | "deleted" | string;
   body?: string | null;
   mentions?: ChatSender[];
   duration_seconds?: string | number | null;
@@ -111,6 +127,9 @@ export type ChatMessage = {
   forwarded_from?: { name?: string | null; group?: string | null } | null;
   attachments?: ChatAttachment[];
   reactions?: Array<{ emoji: string; count: number; user_ids: string[] }>;
+  poll?: ChatPoll | null;
+  pinned_at?: string | null;
+  scheduled_for?: string | null;
   reply_to?: ChatReply | null;
   is_deleted?: boolean;
   edited_at?: string | null;
@@ -121,6 +140,7 @@ export type ChatMessage = {
 export type MessagePage = {
   items: ChatMessage[];
   has_more: boolean;
+  pins?: ChatMessage[];
 };
 
 export type ChatAnnouncement = {
@@ -131,15 +151,22 @@ export type ChatAnnouncement = {
   author?: ChatSender | null;
   attachments?: ChatAttachment[];
   is_read?: boolean;
+  requires_ack?: boolean;
+  ack_count?: number;
+  ack_total?: number;
+  acknowledged?: boolean;
+  scheduled_for?: string | null;
   created_at: string;
 };
 
 export type SendMessageInput = {
-  type: "text" | "image" | "voice" | "file";
+  type: "text" | "image" | "voice" | "file" | "poll";
   body?: string;
   attachment?: File;
   attachments?: File[];
   duration_seconds?: string;
   reply_to_id?: string;
   mentions?: string[];
+  options?: string[];
+  scheduled_for?: string;
 };

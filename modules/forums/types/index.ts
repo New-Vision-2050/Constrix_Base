@@ -62,6 +62,7 @@ export type ForumGroup = {
   allow_files: boolean;
   allow_reactions?: boolean;
   allow_forward?: boolean;
+  allow_polls?: boolean;
   allowed_user_ids?: string[];
   members_count: number;
   admins_count: number;
@@ -256,6 +257,7 @@ export type GroupBody = {
   allow_files?: boolean;
   allow_reactions?: boolean;
   allow_forward?: boolean;
+  allow_polls?: boolean;
   icon?: File | null;
 };
 
@@ -267,6 +269,7 @@ export type SendSettingsBody = {
   allow_files: boolean;
   allow_reactions?: boolean;
   allow_forward?: boolean;
+  allow_polls?: boolean;
 };
 
 export type ForumMemberListParams = {

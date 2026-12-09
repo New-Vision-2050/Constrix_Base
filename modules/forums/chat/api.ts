@@ -52,7 +52,8 @@ function readMessages(response: AxiosResponse): MessagePage {
   }
 
   if (data.pagination?.next_page) hasMore = true;
-  return { items, has_more: hasMore };
+  const pins = Array.isArray(data.pins) ? (data.pins as ChatMessage[]) : [];
+  return { items, has_more: hasMore, pins };
 }
 
 /**
@@ -89,6 +90,8 @@ export async function sendGroupMessage(
   }
   if (input.reply_to_id) body.append("reply_to_id", input.reply_to_id);
   if (input.mentions?.length) body.append("mentions", JSON.stringify(input.mentions));
+  if (input.options?.length) body.append("options", JSON.stringify(input.options));
+  if (input.scheduled_for) body.append("scheduled_for", input.scheduled_for);
   const response = await forumClient.post(`/groups/${groupId}/messages`, body);
   return readPayload<ChatMessage>(response);
 }
@@ -203,13 +206,95 @@ export async function emailForumAnnouncements(
 
 export async function publishChatAnnouncement(
   forumId: string,
-  input: { title?: string; body: string },
+  input: {
+    title?: string;
+    body: string;
+    requires_ack?: boolean;
+    ack_all?: boolean;
+    scheduled_for?: string;
+  },
 ) {
   const response = await forumClient.post(`/forums/${forumId}/announcements`, {
     title: input.title?.trim() || null,
     body: input.body,
     status: "published",
     notify: true,
+    requires_ack: Boolean(input.requires_ack),
+    ack_all: input.requires_ack ? input.ack_all !== false : false,
+    scheduled_for: input.scheduled_for || undefined,
   });
+  return readPayload<ChatAnnouncement>(response);
+}
+
+export async function pinGroupMessage(groupId: string, messageId: string, pinned: boolean) {
+  const response = pinned
+    ? await forumClient.delete(`/groups/${groupId}/messages/${messageId}/pin`)
+    : await forumClient.post(`/groups/${groupId}/messages/${messageId}/pin`);
+  return readPayload<ChatMessage>(response);
+}
+
+export async function voteGroupPoll(groupId: string, messageId: string, optionId: string) {
+  const response = await forumClient.post(`/groups/${groupId}/messages/${messageId}/vote`, {
+    option_id: optionId,
+  });
+  return readPayload<ChatMessage>(response);
+}
+
+export async function remindGroupMessage(
+  groupId: string,
+  messageId: string,
+  input: { user_id: string; remind_at: string },
+) {
+  const response = await forumClient.post(
+    `/groups/${groupId}/messages/${messageId}/reminder`,
+    input,
+  );
+  return readPayload(response);
+}
+
+export async function createGroupTask(
+  groupId: string,
+  input: {
+    title: string;
+    body?: string;
+    assignee_id: string;
+    message_ids: string[];
+    due_at?: string;
+  },
+) {
+  const response = await forumClient.post(`/groups/${groupId}/tasks`, input);
+  return readPayload(response);
+}
+
+export async function emailOrDownloadMinutes(
+  groupId: string,
+  input: {
+    subject: string;
+    body: string;
+    message_ids: string[];
+    mentions: string[];
+    delivery: "email" | "download";
+  },
+) {
+  if (input.delivery === "download") {
+    const response = await forumClient.post(`/groups/${groupId}/messages/minutes`, input, {
+      responseType: "blob",
+    });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "forum-minutes.pdf";
+    link.click();
+    URL.revokeObjectURL(url);
+    return null;
+  }
+  const response = await forumClient.post(`/groups/${groupId}/messages/minutes`, input);
+  return readPayload(response);
+}
+
+export async function acknowledgeAnnouncement(forumId: string, announcementId: string) {
+  const response = await forumClient.post(
+    `/forums/${forumId}/announcements/${announcementId}/ack`,
+  );
   return readPayload<ChatAnnouncement>(response);
 }

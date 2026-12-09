@@ -52,6 +52,7 @@ export default function ChatGroupEditor({
   const [allowFiles, setAllowFiles] = useState(group?.allow_files ?? true);
   const [allowReactions, setAllowReactions] = useState(group?.allow_reactions !== false);
   const [allowForward, setAllowForward] = useState(group?.allow_forward !== false);
+  const [allowPolls, setAllowPolls] = useState(group?.allow_polls !== false);
   const [members, setMembers] = useState<DraftMember[]>([]);
   const [membersReady, setMembersReady] = useState(!group);
   const [nameError, setNameError] = useState("");
@@ -84,6 +85,7 @@ export default function ChatGroupEditor({
         allow_files: allowFiles,
         allow_reactions: allowReactions,
         allow_forward: allowForward,
+        allow_polls: allowPolls,
         icon,
       };
       let id = group?.id;
@@ -115,6 +117,7 @@ export default function ChatGroupEditor({
           allow_files: allowFiles,
           allow_reactions: allowReactions,
           allow_forward: allowForward,
+          allow_polls: allowPolls,
         });
       }
     },
@@ -165,12 +168,14 @@ export default function ChatGroupEditor({
         allowFiles={allowFiles}
         allowReactions={allowReactions}
         allowForward={allowForward}
+        allowPolls={allowPolls}
         onPermission={setSendPermission}
         onImages={setAllowImages}
         onVoice={setAllowVoice}
         onFiles={setAllowFiles}
         onReactions={setAllowReactions}
         onForward={setAllowForward}
+        onPolls={setAllowPolls}
         onBack={() => setPage("form")}
       />
     );
@@ -398,12 +403,14 @@ function SendPage({
   allowFiles,
   allowReactions,
   allowForward,
+  allowPolls,
   onPermission,
   onImages,
   onVoice,
   onFiles,
   onReactions,
   onForward,
+  onPolls,
   onBack,
 }: {
   permission: SendPermission;
@@ -412,12 +419,14 @@ function SendPage({
   allowFiles: boolean;
   allowReactions: boolean;
   allowForward: boolean;
+  allowPolls: boolean;
   onPermission: (value: SendPermission) => void;
   onImages: (value: boolean) => void;
   onVoice: (value: boolean) => void;
   onFiles: (value: boolean) => void;
   onReactions: (value: boolean) => void;
   onForward: (value: boolean) => void;
+  onPolls: (value: boolean) => void;
   onBack: () => void;
 }) {
   const t = useTranslations("Forums");
@@ -456,6 +465,7 @@ function SendPage({
           <SwitchRow label={t("media.files")} checked={allowFiles} onChange={onFiles} />
           <SwitchRow label={t("media.reactions")} checked={allowReactions} onChange={onReactions} />
           <SwitchRow label={t("media.forward")} checked={allowForward} onChange={onForward} />
+          <SwitchRow label={t("media.polls")} checked={allowPolls} onChange={onPolls} />
         </div>
       </div>
     </div>
