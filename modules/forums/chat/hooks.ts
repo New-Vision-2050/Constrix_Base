@@ -1,9 +1,15 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { forumKeys } from "../query-keys";
 import {
+  acknowledgeAnnouncement,
+  createGroupTask,
+  emailOrDownloadMinutes,
   getChatAnnouncements,
   getForumMentions,
   emailForumAnnouncements,
+  pinGroupMessage,
+  remindGroupMessage,
+  voteGroupPoll,
   getForumHome,
   deleteGroupMessage,
   editGroupMessage,
@@ -124,6 +130,7 @@ export function useSendMessage(forumId: string, groupId: string) {
         });
         return;
       }
+      if (message.scheduled_for) return;
       queryClient.setQueryData<InfiniteData<MessagePage>>(
         forumKeys.chatMessages(forumId, groupId),
         (current) => appendChatMessage(current, message),
@@ -234,11 +241,90 @@ export function useEmailAnnouncements(forumId: string) {
   });
 }
 
+export function usePinMessage(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; pinned: boolean }) =>
+      pinGroupMessage(groupId, input.messageId, input.pinned),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: forumKeys.chatMessages(forumId, groupId),
+      });
+    },
+  });
+}
+
+export function useVotePoll(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; optionId: string }) =>
+      voteGroupPoll(groupId, input.messageId, input.optionId),
+    onSuccess: (message) => {
+      if (!message?.id) return;
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => replaceChatMessage(current, message),
+      );
+    },
+  });
+}
+
+export function useRemindMessage(groupId: string) {
+  return useMutation({
+    mutationFn: (input: { messageId: string; user_id: string; remind_at: string }) =>
+      remindGroupMessage(groupId, input.messageId, {
+        user_id: input.user_id,
+        remind_at: input.remind_at,
+      }),
+  });
+}
+
+export function useCreateTask(groupId: string) {
+  return useMutation({
+    mutationFn: (input: {
+      title: string;
+      body?: string;
+      assignee_id: string;
+      message_ids: string[];
+      due_at?: string;
+    }) => createGroupTask(groupId, input),
+  });
+}
+
+export function useMinutes(groupId: string) {
+  return useMutation({
+    mutationFn: (input: {
+      subject: string;
+      body: string;
+      message_ids: string[];
+      mentions: string[];
+      delivery: "email" | "download";
+    }) => emailOrDownloadMinutes(groupId, input),
+  });
+}
+
+export function useAcknowledgeAnnouncement(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (announcementId: string) => acknowledgeAnnouncement(forumId, announcementId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: forumKeys.chatAnnouncements(forumId),
+      });
+    },
+  });
+}
+
 export function usePublishChatAnnouncement(forumId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { title?: string; body: string }) =>
-      publishChatAnnouncement(forumId, input),
+    mutationFn: (input: {
+      title?: string;
+      body: string;
+      requires_ack?: boolean;
+      ack_all?: boolean;
+      scheduled_for?: string;
+    }) => publishChatAnnouncement(forumId, input),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: forumKeys.chatAnnouncements(forumId),

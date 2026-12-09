@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatChatTime } from "./time";
 import {
+  useAcknowledgeAnnouncement,
   useChatAnnouncements,
   useEmailAnnouncements,
   useForumMentions,
@@ -32,6 +33,9 @@ export default function AnnouncementsView({
   const [composing, setComposing] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [requiresAck, setRequiresAck] = useState(false);
+  const [scheduledFor, setScheduledFor] = useState("");
+  const acknowledge = useAcknowledgeAnnouncement(forumId);
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [emailOpen, setEmailOpen] = useState(false);
@@ -54,7 +58,10 @@ export default function AnnouncementsView({
   }, [forumId]);
 
   const items = (data?.items ?? []).filter(
-    (item) => !item.status || item.status === "published",
+    (item) =>
+      !item.status ||
+      item.status === "published" ||
+      (item.status === "scheduled" && item.author?.id === userId),
   );
   const ownsAny = items.some((item) => item.author?.id === userId);
   const emailSuggestions = useMemo(() => {
@@ -214,6 +221,31 @@ export default function AnnouncementsView({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
+              {item.requires_ack && (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {t("chat.acknowledged", {
+                    count: item.ack_count ?? 0,
+                    total: item.ack_total ?? 0,
+                  })}
+                </p>
+              )}
+              {item.scheduled_for && (
+                <p className="mt-1 text-[11px] text-primary">{t("chat.scheduled")}</p>
+              )}
+              {item.requires_ack && !mine && !item.acknowledged && (
+                <button
+                  type="button"
+                  disabled={acknowledge.isPending}
+                  onClick={() =>
+                    acknowledge.mutate(item.id, {
+                      onError: () => toast.error(t("common.saveFailed")),
+                    })
+                  }
+                  className="mt-2 rounded-full bg-primary px-3 py-1 text-xs text-white"
+                >
+                  {t("chat.acknowledge")}
+                </button>
+              )}
               </div>
             </article>
             );
@@ -322,13 +354,21 @@ export default function AnnouncementsView({
             const text = body.trim();
             if (!text || publish.isPending) return;
             publish.mutate(
-              { title: title.trim(), body: text },
+              {
+                title: title.trim(),
+                body: text,
+                requires_ack: requiresAck,
+                ack_all: requiresAck,
+                scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : undefined,
+              },
               {
                 onSuccess: () => {
                   setTitle("");
                   setBody("");
+                  setRequiresAck(false);
+                  setScheduledFor("");
                   setComposing(false);
-                  toast.success(t("announcements.form.published"));
+                  toast.success(scheduledFor ? t("chat.scheduled") : t("announcements.form.published"));
                 },
                 onError: () => toast.error(t("common.saveFailed")),
               },
@@ -348,6 +388,21 @@ export default function AnnouncementsView({
             required
             placeholder={t("announcements.form.body")}
             className="resize-none rounded-xl border border-border bg-sidebar px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={requiresAck}
+              onChange={(event) => setRequiresAck(event.target.checked)}
+            />
+            {t("chat.acknowledge")}
+          </label>
+          <input
+            type="datetime-local"
+            value={scheduledFor}
+            onChange={(event) => setScheduledFor(event.target.value)}
+            aria-label={t("chat.schedule")}
+            className="h-9 rounded-xl border border-border bg-sidebar px-3 text-sm"
           />
           <button
             type="submit"

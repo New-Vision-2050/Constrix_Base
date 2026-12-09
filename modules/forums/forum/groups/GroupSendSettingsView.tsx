@@ -45,6 +45,7 @@ export default function GroupSendSettingsView({
   const [allowFiles, setAllowFiles] = useState(false);
   const [allowReactions, setAllowReactions] = useState(true);
   const [allowForward, setAllowForward] = useState(true);
+  const [allowPolls, setAllowPolls] = useState(true);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function GroupSendSettingsView({
     setAllowFiles(group.allow_files);
     setAllowReactions(group.allow_reactions !== false);
     setAllowForward(group.allow_forward !== false);
+    setAllowPolls(group.allow_polls !== false);
     setHydrated(true);
   }, [group, hydrated]);
 
@@ -73,6 +75,7 @@ export default function GroupSendSettingsView({
         allow_files: allowFiles,
         allow_reactions: allowReactions,
         allow_forward: allowForward,
+        allow_polls: allowPolls,
       },
       {
         onSuccess: () => toast({ title: t("common.saved") }),
@@ -187,6 +190,13 @@ export default function GroupSendSettingsView({
                 hint={t("forum.sendSettings.forwardHint")}
                 checked={allowForward}
                 onChange={setAllowForward}
+                disabled={!canEdit}
+              />
+              <SwitchRow
+                label={t("forum.sendSettings.polls")}
+                hint={t("forum.sendSettings.pollsHint")}
+                checked={allowPolls}
+                onChange={setAllowPolls}
                 disabled={!canEdit}
               />
               <InfoNote icon={<Info />}>

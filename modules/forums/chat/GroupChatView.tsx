@@ -5,8 +5,11 @@ import {
   Ban,
   Check,
   ChevronLeft,
+  BarChart3,
+  Bell,
   FileText,
   Forward,
+  Pin,
   Loader2,
   Mail,
   Mic,
@@ -29,16 +32,21 @@ import { cn } from "@/lib/utils";
 import { formatDuration, formatNumber } from "../utils/format";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import {
+  useCreateTask,
   useDeleteMessage,
   useEditMessage,
   useGroupMentions,
   useGroupMessages,
   useEmailGroupMessages,
   useMarkGroupRead,
+  useMinutes,
+  usePinMessage,
+  useRemindMessage,
   useSendMessage,
   useToggleReaction,
   useForumHome,
   useForwardMessage,
+  useVotePoll,
 } from "./hooks";
 import { formatChatTime, isSameDay, isToday } from "./time";
 import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types";
@@ -275,6 +283,21 @@ export default function GroupChatView({
   const [emailCc, setEmailCc] = useState("");
   const [emailMentions, setEmailMentions] = useState<ChatSender[]>([]);
   const [emailMentionQuery, setEmailMentionQuery] = useState<string | null>(null);
+  const [scheduleAt, setScheduleAt] = useState("");
+  const [pollOpen, setPollOpen] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [taskOpen, setTaskOpen] = useState(false);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskBody, setTaskBody] = useState("");
+  const [taskAssignee, setTaskAssignee] = useState("");
+  const [taskDue, setTaskDue] = useState("");
+  const [minutesOpen, setMinutesOpen] = useState(false);
+  const [minutesSubject, setMinutesSubject] = useState("");
+  const [minutesBody, setMinutesBody] = useState("");
+  const [reminding, setReminding] = useState<ChatMessage | null>(null);
+  const [remindUser, setRemindUser] = useState("");
+  const [remindAt, setRemindAt] = useState("");
 
   const messagesQuery = useGroupMessages(forumId, group.id);
   const send = useSendMessage(forumId, group.id);
@@ -282,6 +305,13 @@ export default function GroupChatView({
   const react = useToggleReaction(forumId, group.id);
   const allowReactions = group.allow_reactions !== false;
   const allowForward = group.allow_forward !== false;
+  const allowPolls = group.allow_polls !== false;
+  const canManage = group.access?.can_manage === true;
+  const pinMessage = usePinMessage(forumId, group.id);
+  const votePoll = useVotePoll(forumId, group.id);
+  const remindMessage = useRemindMessage(group.id);
+  const createTask = useCreateTask(group.id);
+  const minutes = useMinutes(group.id);
   const forward = useForwardMessage(forumId, group.id);
   const home = useForumHome(forumId, forwarding !== null);
   const forwardGroups = (home.data?.my_groups ?? []).filter(
@@ -501,9 +531,17 @@ export default function GroupChatView({
     }
     stickToBottom.current = true;
     send.mutate(
-      { type: "text", body, reply_to_id: replyTo?.id, mentions: mentionIdsIn(body) },
+      {
+        type: "text",
+        body,
+        reply_to_id: replyTo?.id,
+        mentions: mentionIdsIn(body),
+        scheduled_for: scheduleAt ? new Date(scheduleAt).toISOString() : undefined,
+      },
       {
         onSuccess: () => {
+          if (scheduleAt) toast.success(t("chat.scheduled"));
+          setScheduleAt("");
           setText("");
           setReplyTo(null);
           setPickedMentions([]);
@@ -696,6 +734,21 @@ export default function GroupChatView({
             </button>
           </div>
         )}
+        {(messagesQuery.data?.pages?.[0]?.pins ?? []).length > 0 && (
+          <div className="flex flex-col gap-1 rounded-xl bg-background p-2">
+            {(messagesQuery.data?.pages?.[0]?.pins ?? []).map((message) => (
+              <button
+                key={message.id}
+                type="button"
+                onClick={() => jumpTo(message.id)}
+                className="flex items-center gap-2 rounded-lg px-2 py-1 text-start text-xs hover:bg-accent"
+              >
+                <Pin className="size-3 shrink-0 text-primary" />
+                <span className="truncate">{message.body || message.sender?.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
           <p className="m-auto text-sm text-muted-foreground">{t("chat.noMessages")}</p>
         )}
@@ -732,6 +785,23 @@ export default function GroupChatView({
                 userId={userId}
                 allowReactions={allowReactions}
                 onReact={(emoji) => react.mutate({ messageId: message.id, emoji })}
+                canPin={canManage}
+                onPin={() =>
+                  pinMessage.mutate(
+                    { messageId: message.id, pinned: Boolean(message.pinned_at) },
+                    { onError: () => toast.error(t("common.saveFailed")) },
+                  )
+                }
+                onRemind={() => {
+                  setReminding(message);
+                  setRemindUser(userId);
+                }}
+                onVote={(optionId) =>
+                  votePoll.mutate(
+                    { messageId: message.id, optionId },
+                    { onError: () => toast.error(t("common.saveFailed")) },
+                  )
+                }
               />
             </div>
           );
@@ -770,6 +840,32 @@ export default function GroupChatView({
             className="rounded-full bg-primary px-4 py-1.5 text-sm text-white"
           >
             {t("chat.emailSend")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (emailIds.length === 0) {
+                toast.error(t("chat.emailNeedMessages"));
+                return;
+              }
+              setTaskOpen(true);
+            }}
+            className="rounded-full border border-border px-4 py-1.5 text-sm"
+          >
+            {t("chat.task")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (emailIds.length === 0) {
+                toast.error(t("chat.emailNeedMessages"));
+                return;
+              }
+              setMinutesOpen(true);
+            }}
+            className="rounded-full border border-border px-4 py-1.5 text-sm"
+          >
+            {t("chat.minutes")}
           </button>
         </div>
       )}
@@ -820,6 +916,25 @@ export default function GroupChatView({
               ))}
             </div>
           )}
+          <div className="mb-2 flex items-center gap-2 px-1">
+            <input
+              type="datetime-local"
+              value={scheduleAt}
+              onChange={(event) => setScheduleAt(event.target.value)}
+              aria-label={t("chat.schedule")}
+              className="h-8 min-w-0 flex-1 rounded-xl border border-border bg-sidebar px-2 text-xs"
+            />
+            {allowPolls && (
+              <button
+                type="button"
+                aria-label={t("chat.poll")}
+                onClick={() => setPollOpen(true)}
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+              >
+                <BarChart3 className="size-4" />
+              </button>
+            )}
+          </div>
           <div className="flex items-end gap-2">
             {(allowed.has("image") || allowed.has("file")) && (
               <label
@@ -1022,6 +1137,270 @@ export default function GroupChatView({
           onSend={submitEmail}
         />
       )}
+      {pollOpen && (
+        <Sheet title={t("chat.poll")} onClose={() => setPollOpen(false)}>
+          <input
+            value={pollQuestion}
+            onChange={(event) => setPollQuestion(event.target.value)}
+            placeholder={t("chat.pollQuestion")}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          {pollOptions.map((option, index) => (
+            <input
+              key={index}
+              value={option}
+              onChange={(event) =>
+                setPollOptions((current) =>
+                  current.map((item, itemIndex) => (itemIndex === index ? event.target.value : item)),
+                )
+              }
+              placeholder={t("chat.pollOption")}
+              className="rounded-xl border border-border px-3 py-2 text-sm"
+            />
+          ))}
+          {pollOptions.length < 6 && (
+            <button
+              type="button"
+              onClick={() => setPollOptions((current) => [...current, ""])}
+              className="text-sm text-primary"
+            >
+              {t("chat.pollAdd")}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={send.isPending || !pollQuestion.trim() || pollOptions.filter((item) => item.trim()).length < 2}
+            onClick={() => {
+              send.mutate(
+                {
+                  type: "poll",
+                  body: pollQuestion.trim(),
+                  options: pollOptions.map((item) => item.trim()).filter(Boolean),
+                },
+                {
+                  onSuccess: () => {
+                    setPollOpen(false);
+                    setPollQuestion("");
+                    setPollOptions(["", ""]);
+                  },
+                  onError: () => toast.error(t("chat.sendFailed")),
+                },
+              );
+            }}
+            className="rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+          >
+            {t("chat.pollSend")}
+          </button>
+        </Sheet>
+      )}
+      {taskOpen && (
+        <Sheet title={t("chat.task")} onClose={() => setTaskOpen(false)}>
+          <input
+            value={taskTitle}
+            onChange={(event) => setTaskTitle(event.target.value)}
+            placeholder={t("chat.taskTitle")}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <textarea
+            value={taskBody}
+            onChange={(event) => setTaskBody(event.target.value)}
+            placeholder={t("chat.emailBody")}
+            rows={3}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <select
+            value={taskAssignee}
+            onChange={(event) => setTaskAssignee(event.target.value)}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          >
+            <option value="">{t("chat.taskAssignee")}</option>
+            {(mentionPeople.data ?? []).map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="datetime-local"
+            value={taskDue}
+            onChange={(event) => setTaskDue(event.target.value)}
+            aria-label={t("chat.taskDue")}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            disabled={createTask.isPending || !taskTitle.trim() || !taskAssignee}
+            onClick={() => {
+              createTask.mutate(
+                {
+                  title: taskTitle.trim(),
+                  body: taskBody.trim() || undefined,
+                  assignee_id: taskAssignee,
+                  message_ids: emailIds,
+                  due_at: taskDue ? new Date(taskDue).toISOString() : undefined,
+                },
+                {
+                  onSuccess: () => {
+                    toast.success(t("chat.taskCreated"));
+                    setTaskOpen(false);
+                    setSelectingEmail(false);
+                    setEmailIds([]);
+                    setTaskTitle("");
+                    setTaskBody("");
+                    setTaskAssignee("");
+                    setTaskDue("");
+                  },
+                  onError: () => toast.error(t("common.saveFailed")),
+                },
+              );
+            }}
+            className="rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+          >
+            {t("chat.taskCreate")}
+          </button>
+        </Sheet>
+      )}
+      {minutesOpen && (
+        <Sheet title={t("chat.minutes")} onClose={() => setMinutesOpen(false)}>
+          <input
+            value={minutesSubject}
+            onChange={(event) => setMinutesSubject(event.target.value)}
+            placeholder={t("chat.emailSubject")}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <textarea
+            value={minutesBody}
+            onChange={(event) => setMinutesBody(event.target.value)}
+            placeholder={t("chat.emailBody")}
+            rows={4}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={minutes.isPending || !minutesSubject.trim() || !minutesBody.trim()}
+              onClick={() =>
+                minutes.mutate(
+                  {
+                    subject: minutesSubject.trim(),
+                    body: minutesBody.trim(),
+                    message_ids: emailIds,
+                    mentions: [],
+                    delivery: "email",
+                  },
+                  {
+                    onSuccess: () => {
+                      toast.success(t("chat.emailSent"));
+                      setMinutesOpen(false);
+                      setSelectingEmail(false);
+                      setEmailIds([]);
+                    },
+                    onError: () => toast.error(t("chat.emailFailed")),
+                  },
+                )
+              }
+              className="flex-1 rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+            >
+              {t("chat.emailSend")}
+            </button>
+            <button
+              type="button"
+              disabled={minutes.isPending || !minutesSubject.trim() || !minutesBody.trim()}
+              onClick={() =>
+                minutes.mutate(
+                  {
+                    subject: minutesSubject.trim(),
+                    body: minutesBody.trim(),
+                    message_ids: emailIds,
+                    mentions: [],
+                    delivery: "download",
+                  },
+                  {
+                    onSuccess: () => {
+                      setMinutesOpen(false);
+                      setSelectingEmail(false);
+                      setEmailIds([]);
+                    },
+                    onError: () => toast.error(t("common.saveFailed")),
+                  },
+                )
+              }
+              className="flex-1 rounded-full border border-border py-2 text-sm disabled:opacity-60"
+            >
+              {t("chat.minutesDownload")}
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {reminding && (
+        <Sheet title={t("chat.reminder")} onClose={() => setReminding(null)}>
+          <select
+            value={remindUser}
+            onChange={(event) => setRemindUser(event.target.value)}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          >
+            {(mentionPeople.data ?? []).map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="datetime-local"
+            value={remindAt}
+            onChange={(event) => setRemindAt(event.target.value)}
+            className="rounded-xl border border-border px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            disabled={remindMessage.isPending || !remindUser || !remindAt}
+            onClick={() => {
+              remindMessage.mutate(
+                {
+                  messageId: reminding.id,
+                  user_id: remindUser,
+                  remind_at: new Date(remindAt).toISOString(),
+                },
+                {
+                  onSuccess: () => {
+                    toast.success(t("chat.reminderSet"));
+                    setReminding(null);
+                    setRemindAt("");
+                  },
+                  onError: () => toast.error(t("common.saveFailed")),
+                },
+              );
+            }}
+            className="rounded-full bg-primary py-2 text-sm text-white disabled:opacity-60"
+          >
+            {t("chat.reminderSetAction")}
+          </button>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+function Sheet({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3">
+      <div className="flex max-h-[80%] w-full flex-col gap-3 overflow-y-auto rounded-2xl bg-background p-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold">{title}</h3>
+          <button type="button" onClick={onClose}>
+            <X className="size-4" />
+          </button>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
@@ -1105,6 +1484,10 @@ function MessageBubble({
   userId,
   allowReactions,
   onReact,
+  canPin,
+  onPin,
+  onRemind,
+  onVote,
 }: {
   message: ChatMessage;
   mine: boolean;
@@ -1124,6 +1507,10 @@ function MessageBubble({
   userId: string;
   allowReactions: boolean;
   onReact: (emoji: string) => void;
+  canPin: boolean;
+  onPin: () => void;
+  onRemind: () => void;
+  onVote: (optionId: string) => void;
 }) {
   const t = useTranslations("Forums");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1186,6 +1573,11 @@ function MessageBubble({
           onDelete={() => onDelete(message)}
           onEmail={onEmail}
           onForward={onForward}
+          canPin={canPin && !removed}
+          pinned={Boolean(message.pinned_at)}
+          onPin={onPin}
+          canRemind={!removed}
+          onRemind={onRemind}
         />
       )}
       {!mine && !removed && (
@@ -1252,8 +1644,48 @@ function MessageBubble({
                 duration={message.duration_seconds}
               />
             ))}
-            {message.body && message.type !== "voice" && (
+            {message.pinned_at && !removed && (
+              <p className="flex items-center gap-1 text-[10px] opacity-80">
+                <Pin className="size-3" />
+                {t("chat.pinned")}
+              </p>
+            )}
+            {message.body && message.type !== "voice" && message.type !== "poll" && (
               <MentionText body={message.body} mentions={message.mentions} mine={mine} />
+            )}
+            {message.type === "poll" && message.poll && (
+              <div className="mt-1 flex flex-col gap-1">
+                <p className="font-semibold">{message.body}</p>
+                {message.poll.options.map((option) => {
+                  const total = message.poll?.total || 0;
+                  const width = total > 0 ? Math.round((option.votes / total) * 100) : 0;
+                  const voted = option.user_ids.includes(userId);
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      disabled={message.poll?.closed}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onVote(option.id);
+                      }}
+                      className={cn(
+                        "relative overflow-hidden rounded-lg border px-2 py-1 text-start text-xs",
+                        voted ? "border-primary" : "border-current/20",
+                      )}
+                    >
+                      <span
+                        className="absolute inset-y-0 start-0 bg-primary/20"
+                        style={{ width: `${width}%` }}
+                      />
+                      <span className="relative flex justify-between gap-2">
+                        <span>{option.label}</span>
+                        <span>{option.votes}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             )}
             {!message.body && attachments.length === 0 && fallback && (
               <p>{fallback}</p>
@@ -1340,6 +1772,11 @@ function MessageBubble({
           onDelete={() => onDelete(message)}
           onEmail={onEmail}
           onForward={onForward}
+          canPin={canPin && !removed}
+          pinned={Boolean(message.pinned_at)}
+          onPin={onPin}
+          canRemind={!removed}
+          onRemind={onRemind}
         />
       )}
     </div>
@@ -1361,6 +1798,11 @@ function MessageMenu({
   onDelete,
   onEmail,
   onForward,
+  canPin,
+  pinned,
+  onPin,
+  canRemind,
+  onRemind,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -1370,12 +1812,17 @@ function MessageMenu({
   canDelete: boolean;
   canEmail: boolean;
   canForward: boolean;
+  canPin: boolean;
+  pinned: boolean;
+  canRemind: boolean;
   align: "start" | "end";
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onEmail: () => void;
   onForward: () => void;
+  onPin: () => void;
+  onRemind: () => void;
 }) {
   const t = useTranslations("Forums");
 
@@ -1413,6 +1860,26 @@ function MessageMenu({
               onClick={() => {
                 onClose();
                 onForward();
+              }}
+            />
+          )}
+          {canPin && (
+            <MenuItem
+              icon={<Pin className="size-3.5" />}
+              label={pinned ? t("chat.unpin") : t("chat.pin")}
+              onClick={() => {
+                onClose();
+                onPin();
+              }}
+            />
+          )}
+          {canRemind && (
+            <MenuItem
+              icon={<Bell className="size-3.5" />}
+              label={t("chat.reminder")}
+              onClick={() => {
+                onClose();
+                onRemind();
               }}
             />
           )}
