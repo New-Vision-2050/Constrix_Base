@@ -102,6 +102,32 @@ export async function emailGroupMessages(
   return readPayload<{ subject: string; to: string[]; cc: string[]; message_ids: string[] }>(response);
 }
 
+export async function forwardGroupMessage(
+  _forumId: string,
+  groupId: string,
+  messageId: string,
+  targetGroupId: string,
+) {
+  const response = await forumClient.post(
+    `/groups/${groupId}/messages/${messageId}/forward`,
+    { target_group_id: targetGroupId },
+  );
+  return readPayload<ChatMessage>(response);
+}
+
+export async function toggleMessageReaction(
+  _forumId: string,
+  groupId: string,
+  messageId: string,
+  emoji: string,
+) {
+  const response = await forumClient.post(
+    `/groups/${groupId}/messages/${messageId}/reactions`,
+    { emoji },
+  );
+  return readPayload<ChatMessage>(response);
+}
+
 export async function editGroupMessage(
   _forumId: string,
   groupId: string,
@@ -162,7 +188,14 @@ export async function getForumMentions(forumId: string) {
 
 export async function emailForumAnnouncements(
   forumId: string,
-  input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] },
+  input: {
+    subject: string;
+    body: string;
+    announcement_ids: string[];
+    to?: string[];
+    to_all?: boolean;
+    mentions: string[];
+  },
 ) {
   const response = await forumClient.post(`/forums/${forumId}/announcements/email`, input);
   return readPayload<{ subject: string; to: string[]; cc: string[]; announcement_ids: string[] }>(response);

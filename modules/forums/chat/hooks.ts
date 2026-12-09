@@ -15,6 +15,8 @@ import {
   publishChatAnnouncement,
   sendGroupMessage,
   emailGroupMessages,
+  toggleMessageReaction,
+  forwardGroupMessage,
 } from "./api";
 import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
 
@@ -160,6 +162,28 @@ export function useDeleteMessage(forumId: string, groupId: string) {
   });
 }
 
+export function useForwardMessage(forumId: string, groupId: string) {
+  return useMutation({
+    mutationFn: (input: { messageId: string; targetGroupId: string }) =>
+      forwardGroupMessage(forumId, groupId, input.messageId, input.targetGroupId),
+  });
+}
+
+export function useToggleReaction(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { messageId: string; emoji: string }) =>
+      toggleMessageReaction(forumId, groupId, input.messageId, input.emoji),
+    onSuccess: (message) => {
+      if (!message?.id) return;
+      queryClient.setQueryData<InfiniteData<MessagePage>>(
+        forumKeys.chatMessages(forumId, groupId),
+        (current) => replaceChatMessage(current, message),
+      );
+    },
+  });
+}
+
 export function useEmailGroupMessages(forumId: string, groupId: string) {
   return useMutation({
     mutationFn: (input: { subject: string; body: string; message_ids: string[]; mentions: string[] }) =>
@@ -199,8 +223,14 @@ export function useForumMentions(forumId: string, enabled: boolean) {
 
 export function useEmailAnnouncements(forumId: string) {
   return useMutation({
-    mutationFn: (input: { subject: string; body: string; announcement_ids: string[]; mentions: string[] }) =>
-      emailForumAnnouncements(forumId, input),
+    mutationFn: (input: {
+      subject: string;
+      body: string;
+      announcement_ids: string[];
+      to?: string[];
+      to_all?: boolean;
+      mentions: string[];
+    }) => emailForumAnnouncements(forumId, input),
   });
 }
 

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import {
   Ban,
   Check,
   ChevronLeft,
   FileText,
+  Forward,
   Loader2,
   Mail,
   Mic,
@@ -17,6 +18,7 @@ import {
   Reply,
   Send,
   Smile,
+  SmilePlus,
   Trash2,
   Users,
   X,
@@ -34,11 +36,15 @@ import {
   useEmailGroupMessages,
   useMarkGroupRead,
   useSendMessage,
+  useToggleReaction,
+  useForumHome,
+  useForwardMessage,
 } from "./hooks";
 import { formatChatTime, isSameDay, isToday } from "./time";
 import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types";
 
 const EMOJIS = ["😀", "😂", "❤️", "👍", "🙏", "🔥", "🎉", "✅"];
+const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const IMAGE_LIMIT = 10 * 1024 * 1024;
 const FILE_LIMIT = 20 * 1024 * 1024;
 const FILE_BATCH_LIMIT = 10;
@@ -260,6 +266,7 @@ export default function GroupChatView({
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ChatMessage | null>(null);
+  const [forwarding, setForwarding] = useState<ChatMessage | null>(null);
   const [selectingEmail, setSelectingEmail] = useState(false);
   const [emailIds, setEmailIds] = useState<string[]>([]);
   const [emailOpen, setEmailOpen] = useState(false);
@@ -272,6 +279,14 @@ export default function GroupChatView({
   const messagesQuery = useGroupMessages(forumId, group.id);
   const send = useSendMessage(forumId, group.id);
   const sendEmail = useEmailGroupMessages(forumId, group.id);
+  const react = useToggleReaction(forumId, group.id);
+  const allowReactions = group.allow_reactions !== false;
+  const allowForward = group.allow_forward !== false;
+  const forward = useForwardMessage(forumId, group.id);
+  const home = useForumHome(forumId, forwarding !== null);
+  const forwardGroups = (home.data?.my_groups ?? []).filter(
+    (item) => item.id !== group.id && item.access?.can_send !== false && !item.is_locked,
+  );
   const editMessage = useEditMessage(forumId, group.id);
   const removeMessage = useDeleteMessage(forumId, group.id);
   const markRead = useMarkGroupRead(forumId, group.id);
@@ -499,6 +514,28 @@ export default function GroupChatView({
     );
   }
 
+  function pastedFiles(event: ClipboardEvent): File[] {
+    const fromItems = Array.from(event.clipboardData.items)
+      .filter((item) => item.kind === "file")
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    const fromList = Array.from(event.clipboardData.files);
+    const files = fromItems.length > 0 ? fromItems : fromList;
+    return files.map((file, index) => {
+      if (file.name) return file;
+      const extension = file.type.split("/")[1] || "bin";
+      return new File([file], `paste-${Date.now()}-${index}.${extension}`, { type: file.type });
+    });
+  }
+
+  function onComposerPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    if (editing || send.isPending) return;
+    const files = pastedFiles(event);
+    if (files.length === 0) return;
+    event.preventDefault();
+    submitFiles(files);
+  }
+
   function submitFiles(files: File[]) {
     if (files.length === 0 || send.isPending) return;
     if (files.length > FILE_BATCH_LIMIT) {
@@ -598,8 +635,12 @@ export default function GroupChatView({
   return (
     <div className="relative flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
-          <Users className="size-4" />
+        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-white">
+          {group.icon_url ? (
+            <img src={group.icon_url} alt="" className="size-full object-cover" />
+          ) : (
+            <Users className="size-4" />
+          )}
         </span>
         <div className="min-w-0 flex-1 text-start">
           <h2 className="truncate text-base font-bold">{group.name}</h2>
@@ -685,7 +726,12 @@ export default function GroupChatView({
                 onEdit={beginEdit}
                 onDelete={setPendingDelete}
                 onEmail={() => beginEmail(message)}
+                canForward={allowForward}
+                onForward={() => setForwarding(message)}
                 onJump={jumpTo}
+                userId={userId}
+                allowReactions={allowReactions}
+                onReact={(emoji) => react.mutate({ messageId: message.id, emoji })}
               />
             </div>
           );
@@ -834,6 +880,7 @@ export default function GroupChatView({
               readOnly={recording}
               rows={1}
               placeholder={recording ? t("chat.recording") : t("chat.writeMessage")}
+              onPaste={onComposerPaste}
               onChange={(event) => onComposerChange(event.target.value, event.target.selectionStart)}
               onKeyDown={(event) => {
                 if (mentionQuery !== null && suggestions.length > 0) {
@@ -909,6 +956,45 @@ export default function GroupChatView({
         <p className="border-t border-border px-4 py-3 text-center text-xs text-muted-foreground">
           {t("chat.readOnly")}
         </p>
+      )}
+      {forwarding && (
+        <div className="absolute inset-0 z-20 flex items-end bg-black/40 p-3">
+          <div className="flex max-h-[70%] w-full flex-col gap-2 rounded-2xl bg-background p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold">{t("chat.forwardTo")}</h3>
+              <button type="button" aria-label={t("chat.cancel")} onClick={() => setForwarding(null)}>
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="flex flex-col gap-1 overflow-y-auto">
+              {forwardGroups.length === 0 && (
+                <p className="py-4 text-sm text-muted-foreground">{t("chat.noForwardGroups")}</p>
+              )}
+              {forwardGroups.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={forward.isPending}
+                  onClick={() => {
+                    forward.mutate(
+                      { messageId: forwarding.id, targetGroupId: item.id },
+                      {
+                        onSuccess: () => {
+                          toast.success(t("chat.forwarded"));
+                          setForwarding(null);
+                        },
+                        onError: () => toast.error(t("chat.sendFailed")),
+                      },
+                    );
+                  }}
+                  className="rounded-xl px-3 py-2 text-start text-sm hover:bg-accent"
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
       {emailOpen && (
         <EmailDialog
@@ -1013,7 +1099,12 @@ function MessageBubble({
   onEdit,
   onDelete,
   onEmail,
+  canForward,
+  onForward,
   onJump,
+  userId,
+  allowReactions,
+  onReact,
 }: {
   message: ChatMessage;
   mine: boolean;
@@ -1027,10 +1118,16 @@ function MessageBubble({
   onEdit: (message: ChatMessage) => void;
   onDelete: (message: ChatMessage) => void;
   onEmail: () => void;
+  canForward: boolean;
+  onForward: () => void;
   onJump: (messageId: string) => void;
+  userId: string;
+  allowReactions: boolean;
+  onReact: (emoji: string) => void;
 }) {
   const t = useTranslations("Forums");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [reactionOpen, setReactionOpen] = useState(false);
   const removed = isRemoved(message);
   const attachments = message.attachments ?? [];
   const fallback = previewKind(message.type, {
@@ -1082,12 +1179,23 @@ function MessageBubble({
           canEdit={canEdit}
           canDelete={canDelete}
           canEmail={!removed}
+          canForward={canForward && !removed}
           align="end"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
           onEmail={onEmail}
+          onForward={onForward}
         />
+      )}
+      {!mine && !removed && (
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+          {message.sender?.avatar_url ? (
+            <img src={message.sender.avatar_url} alt="" className="size-full object-cover" />
+          ) : (
+            (message.sender?.name || "?").slice(0, 1)
+          )}
+        </span>
       )}
       <div
         className={cn(
@@ -1128,6 +1236,13 @@ function MessageBubble({
           </p>
         ) : (
           <>
+            {message.forwarded_from?.name && (
+              <p className={cn("text-[11px] font-semibold", mine ? "text-white/80" : "text-primary")}>
+                {t("chat.forwarded")}
+                {message.forwarded_from.group ? ` · ${message.forwarded_from.group}` : ""}
+                {` · ${message.forwarded_from.name}`}
+              </p>
+            )}
             {attachments.map((attachment) => (
               <AttachmentView
                 key={attachment.id}
@@ -1142,6 +1257,60 @@ function MessageBubble({
             )}
             {!message.body && attachments.length === 0 && fallback && (
               <p>{fallback}</p>
+            )}
+            {allowReactions && (
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                {(message.reactions ?? []).map((reaction) => {
+                  const mine = reaction.user_ids.includes(userId);
+                  return (
+                    <button
+                      key={reaction.emoji}
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onReact(reaction.emoji);
+                      }}
+                      className={cn(
+                        "rounded-full border px-1.5 py-0.5 text-xs",
+                        mine ? "border-primary bg-primary/15" : "border-border bg-background/80",
+                      )}
+                    >
+                      {reaction.emoji} {reaction.count}
+                    </button>
+                  );
+                })}
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-label={t("chat.react")}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setReactionOpen((open) => !open);
+                    }}
+                    className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+                  >
+                    <SmilePlus className="size-3.5" />
+                  </button>
+                  {reactionOpen && (
+                    <div className="absolute bottom-7 z-10 flex gap-1 rounded-xl border border-border bg-background p-1.5 shadow-md">
+                      {REACTIONS.map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          className="rounded-md px-1 text-base hover:bg-accent"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setReactionOpen(false);
+                            onReact(emoji);
+                          }}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
           </>
         )}
@@ -1164,11 +1333,13 @@ function MessageBubble({
           canEdit={false}
           canDelete={false}
           canEmail={!removed}
+          canForward={canForward && !removed}
           align="start"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
           onEmail={onEmail}
+          onForward={onForward}
         />
       )}
     </div>
@@ -1183,11 +1354,13 @@ function MessageMenu({
   canEdit,
   canDelete,
   canEmail,
+  canForward,
   align,
   onReply,
   onEdit,
   onDelete,
   onEmail,
+  onForward,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -1196,11 +1369,13 @@ function MessageMenu({
   canEdit: boolean;
   canDelete: boolean;
   canEmail: boolean;
+  canForward: boolean;
   align: "start" | "end";
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onEmail: () => void;
+  onForward: () => void;
 }) {
   const t = useTranslations("Forums");
 
@@ -1228,6 +1403,16 @@ function MessageMenu({
               onClick={() => {
                 onClose();
                 onReply();
+              }}
+            />
+          )}
+          {canForward && (
+            <MenuItem
+              icon={<Forward className="size-3.5" />}
+              label={t("chat.forward")}
+              onClick={() => {
+                onClose();
+                onForward();
               }}
             />
           )}

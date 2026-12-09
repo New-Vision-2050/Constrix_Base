@@ -43,6 +43,8 @@ export default function GroupSendSettingsView({
   const [allowImages, setAllowImages] = useState(false);
   const [allowVoice, setAllowVoice] = useState(false);
   const [allowFiles, setAllowFiles] = useState(false);
+  const [allowReactions, setAllowReactions] = useState(true);
+  const [allowForward, setAllowForward] = useState(true);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -52,6 +54,8 @@ export default function GroupSendSettingsView({
     setAllowImages(group.allow_images);
     setAllowVoice(group.allow_voice);
     setAllowFiles(group.allow_files);
+    setAllowReactions(group.allow_reactions !== false);
+    setAllowForward(group.allow_forward !== false);
     setHydrated(true);
   }, [group, hydrated]);
 
@@ -67,6 +71,8 @@ export default function GroupSendSettingsView({
         allow_images: allowImages,
         allow_voice: allowVoice,
         allow_files: allowFiles,
+        allow_reactions: allowReactions,
+        allow_forward: allowForward,
       },
       {
         onSuccess: () => toast({ title: t("common.saved") }),
@@ -167,6 +173,20 @@ export default function GroupSendSettingsView({
                 hint={t("forum.sendSettings.filesHint")}
                 checked={allowFiles}
                 onChange={setAllowFiles}
+                disabled={!canEdit}
+              />
+              <SwitchRow
+                label={t("forum.sendSettings.reactions")}
+                hint={t("forum.sendSettings.reactionsHint")}
+                checked={allowReactions}
+                onChange={setAllowReactions}
+                disabled={!canEdit}
+              />
+              <SwitchRow
+                label={t("forum.sendSettings.forward")}
+                hint={t("forum.sendSettings.forwardHint")}
+                checked={allowForward}
+                onChange={setAllowForward}
                 disabled={!canEdit}
               />
               <InfoNote icon={<Info />}>

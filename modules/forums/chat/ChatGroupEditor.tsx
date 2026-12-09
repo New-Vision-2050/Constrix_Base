@@ -50,9 +50,13 @@ export default function ChatGroupEditor({
   const [allowImages, setAllowImages] = useState(group?.allow_images ?? true);
   const [allowVoice, setAllowVoice] = useState(group?.allow_voice ?? true);
   const [allowFiles, setAllowFiles] = useState(group?.allow_files ?? true);
+  const [allowReactions, setAllowReactions] = useState(group?.allow_reactions !== false);
+  const [allowForward, setAllowForward] = useState(group?.allow_forward !== false);
   const [members, setMembers] = useState<DraftMember[]>([]);
   const [membersReady, setMembersReady] = useState(!group);
   const [nameError, setNameError] = useState("");
+  const [icon, setIcon] = useState<File | null>(null);
+  const [iconPreview, setIconPreview] = useState(group?.icon_url ?? "");
 
   const existingMembers = useGroupMembers(forumId, group?.id ?? "");
 
@@ -78,6 +82,9 @@ export default function ChatGroupEditor({
         allow_images: allowImages,
         allow_voice: allowVoice,
         allow_files: allowFiles,
+        allow_reactions: allowReactions,
+        allow_forward: allowForward,
+        icon,
       };
       let id = group?.id;
       if (id) await updateGroup(forumId, id, body);
@@ -106,6 +113,8 @@ export default function ChatGroupEditor({
           allow_images: allowImages,
           allow_voice: allowVoice,
           allow_files: allowFiles,
+          allow_reactions: allowReactions,
+          allow_forward: allowForward,
         });
       }
     },
@@ -154,10 +163,14 @@ export default function ChatGroupEditor({
         allowImages={allowImages}
         allowVoice={allowVoice}
         allowFiles={allowFiles}
+        allowReactions={allowReactions}
+        allowForward={allowForward}
         onPermission={setSendPermission}
         onImages={setAllowImages}
         onVoice={setAllowVoice}
         onFiles={setAllowFiles}
+        onReactions={setAllowReactions}
+        onForward={setAllowForward}
         onBack={() => setPage("form")}
       />
     );
@@ -172,6 +185,28 @@ export default function ChatGroupEditor({
         onBack={onBack}
       />
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <label className="flex cursor-pointer items-center gap-3">
+          <span className="flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
+            {iconPreview ? (
+              <img src={iconPreview} alt="" className="size-full object-cover" />
+            ) : (
+              <UserPlus className="size-6" />
+            )}
+          </span>
+          <span className="text-sm font-semibold text-primary">{t("chat.changeGroupPhoto")}</span>
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              setIcon(file);
+              setIconPreview(URL.createObjectURL(file));
+            }}
+          />
+        </label>
         <Field label={t("chat.groupName")} error={nameError}>
           <input
             value={name}
@@ -361,20 +396,28 @@ function SendPage({
   allowImages,
   allowVoice,
   allowFiles,
+  allowReactions,
+  allowForward,
   onPermission,
   onImages,
   onVoice,
   onFiles,
+  onReactions,
+  onForward,
   onBack,
 }: {
   permission: SendPermission;
   allowImages: boolean;
   allowVoice: boolean;
   allowFiles: boolean;
+  allowReactions: boolean;
+  allowForward: boolean;
   onPermission: (value: SendPermission) => void;
   onImages: (value: boolean) => void;
   onVoice: (value: boolean) => void;
   onFiles: (value: boolean) => void;
+  onReactions: (value: boolean) => void;
+  onForward: (value: boolean) => void;
   onBack: () => void;
 }) {
   const t = useTranslations("Forums");
@@ -411,6 +454,8 @@ function SendPage({
           <SwitchRow label={t("media.images")} checked={allowImages} onChange={onImages} />
           <SwitchRow label={t("media.voice")} checked={allowVoice} onChange={onVoice} />
           <SwitchRow label={t("media.files")} checked={allowFiles} onChange={onFiles} />
+          <SwitchRow label={t("media.reactions")} checked={allowReactions} onChange={onReactions} />
+          <SwitchRow label={t("media.forward")} checked={allowForward} onChange={onForward} />
         </div>
       </div>
     </div>

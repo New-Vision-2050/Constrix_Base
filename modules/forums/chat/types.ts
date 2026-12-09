@@ -1,6 +1,6 @@
 /** Employee chat shapes. These follow the mobile forum API, not the management screens. */
 
-export type ChatSender = { id: string; name: string };
+export type ChatSender = { id: string; name: string; avatar_url?: string | null };
 
 export type ChatLastMessage = {
   id?: string;
@@ -45,6 +45,8 @@ export type ChatGroup = {
   allow_images?: boolean;
   allow_voice?: boolean;
   allow_files?: boolean;
+  allow_reactions?: boolean;
+  allow_forward?: boolean;
   last_message?: ChatLastMessage | null;
   access?: GroupAccess;
 };
@@ -106,7 +108,9 @@ export type ChatMessage = {
   mentions?: ChatSender[];
   duration_seconds?: string | number | null;
   sender: ChatSender;
+  forwarded_from?: { name?: string | null; group?: string | null } | null;
   attachments?: ChatAttachment[];
+  reactions?: Array<{ emoji: string; count: number; user_ids: string[] }>;
   reply_to?: ChatReply | null;
   is_deleted?: boolean;
   edited_at?: string | null;

@@ -37,8 +37,11 @@ export default function AnnouncementsView({
   const [emailOpen, setEmailOpen] = useState(false);
   const [emailSubject, setEmailSubject] = useState("");
   const [emailBody, setEmailBody] = useState("");
+  const [emailTo, setEmailTo] = useState("");
+  const [emailToMentions, setEmailToMentions] = useState<ChatSender[]>([]);
   const [emailCc, setEmailCc] = useState("");
   const [emailMentions, setEmailMentions] = useState<ChatSender[]>([]);
+  const [emailField, setEmailField] = useState<"to" | "cc" | null>(null);
   const [emailMentionQuery, setEmailMentionQuery] = useState<string | null>(null);
   const sendEmail = useEmailAnnouncements(forumId);
   const mentions = useForumMentions(forumId, selecting || emailOpen);
@@ -57,10 +60,14 @@ export default function AnnouncementsView({
   const emailSuggestions = useMemo(() => {
     if (emailMentionQuery === null) return [];
     const query = emailMentionQuery.trim().toLocaleLowerCase();
-    return (mentions.data ?? [])
+    const people = (mentions.data ?? [])
       .filter((person) => person.name.toLocaleLowerCase().includes(query))
       .slice(0, 8);
-  }, [emailMentionQuery, mentions.data]);
+    if (emailField === "to" && (query === "" || "all".startsWith(query))) {
+      return [{ id: "__all__", name: "all" }, ...people];
+    }
+    return people;
+  }, [emailMentionQuery, emailField, mentions.data]);
 
   function toggle(id: string) {
     setSelectedIds((current) =>
@@ -75,11 +82,21 @@ export default function AnnouncementsView({
       if (selectedIds.length === 0) toast.error(t("chat.emailNeedMessages"));
       return;
     }
+    const toAll = /(^|\s)@all(\s|$)/.test(emailTo);
+    const toIds = toAll
+      ? []
+      : emailToMentions
+          .filter((person) => emailTo.includes(`@${person.name}`))
+          .map((person) => person.id);
+    if (!toAll && toIds.length === 0) {
+      toast.error(t("chat.emailNeedMessages"));
+      return;
+    }
     const picked = emailMentions
       .filter((person) => emailCc.includes(`@${person.name}`))
       .map((person) => person.id);
     sendEmail.mutate(
-      { subject, body: text, announcement_ids: selectedIds, mentions: picked },
+      { subject, body: text, announcement_ids: selectedIds, to: toIds, to_all: toAll, mentions: picked },
       {
         onSuccess: () => {
           toast.success(t("chat.emailSent"));
@@ -88,6 +105,8 @@ export default function AnnouncementsView({
           setSelectedIds([]);
           setEmailSubject("");
           setEmailBody("");
+          setEmailTo("");
+          setEmailToMentions([]);
           setEmailCc("");
           setEmailMentions([]);
         },
@@ -243,40 +262,46 @@ export default function AnnouncementsView({
               rows={4}
               className="rounded-xl border border-border px-3 py-2 text-sm"
             />
-            <div className="relative">
-              {emailSuggestions.length > 0 && (
-                <div className="absolute bottom-full mb-1 max-h-40 w-full overflow-y-auto rounded-xl border border-border bg-background py-1 shadow-md">
-                  {emailSuggestions.map((person) => (
-                    <button
-                      key={person.id}
-                      type="button"
-                      onClick={() => {
-                        setEmailCc((current) => current.replace(/@([^\n@]*)$/, `@${person.name} `));
-                        setEmailMentions((current) =>
-                          current.some((item) => item.id === person.id) ? current : [...current, person],
-                        );
-                        setEmailMentionQuery(null);
-                      }}
-                      className="block w-full px-3 py-1.5 text-start text-sm hover:bg-accent"
-                    >
-                      {person.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <input
-                value={emailCc}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setEmailCc(value);
-                  const before = value.slice(0, event.target.selectionStart ?? value.length);
-                  const match = before.match(/(^|\s)@([^\n@]*)$/);
-                  setEmailMentionQuery(match ? match[2] : null);
-                }}
-                placeholder={t("chat.emailCc")}
-                className="w-full rounded-xl border border-border px-3 py-2 text-sm"
-              />
-            </div>
+            <MentionField
+              value={emailTo}
+              placeholder={t("chat.emailTo")}
+              suggestions={emailField === "to" ? emailSuggestions : []}
+              onChange={(value, cursor) => {
+                setEmailTo(value);
+                setEmailField("to");
+                const before = value.slice(0, cursor);
+                const match = before.match(/(^|\s)@([^\n@]*)$/);
+                setEmailMentionQuery(match ? match[2] : null);
+              }}
+              onPick={(person) => {
+                setEmailTo((current) => current.replace(/@([^\n@]*)$/, `@${person.name} `));
+                if (person.id !== "__all__") {
+                  setEmailToMentions((current) =>
+                    current.some((item) => item.id === person.id) ? current : [...current, person],
+                  );
+                }
+                setEmailMentionQuery(null);
+              }}
+            />
+            <MentionField
+              value={emailCc}
+              placeholder={t("chat.emailCc")}
+              suggestions={emailField === "cc" ? emailSuggestions : []}
+              onChange={(value, cursor) => {
+                setEmailCc(value);
+                setEmailField("cc");
+                const before = value.slice(0, cursor);
+                const match = before.match(/(^|\s)@([^\n@]*)$/);
+                setEmailMentionQuery(match ? match[2] : null);
+              }}
+              onPick={(person) => {
+                setEmailCc((current) => current.replace(/@([^\n@]*)$/, `@${person.name} `));
+                setEmailMentions((current) =>
+                  current.some((item) => item.id === person.id) ? current : [...current, person],
+                );
+                setEmailMentionQuery(null);
+              }}
+            />
             <button
               type="button"
               onClick={submitEmail}
@@ -334,6 +359,45 @@ export default function AnnouncementsView({
           </button>
         </form>
       )}
+    </div>
+  );
+}
+
+function MentionField({
+  value,
+  placeholder,
+  suggestions,
+  onChange,
+  onPick,
+}: {
+  value: string;
+  placeholder: string;
+  suggestions: ChatSender[];
+  onChange: (value: string, cursor: number) => void;
+  onPick: (person: ChatSender) => void;
+}) {
+  return (
+    <div className="relative">
+      {suggestions.length > 0 && (
+        <div className="absolute bottom-full z-10 mb-1 max-h-40 w-full overflow-y-auto rounded-xl border border-border bg-background py-1 shadow-md">
+          {suggestions.map((person) => (
+            <button
+              key={person.id}
+              type="button"
+              onClick={() => onPick(person)}
+              className="block w-full px-3 py-1.5 text-start text-sm hover:bg-accent"
+            >
+              @{person.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value, event.target.selectionStart ?? event.target.value.length)}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-border px-3 py-2 text-sm"
+      />
     </div>
   );
 }
