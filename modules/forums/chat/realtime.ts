@@ -150,6 +150,14 @@ export function useForumChatRealtime({
               (current) => replaceChatMessage(current, message),
             );
           })
+          .listen(".forum.message.reacted", (event: CreatedEvent) => {
+            const message = event.message;
+            if (!message?.id) return;
+            queryClient.setQueryData<InfiniteData<MessagePage>>(
+              forumKeys.chatMessages(openForumId, openGroupId),
+              (current) => replaceChatMessage(current, message),
+            );
+          })
           .listen(".forum.message.deleted", (event: DeletedEvent) => {
             const message = event.message;
             if (!message?.id) return;

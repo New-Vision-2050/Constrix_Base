@@ -671,7 +671,7 @@ export default function GroupChatView({
   const showName = group.show_name_in_chat !== false;
 
   return (
-    <div className="relative flex h-full flex-col">
+    <div data-chat-root className="relative flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3">
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-white">
           {group.icon_url ? (
@@ -715,6 +715,7 @@ export default function GroupChatView({
       <div
         ref={scroller}
         onScroll={onScroll}
+        data-chat-scroll
         className="flex flex-1 flex-col gap-2 overflow-y-auto bg-muted/30 px-3 py-3"
       >
         {messagesQuery.isLoading && (
@@ -1567,7 +1568,6 @@ function MessageBubble({
           canDelete={canDelete}
           canEmail={!removed}
           canForward={canForward && !removed}
-          align="end"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
@@ -1711,20 +1711,11 @@ function MessageBubble({
                     </button>
                   );
                 })}
-                <div className="relative">
-                  <button
-                    type="button"
-                    aria-label={t("chat.react")}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setReactionOpen((open) => !open);
-                    }}
-                    className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
-                  >
-                    <SmilePlus className="size-3.5" />
-                  </button>
-                  {reactionOpen && (
-                    <div className="absolute bottom-7 z-10 flex gap-1 rounded-xl border border-border bg-background p-1.5 shadow-md">
+                <AnchoredPopover
+                  open={reactionOpen}
+                  onClose={() => setReactionOpen(false)}
+                  panel={
+                    <div className="flex gap-1 rounded-xl border border-border bg-background p-1.5 shadow-md">
                       {REACTIONS.map((emoji) => (
                         <button
                           key={emoji}
@@ -1740,8 +1731,20 @@ function MessageBubble({
                         </button>
                       ))}
                     </div>
-                  )}
-                </div>
+                  }
+                >
+                  <button
+                    type="button"
+                    aria-label={t("chat.react")}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setReactionOpen((open) => !open);
+                    }}
+                    className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+                  >
+                    <SmilePlus className="size-3.5" />
+                  </button>
+                </AnchoredPopover>
               </div>
             )}
           </>
@@ -1766,7 +1769,6 @@ function MessageBubble({
           canDelete={false}
           canEmail={!removed}
           canForward={canForward && !removed}
-          align="start"
           onReply={() => onReply(message)}
           onEdit={() => onEdit(message)}
           onDelete={() => onDelete(message)}
@@ -1792,7 +1794,6 @@ function MessageMenu({
   canDelete,
   canEmail,
   canForward,
-  align,
   onReply,
   onEdit,
   onDelete,
@@ -1815,7 +1816,6 @@ function MessageMenu({
   canPin: boolean;
   pinned: boolean;
   canRemind: boolean;
-  align: "start" | "end";
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -1827,22 +1827,11 @@ function MessageMenu({
   const t = useTranslations("Forums");
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        aria-label={t("chat.reply")}
-        onClick={onToggle}
-        className="flex size-7 items-center justify-center rounded-full text-muted-foreground opacity-80 hover:bg-accent md:opacity-0 md:group-hover:opacity-100"
-      >
-        <MoreHorizontal className="size-4" />
-      </button>
-      {open && (
-        <div
-          className={cn(
-            "absolute bottom-8 z-10 flex min-w-32 flex-col rounded-xl border border-border bg-background py-1 text-sm shadow-md",
-            align === "end" ? "end-0" : "start-0",
-          )}
-        >
+    <AnchoredPopover
+      open={open}
+      onClose={onClose}
+      panel={
+        <div className="flex max-h-64 min-w-36 flex-col overflow-y-auto rounded-xl border border-border bg-background py-1 text-sm shadow-md">
           {canReply && (
             <MenuItem
               icon={<Reply className="size-3.5" />}
@@ -1914,6 +1903,99 @@ function MessageMenu({
               }}
             />
           )}
+        </div>
+      }
+    >
+      <button
+        type="button"
+        aria-label={t("chat.reply")}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+        className={cn(
+          "flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent",
+          open ? "opacity-100" : "opacity-80 md:opacity-0 md:group-hover:opacity-100",
+        )}
+      >
+        <MoreHorizontal className="size-4" />
+      </button>
+    </AnchoredPopover>
+  );
+}
+
+function AnchoredPopover({
+  open,
+  onClose,
+  panel,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  panel: ReactNode;
+  children: ReactNode;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ top: number; left: number } | null>(null);
+
+  const place = () => {
+    const trigger = rootRef.current;
+    const pop = panelRef.current;
+    if (!trigger || !pop) return;
+    const bounds =
+      trigger.closest("[data-chat-root]")?.getBoundingClientRect() ??
+      new DOMRect(8, 8, window.innerWidth - 16, window.innerHeight - 16);
+    const triggerRect = trigger.getBoundingClientRect();
+    const width = pop.offsetWidth;
+    const height = pop.offsetHeight;
+    const gap = 6;
+    let top = triggerRect.top - height - gap;
+    if (top < bounds.top + 4) top = triggerRect.bottom + gap;
+    if (top + height > bounds.bottom - 4) {
+      top = Math.max(bounds.top + 4, bounds.bottom - height - 4);
+    }
+    let left = triggerRect.left + triggerRect.width / 2 - width / 2;
+    if (left < bounds.left + 4) left = bounds.left + 4;
+    if (left + width > bounds.right - 4) left = Math.max(bounds.left + 4, bounds.right - width - 4);
+    setBox({ top, left });
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    place();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      onClose();
+    };
+    const scroller = rootRef.current?.closest("[data-chat-root]")?.querySelector("[data-chat-scroll]");
+    const onScroll = () => onClose();
+    document.addEventListener("mousedown", onPointer);
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      scroller?.removeEventListener("scroll", onScroll);
+    };
+  }, [open, onClose]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      {children}
+      {open && (
+        <div
+          ref={panelRef}
+          style={
+            box
+              ? { position: "fixed", top: box.top, left: box.left, zIndex: 80 }
+              : { position: "fixed", visibility: "hidden", zIndex: 80 }
+          }
+        >
+          {panel}
         </div>
       )}
     </div>
