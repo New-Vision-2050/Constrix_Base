@@ -131,6 +131,7 @@ export type ChatMessage = {
   pinned_at?: string | null;
   scheduled_for?: string | null;
   reply_to?: ChatReply | null;
+  can_see_readers?: boolean;
   is_deleted?: boolean;
   edited_at?: string | null;
   deleted_at?: string | null;
