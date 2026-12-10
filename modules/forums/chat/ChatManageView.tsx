@@ -176,8 +176,12 @@ export default function ChatManageView({
                 key={group.id}
                 className="flex items-center gap-2 rounded-2xl border border-border bg-background px-3 py-3"
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <Users className="size-4" />
+                <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
+                  {group.icon_url ? (
+                    <img src={group.icon_url} alt="" className="size-full object-cover" />
+                  ) : (
+                    <Users className="size-4" />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1 text-start">
                   <span className="block truncate text-sm font-semibold">

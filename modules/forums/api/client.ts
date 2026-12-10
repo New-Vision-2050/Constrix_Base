@@ -89,8 +89,30 @@ export function cleanParams<T extends Record<string, unknown>>(
  * Builds a multipart body. `indices` keeps nested arrays such as
  * `admins[0][user_id]` groupable on the Laravel side.
  */
+function formBooleans(value: unknown): unknown {
+  if (typeof value === "boolean") return value ? "1" : "0";
+  if (Array.isArray(value)) return value.map(formBooleans);
+  if (
+    value &&
+    typeof value === "object" &&
+    !(value instanceof File) &&
+    !(value instanceof Date)
+  ) {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+        key,
+        formBooleans(item),
+      ]),
+    );
+  }
+  return value;
+}
+
 export function toFormData(body: Record<string, unknown>): FormData {
-  return serialize(body, { indices: true, nullsAsUndefineds: true });
+  return serialize(formBooleans(body) as Record<string, unknown>, {
+    indices: true,
+    nullsAsUndefineds: true,
+  });
 }
 
 /** `true` when a plain JSON body is enough (no file in the payload). */
