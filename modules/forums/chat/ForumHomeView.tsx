@@ -25,8 +25,14 @@ function GroupRow({
       onClick={() => onOpen(group)}
       className="flex w-full items-center gap-3 rounded-2xl border border-border bg-background px-3 py-3 text-start disabled:cursor-default"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-        {locked ? <Lock className="size-4" /> : <Users className="size-4" />}
+      <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary">
+        {group.icon_url && !locked ? (
+          <img src={group.icon_url} alt="" className="size-full object-cover" />
+        ) : locked ? (
+          <Lock className="size-4" />
+        ) : (
+          <Users className="size-4" />
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
