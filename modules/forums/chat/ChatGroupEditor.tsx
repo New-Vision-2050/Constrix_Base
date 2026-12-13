@@ -62,7 +62,12 @@ export default function ChatGroupEditor({
   const existingMembers = useGroupMembers(forumId, group?.id ?? "");
 
   useEffect(() => {
-    if (!group || !existingMembers.data || membersReady) return;
+    if (!group || membersReady) return;
+    if (existingMembers.isError) {
+      setMembersReady(true);
+      return;
+    }
+    if (!existingMembers.data) return;
     setMembers(
       existingMembers.data.items.map((member) => ({
         user_id: member.user_id,
@@ -71,7 +76,7 @@ export default function ChatGroupEditor({
       })),
     );
     setMembersReady(true);
-  }, [group, existingMembers.data, membersReady]);
+  }, [group, existingMembers.data, existingMembers.isError, membersReady]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -95,7 +100,7 @@ export default function ChatGroupEditor({
         id = created.id;
       }
       if (!id) return;
-      if (caps.can_manage_members && (group || members.length > 0)) {
+      if (caps.can_manage_members && membersReady && members.length > 0) {
         await putGroupMembers(
           forumId,
           id,
@@ -109,7 +114,7 @@ export default function ChatGroupEditor({
         await putSendSettings(forumId, id, {
           send_permission: sendPermission,
           allowed_user_ids:
-            sendPermission === "specific_members"
+            sendPermission === "specific_members" && membersReady
               ? members.map((member) => member.user_id)
               : [],
           allow_images: allowImages,
@@ -249,7 +254,7 @@ export default function ChatGroupEditor({
       <div className="border-t border-border p-3">
         <button
           type="button"
-          disabled={save.isPending}
+          disabled={save.isPending || (Boolean(group) && caps.can_manage_members && !membersReady)}
           onClick={submit}
           className="h-12 w-full rounded-2xl bg-primary text-sm font-semibold text-white disabled:opacity-60"
         >
