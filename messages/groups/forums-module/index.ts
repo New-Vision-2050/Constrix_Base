@@ -803,6 +803,8 @@ export const forumsModuleMessages = new MessagesGroup({
         visibility: _m("Visibility scope", "نطاق الظهور"),
         status: _m("Status", "الحالة"),
         members: _m("Members", "الأعضاء"),
+        added: _m("Added", "اتضاف"),
+        removed: _m("Removed", "اتشال"),
         admins: _m("Admins", "الأدمنز"),
       }),
     }),
