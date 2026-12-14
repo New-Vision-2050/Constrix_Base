@@ -1,20 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, Loader2, Mail, Megaphone, Plus, Send, X } from "lucide-react";
+import { Check, ChevronLeft, Loader2, Mail, Megaphone, Plus, Send, SmilePlus, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatChatTime } from "./time";
 import {
   useAcknowledgeAnnouncement,
+  useAnnouncementReplies,
   useChatAnnouncements,
+  useDeleteAnnouncementReply,
+  useReactToAnnouncement,
+  useReplyToAnnouncement,
   useEmailAnnouncements,
   useForumMentions,
   useMarkAnnouncementsRead,
   usePublishChatAnnouncement,
 } from "./hooks";
-import type { ChatSender } from "./types";
+import type { ChatAnnouncement, ChatSender } from "./types";
 
 export default function AnnouncementsView({
   forumId,
@@ -232,6 +236,9 @@ export default function AnnouncementsView({
               {item.scheduled_for && (
                 <p className="mt-1 text-[11px] text-primary">{t("chat.scheduled")}</p>
               )}
+              {!selecting && (!item.status || item.status === "published") && (
+                <AnnouncementInteraction forumId={forumId} item={item} userId={userId} />
+              )}
               {item.requires_ack && !mine && !item.acknowledged && (
                 <button
                   type="button"
@@ -413,6 +420,159 @@ export default function AnnouncementsView({
             {t("announcements.form.publish")}
           </button>
         </form>
+      )}
+    </div>
+  );
+}
+
+const ANNOUNCEMENT_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+
+function AnnouncementInteraction({
+  forumId,
+  item,
+  userId,
+}: {
+  forumId: string;
+  item: ChatAnnouncement;
+  userId: string;
+}) {
+  const t = useTranslations("Forums");
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [picker, setPicker] = useState(false);
+  const replies = useAnnouncementReplies(forumId, item.id, open);
+  const send = useReplyToAnnouncement(forumId);
+  const remove = useDeleteAnnouncementReply(forumId);
+  const react = useReactToAnnouncement(forumId);
+
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-1">
+        {(item.reactions ?? []).map((reaction) => {
+          const mine = reaction.user_ids.includes(userId);
+          return (
+            <button
+              key={reaction.emoji}
+              type="button"
+              onClick={() =>
+                react.mutate(
+                  { announcementId: item.id, emoji: reaction.emoji },
+                  { onError: () => toast.error(t("common.saveFailed")) },
+                )
+              }
+              className={cn(
+                "rounded-full border px-1.5 py-0.5 text-xs",
+                mine ? "border-primary bg-primary/15" : "border-border",
+              )}
+            >
+              {reaction.emoji} {reaction.count}
+            </button>
+          );
+        })}
+        <div className="relative">
+          <button
+            type="button"
+            aria-label={t("chat.react")}
+            onClick={() => setPicker((current) => !current)}
+            className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+          >
+            <SmilePlus className="size-3.5" />
+          </button>
+          {picker && (
+            <div className="absolute bottom-7 z-10 flex gap-1 rounded-xl border border-border bg-background p-1.5 shadow-md">
+              {ANNOUNCEMENT_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="rounded-md px-1 text-base hover:bg-accent"
+                  onClick={() => {
+                    setPicker(false);
+                    react.mutate(
+                      { announcementId: item.id, emoji },
+                      { onError: () => toast.error(t("common.saveFailed")) },
+                    );
+                  }}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className="ms-1 text-xs font-semibold text-primary"
+        >
+          {t("chat.replies")} · {item.replies_count ?? replies.data?.length ?? 0}
+        </button>
+      </div>
+      {open && (
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/40 p-2">
+          {replies.isLoading && (
+            <Loader2 className="mx-auto size-4 animate-spin text-muted-foreground" />
+          )}
+          {(replies.data ?? []).map((reply) => (
+            <div key={reply.id} className="flex items-start gap-2 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-primary">{reply.author?.name}</p>
+                <p className="whitespace-pre-wrap">{reply.body}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {reply.created_at ? formatChatTime(reply.created_at, locale) : ""}
+                </p>
+              </div>
+              {reply.author?.id === userId && (
+                <button
+                  type="button"
+                  aria-label={t("chat.delete")}
+                  onClick={() =>
+                    remove.mutate(
+                      { announcementId: item.id, replyId: reply.id },
+                      { onError: () => toast.error(t("common.saveFailed")) },
+                    )
+                  }
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const body = text.trim();
+              if (!body || send.isPending) return;
+              send.mutate(
+                { announcementId: item.id, body },
+                {
+                  onSuccess: () => {
+                    setText("");
+                    toast.success(t("chat.replySent"));
+                  },
+                  onError: () => toast.error(t("common.saveFailed")),
+                },
+              );
+            }}
+          >
+            <input
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={t("chat.writeReply")}
+              className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={!text.trim() || send.isPending}
+              aria-label={t("chat.reply")}
+              className="flex size-9 items-center justify-center rounded-full bg-primary text-white disabled:opacity-60"
+            >
+              <Send className="size-4 rtl:rotate-180" />
+            </button>
+          </form>
+        </div>
       )}
     </div>
   );
