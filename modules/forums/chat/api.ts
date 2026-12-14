@@ -2,6 +2,7 @@ import type { AxiosResponse } from "axios";
 import { forumClient, readList, readPayload } from "../api/client";
 import { readCapabilities } from "./capabilities";
 import type {
+  AnnouncementReply,
   ChatAnnouncement,
   ChatForum,
   ChatMessage,
@@ -302,6 +303,39 @@ export async function emailOrDownloadMinutes(
   }
   const response = await forumClient.post(`/groups/${groupId}/messages/minutes`, input);
   return readPayload(response);
+}
+
+export async function getAnnouncementReplies(forumId: string, announcementId: string) {
+  const response = await forumClient.get(
+    `/forums/${forumId}/announcements/${announcementId}/replies`,
+  );
+  return readList<AnnouncementReply>(response).items;
+}
+
+export async function replyToAnnouncement(forumId: string, announcementId: string, body: string) {
+  const response = await forumClient.post(
+    `/forums/${forumId}/announcements/${announcementId}/replies`,
+    { body },
+  );
+  return readPayload<AnnouncementReply>(response);
+}
+
+export async function deleteAnnouncementReply(
+  forumId: string,
+  announcementId: string,
+  replyId: string,
+) {
+  await forumClient.delete(
+    `/forums/${forumId}/announcements/${announcementId}/replies/${replyId}`,
+  );
+}
+
+export async function reactToAnnouncement(forumId: string, announcementId: string, emoji: string) {
+  const response = await forumClient.post(
+    `/forums/${forumId}/announcements/${announcementId}/reactions`,
+    { emoji },
+  );
+  return readPayload<ChatAnnouncement>(response);
 }
 
 export async function acknowledgeAnnouncement(forumId: string, announcementId: string) {

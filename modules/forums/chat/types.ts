@@ -157,7 +157,17 @@ export type ChatAnnouncement = {
   ack_total?: number;
   acknowledged?: boolean;
   scheduled_for?: string | null;
+  replies_count?: number;
+  reactions?: Array<{ emoji: string; count: number; user_ids: string[] }>;
   created_at: string;
+};
+
+export type AnnouncementReply = {
+  id: string;
+  announcement_id?: string;
+  body: string;
+  author?: ChatSender | null;
+  created_at?: string | null;
 };
 
 export type SendMessageInput = {

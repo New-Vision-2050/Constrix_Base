@@ -2,6 +2,10 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { forumKeys } from "../query-keys";
 import {
   acknowledgeAnnouncement,
+  deleteAnnouncementReply,
+  getAnnouncementReplies,
+  reactToAnnouncement,
+  replyToAnnouncement,
   createGroupTask,
   emailOrDownloadMinutes,
   getChatAnnouncements,
@@ -24,7 +28,7 @@ import {
   toggleMessageReaction,
   forwardGroupMessage,
 } from "./api";
-import type { ChatMessage, MessagePage, SendMessageInput } from "./types";
+import type { ChatAnnouncement, ChatMessage, MessagePage, SendMessageInput } from "./types";
 
 export function useVisibleForums() {
   return useQuery({
@@ -300,6 +304,69 @@ export function useMinutes(groupId: string) {
       mentions: string[];
       delivery: "email" | "download";
     }) => emailOrDownloadMinutes(groupId, input),
+  });
+}
+
+export function useAnnouncementReplies(forumId: string, announcementId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...forumKeys.chatAnnouncements(forumId), announcementId, "replies"],
+    queryFn: () => getAnnouncementReplies(forumId, announcementId),
+    enabled: Boolean(forumId && announcementId) && enabled,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useReplyToAnnouncement(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { announcementId: string; body: string }) =>
+      replyToAnnouncement(forumId, input.announcementId, input.body),
+    onSuccess: (_reply, input) => {
+      queryClient.invalidateQueries({ queryKey: forumKeys.chatAnnouncements(forumId) });
+      queryClient.invalidateQueries({
+        queryKey: [...forumKeys.chatAnnouncements(forumId), input.announcementId, "replies"],
+      });
+    },
+  });
+}
+
+export function useDeleteAnnouncementReply(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { announcementId: string; replyId: string }) =>
+      deleteAnnouncementReply(forumId, input.announcementId, input.replyId),
+    onSuccess: (_result, input) => {
+      queryClient.invalidateQueries({ queryKey: forumKeys.chatAnnouncements(forumId) });
+      queryClient.invalidateQueries({
+        queryKey: [...forumKeys.chatAnnouncements(forumId), input.announcementId, "replies"],
+      });
+    },
+  });
+}
+
+export function useReactToAnnouncement(forumId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { announcementId: string; emoji: string }) =>
+      reactToAnnouncement(forumId, input.announcementId, input.emoji),
+    onSuccess: (announcement) => {
+      if (!announcement?.id) {
+        queryClient.invalidateQueries({ queryKey: forumKeys.chatAnnouncements(forumId) });
+        return;
+      }
+      queryClient.setQueryData(
+        forumKeys.chatAnnouncements(forumId),
+        (current: { items?: ChatAnnouncement[]; unread_count?: number } | undefined) => {
+          if (!current?.items) return current;
+          return {
+            ...current,
+            items: current.items.map((item) =>
+              item.id === announcement.id ? { ...item, ...announcement } : item,
+            ),
+          };
+        },
+      );
+    },
   });
 }
 
