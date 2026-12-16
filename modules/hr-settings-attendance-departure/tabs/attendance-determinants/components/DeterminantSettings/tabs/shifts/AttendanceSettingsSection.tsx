@@ -39,15 +39,16 @@ const RULE_TOGGLE_FIELDS: ConstraintRuleToggleField[] = [
   "is_after_finish_working_hours",
 ];
 
-type RuleValues = Record<ConstraintRuleField, number>;
+type RuleValues = Record<ConstraintRuleField, number | null>;
 type RuleToggleValues = Record<ConstraintRuleToggleField, boolean>;
 
-function defaultRuleValues(): RuleValues {
-  const numericDefaults = Object.fromEntries(
-    CONSTRAINT_RULE_OPTIONS.map((option) => [option.id, option.amount]),
-  ) as Record<ConstraintRuleField, number>;
+function emptyRuleValues(): RuleValues {
   return {
-    ...numericDefaults,
+    early_clock_in_minutes: null,
+    max_over_time: null,
+    out_zone_minutes: null,
+    extension_minutes: null,
+    can_clock_in_before: null,
   };
 }
 
@@ -74,6 +75,15 @@ function readRuleBoolean(source: Record<string, unknown>, key: string): boolean 
   return undefined;
 }
 
+function readStoredRule(
+  source: Record<string, unknown>,
+  key: string,
+): number | null | undefined {
+  if (!Object.prototype.hasOwnProperty.call(source, key)) return undefined;
+  if (source[key] === null) return null;
+  return readRuleNumber(source, key) ?? null;
+}
+
 function parseConstraintRules(data: unknown): Partial<ConstraintRules> | null {
   if (data == null || typeof data !== "object") return null;
 
@@ -84,42 +94,42 @@ function parseConstraintRules(data: unknown): Partial<ConstraintRules> | null {
       ? (payload as Record<string, unknown>)
       : root;
 
+  const looksLikeRules =
+    "constraint_id" in source ||
+    "extension_hours_shift" in source ||
+    RULE_FIELDS.some((field) => field in source);
+  if (!looksLikeRules) return null;
+
   const parsed: Partial<ConstraintRules> = {};
   for (const field of RULE_FIELDS) {
-    const value = readRuleNumber(source, field);
-    if (value != null) {
-      parsed[field] = value;
-    } else if (field === "extension_minutes") {
-      const alias = readRuleNumber(source, "extension_hours_shift");
-      if (alias != null) parsed[field] = alias;
+    if (field === "extension_minutes") {
+      const direct = readStoredRule(source, "extension_minutes");
+      const alias = readStoredRule(source, "extension_hours_shift");
+      parsed[field] = typeof direct === "number" ? direct : typeof alias === "number" ? alias : null;
+      continue;
     }
-  }
-  if (source.can_clock_in_before === null) {
-    parsed.can_clock_in_before = null;
+    const value = readStoredRule(source, field);
+    parsed[field] = value === undefined ? null : value;
   }
   for (const field of RULE_TOGGLE_FIELDS) {
     const value = readRuleBoolean(source, field);
     if (value != null) parsed[field] = value;
   }
 
-  return Object.keys(parsed).length > 0 ? parsed : null;
+  return parsed;
 }
 
 function mergeRuleValues(
   fromApi: Partial<ConstraintRules> | null | undefined,
 ): RuleValues {
-  const defaults = defaultRuleValues();
-  if (!fromApi) return defaults;
+  const empty = emptyRuleValues();
+  if (!fromApi) return empty;
 
-  const numericValues = RULE_FIELDS.reduce(
-    (acc, field) => {
-      acc[field] = fromApi[field] ?? defaults[field];
-      return acc;
-    },
-    { ...defaults } as RuleValues,
-  );
-
-  return numericValues;
+  return RULE_FIELDS.reduce((acc, field) => {
+    const value = fromApi[field];
+    acc[field] = typeof value === "number" ? value : null;
+    return acc;
+  }, empty);
 }
 
 function mergeToggleValues(
@@ -166,7 +176,7 @@ export default function AttendanceSettingsSection({
 
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
-  const [values, setValues] = useState<RuleValues>(defaultRuleValues);
+  const [values, setValues] = useState<RuleValues>(emptyRuleValues);
   const [toggles, setToggles] = useState<RuleToggleValues>(defaultToggleValues);
 
   const rulesQuery = useQuery({
@@ -224,12 +234,16 @@ export default function AttendanceSettingsSection({
     () =>
       CONSTRAINT_RULE_OPTIONS.map((option) => ({
         ...option,
-        amount: values[option.id] ?? option.amount,
+        amount: values[option.id],
       })),
     [values],
   );
 
   const handleAmountChange = (id: ConstraintRuleField, raw: string) => {
+    if (raw.trim() === "") {
+      setValues((prev) => ({ ...prev, [id]: null }));
+      return;
+    }
     const parsed = Number.parseInt(raw, 10);
     setValues((prev) => ({
       ...prev,
@@ -319,7 +333,7 @@ export default function AttendanceSettingsSection({
                   <input
                     type="number"
                     min={0}
-                    value={option.amount}
+                    value={option.amount ?? ""}
                     disabled={isBusy}
                     onChange={(e) =>
                       handleAmountChange(option.id, e.target.value)
@@ -332,7 +346,7 @@ export default function AttendanceSettingsSection({
                 </div>
               ) : (
                 <p className="text-3xl font-semibold text-primary leading-none">
-                  {rulesQuery.isLoading
+                  {rulesQuery.isLoading || option.amount == null
                     ? "—"
                     : `${option.amount} ${t(`${option.id}_unit`)}`}
                 </p>
