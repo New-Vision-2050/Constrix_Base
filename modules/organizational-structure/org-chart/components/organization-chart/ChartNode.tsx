@@ -104,7 +104,7 @@ const ChartNode: React.FC<ChartNodeProps> = ({
           ""
         )}
         {node?.branch_count ? (
-          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-[#211732] rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">
+          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-muted rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">
             {node?.branch_count} فرع
           </div>
         ) : (

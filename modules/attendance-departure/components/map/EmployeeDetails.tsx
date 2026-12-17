@@ -105,13 +105,13 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
 
             {/* Gender, Birth Date and Nationality */}
             <div className="flex justify-between mb-3 mt-4">
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-[#161F3E]">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.gender")}
                 </div>
                 <div>{employee.gender}</div>
               </div>
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-[#161F3E]">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.birthDate")}
                 </div>
@@ -121,7 +121,7 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
                     : "-"}
                 </div>
               </div>
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-[#161F3E]">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.nationality")}
                 </div>

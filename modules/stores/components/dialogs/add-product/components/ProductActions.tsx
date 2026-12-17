@@ -31,7 +31,7 @@ export default function ProductActions({
         </Button>
       </div>
 
-      <div className="flex gap-4 p-6 border-t border-[#3c345a]">
+      <div className="flex gap-4 p-6 border-t border-border">
         <Button type="submit" disabled={isSubmitting} className="flex-1 ">
           {t("labels.save")}
         </Button>

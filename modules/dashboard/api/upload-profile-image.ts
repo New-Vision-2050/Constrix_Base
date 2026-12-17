@@ -10,7 +10,7 @@ type ResponseT = {
 export default async function uploadProfileImage(image: File, userId: string) {
   const res = await apiClient.post<ResponseT>(
     `/company-users/upload-photo/${userId}`,
-    serialize({ image}),
+    serialize({ image }),
   );
 
   return res.data.payload;

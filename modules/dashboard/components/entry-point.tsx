@@ -12,7 +12,7 @@ export default function DashboardEntryPoint() {
   const { user, isLoading, userPersonalData } = useUserDashboardCxt();
 
   return (
-    <div className="flex flex-col gap-12  p-12">
+    <div className="flex flex-col gap-8 py-4 md:p-6 lg:p-8">
       {/* header */}
       <UserProfileHeader
         imgSrc={user?.image_url}
@@ -34,10 +34,10 @@ export default function DashboardEntryPoint() {
           <div className="flex flex-col gap-3">
             <UserProfileActivityTimeline />
             <div className="flex flex-col md:flex-row gap-2 justify-between">
-              <div className="flex-grow p-8 w-full md:w-1/2">
+              <div className="w-full flex-grow p-4 md:w-1/2 lg:p-6">
                 <UpcomingMeetings />
               </div>
-              <div className="flex-grow p-8 w-full md:w-1/2">
+              <div className="w-full flex-grow p-4 md:w-1/2 lg:p-6">
                 <UserTeams />
               </div>
             </div>

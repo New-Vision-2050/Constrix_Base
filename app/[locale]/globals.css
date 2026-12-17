@@ -366,6 +366,16 @@ html {
   );
 }
 
+/* New design (html[data-ui="modern"]): a soft grey page so white cards and the
+   white sidebar stand apart from it in light mode. */
+html[data-ui="modern"].light {
+  --background: 228 33% 97%;
+  --sidebar-background: 0 0% 100%;
+}
+html[data-ui="modern"].green-light {
+  --sidebar-background: 0 0% 100%;
+}
+
 .rotate-svg-child {
   @apply [&>svg]:transition-transform [&>svg]:data-[state=open]:rotate-180;
 }

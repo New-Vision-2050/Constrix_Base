@@ -16,34 +16,39 @@ export default function TasksStatisticCard({ tasksData }: Props = {}) {
   const t = useTranslations("UserProfile.header.statisticsCards");
   const { overview } = useUserDashboardCxt();
 
-  const monthName = new Date().toLocaleString(toIntlLocale(locale) === "ar" ? "ar-SA-u-nu-latn" : "en-US", { month: "long" });
+  const monthName = new Date().toLocaleString(
+    toIntlLocale(locale) === "ar" ? "ar-SA-u-nu-latn" : "en-US",
+    { month: "long" },
+  );
 
   if (tasksData) {
     const { total_count, accepted_count, accepted_percentage } = tasksData;
     const clampedPct = Math.min(100, Math.max(0, accepted_percentage));
 
     return (
-      <div className="relative min-h-[177px] min-w-[250px] w-[250px] flex-shrink-0 overflow-hidden bg-sidebar shadow-md rounded-lg p-4 flex justify-between">
+      <div className="relative min-h-[177px] w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm p-4 flex justify-between">
         <div className="flex flex-col justify-between gap-5 w-full">
           <div className="flex flex-col items-start gap-2">
             <h3 className="text-lg font-bold">{t("tasks")}</h3>
-            <span className="px-2 py-1 text-xs font-medium rounded-full bg-pink-300">
+            <span className="px-2 py-1 text-xs font-medium rounded-full bg-primary/15 text-primary">
               {monthName}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-x-2">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <h2 className="text-2xl font-bold text-foreground">
               {accepted_count}
             </h2>
-            <span className="text-sm text-gray-500">/ {total_count}</span>
+            <span className="text-sm text-muted-foreground">
+              / {total_count}
+            </span>
           </div>
           <div className="w-full">
-            <div className="flex justify-between text-xs text-gray-500 mb-1">
+            <div className="flex justify-between text-xs text-muted-foreground mb-1">
               <span>{accepted_percentage.toFixed(1)}%</span>
             </div>
-            <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-foreground/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-pink-400 rounded-full transition-all duration-300"
+                className="h-full bg-primary rounded-full transition-all duration-300"
                 style={{ width: `${clampedPct}%` }}
               />
             </div>
@@ -69,28 +74,27 @@ export default function TasksStatisticCard({ tasksData }: Props = {}) {
     trend === "up"
       ? "text-green-600"
       : trend === "down"
-      ? "text-red-500"
-      : "text-gray-400";
+        ? "text-red-500"
+        : "text-gray-400";
 
   const trendSign = trend === "up" ? "+" : trend === "down" ? "-" : "";
 
   return (
-    <div className="relative min-h-[177px] min-w-[250px] w-[250px] flex-shrink-0 overflow-hidden bg-sidebar shadow-md rounded-lg p-4 flex justify-between">
+    <div className="relative min-h-[177px] w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm p-4 flex justify-between">
       <div className="flex flex-col justify-between gap-5 w-full">
         <div className="flex flex-col items-start gap-2">
           <h3 className="text-lg font-bold">{t("tasks")}</h3>
           <span
-            className={`px-2 py-1 text-xs font-medium rounded-full bg-pink-300`}
+            className={`px-2 py-1 text-xs font-medium rounded-full bg-primary/15 text-primary`}
           >
             {monthName}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-x-2">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {count}
-          </h2>
+          <h2 className="text-2xl font-bold text-foreground">{count}</h2>
           <span className={`text-sm font-medium ${trendColor}`}>
-            {trendSign}{Math.abs(percentageChange)}%
+            {trendSign}
+            {Math.abs(percentageChange)}%
           </span>
         </div>
       </div>

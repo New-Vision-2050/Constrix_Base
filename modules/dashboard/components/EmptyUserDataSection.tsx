@@ -13,7 +13,7 @@ export default function EmptyUserDataSection({
     <div className="flex flex-col gap-4 bg-sidebar p-4 rounded-md border border-border">
       <h2 className="font-bold">{title}</h2>
       <div className="flex items-center justify-center w-full h-10">
-        <p className="font-thin text-gray-500">{description}</p>
+        <p className="font-thin text-muted-foreground">{description}</p>
       </div>
       <div className="flex items-center justify-center w-full h-10">
         {actionsBtn}

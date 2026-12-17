@@ -377,7 +377,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
               placeholder="ابحث عن موقع"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full p-3 bg-[#1c1635] border border-[#2e2649] rounded-lg text-white text-right"
+              className="w-full p-3 bg-muted border border-border rounded-lg text-foreground text-right"
               dir="rtl"
               onBlur={() => {
                 // Delay hiding results to allow clicking on them
@@ -391,11 +391,11 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
             />
 
             {showResults && searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 bg-[#1c1635] border border-[#2e2649] rounded-lg mt-1 max-h-60 overflow-y-auto z-10">
+              <div className="absolute top-full left-0 right-0 bg-muted border border-border rounded-lg mt-1 max-h-60 overflow-y-auto z-10">
                 {searchResults.map((result) => (
                   <div
                     key={result.place_id}
-                    className="p-3 hover:bg-[#2e2649] cursor-pointer text-white text-right border-b border-[#2e2649] last:border-b-0"
+                    className="p-3 hover:bg-muted cursor-pointer text-foreground text-right border-b border-border last:border-b-0"
                     onClick={() => handleSelectPlace(result.place_id)}
                   >
                     {result.description}
@@ -426,7 +426,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
               render={({ field }) => (
                 <input
                   {...field}
-                  className="w-full p-3 bg-[#1c1635] border border-[#2e2649] rounded-lg text-white text-right"
+                  className="w-full p-3 bg-muted border border-border rounded-lg text-foreground text-right"
                   dir="rtl"
                 />
               )}
@@ -446,7 +446,7 @@ const LocationSelector: React.FC<LocationSelectorProps> = ({
               render={({ field }) => (
                 <input
                   {...field}
-                  className="w-full p-3 bg-[#1c1635] border border-[#2e2649] rounded-lg text-white text-right"
+                  className="w-full p-3 bg-muted border border-border rounded-lg text-foreground text-right"
                   dir="rtl"
                 />
               )}

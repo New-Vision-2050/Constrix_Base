@@ -28,7 +28,7 @@ function LocationDialogContent({ onClose }: { onClose: () => void }) {
   const isDarkMode = currentTheme === "dark";
 
   // Theme-specific colors
-  const dialogBg = isDarkMode ? "bg-[#2A1B3D]" : "bg-white";
+  const dialogBg = isDarkMode ? "bg-muted" : "bg-white";
   const dialogBorder = isDarkMode ? "" : "border border-gray-200";
   const overlayBg = isDarkMode
     ? "bg-black bg-opacity-50"

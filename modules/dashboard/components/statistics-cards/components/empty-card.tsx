@@ -12,7 +12,9 @@ export default function EmptyStatisticsCard({ title, description }: PropsT) {
         <InfoIcon additionClass="text-orange-400" />
       </div>
       <div className="flex-grow flex items-center justify-center">
-        <p className="text-gray-500">{description ?? "لا يوجد بيانات"}</p>
+        <p className="text-muted-foreground">
+          {description ?? "لا يوجد بيانات"}
+        </p>
       </div>
     </div>
   );

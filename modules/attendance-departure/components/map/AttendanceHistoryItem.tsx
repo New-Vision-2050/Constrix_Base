@@ -74,7 +74,7 @@ const AttendanceHistoryItem: React.FC<AttendanceHistoryItemProps> = ({
             isDarkMode ? "bg-gray-700/50" : "bg-white"
           }`}
         >
-          <div className="text-xs text-[#FF3B8B] flex items-center gap-1 mb-1">
+          <div className="text-xs text-primary flex items-center gap-1 mb-1">
             <Clock className="w-3 h-3" />
             {t("checkIn")}
           </div>
@@ -86,7 +86,7 @@ const AttendanceHistoryItem: React.FC<AttendanceHistoryItemProps> = ({
             isDarkMode ? "bg-gray-700/50" : "bg-white"
           }`}
         >
-          <div className="text-xs text-[#FF3B8B] flex items-center gap-1 mb-1">
+          <div className="text-xs text-primary flex items-center gap-1 mb-1">
             <Clock className="w-3 h-3" />
             {t("checkOut")}
           </div>

@@ -304,7 +304,7 @@ export default function CouponDialog({
                 variant="secondary"
                 {...register("code")}
                 disabled={isLoading}
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
               />
               {errors.code && (
                 <p className="text-red-500 text-xs mt-1">
@@ -320,7 +320,7 @@ export default function CouponDialog({
               <Input
                 id="title"
                 variant="secondary"
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
                 {...register("title")}
                 disabled={isLoading}
               />
@@ -361,7 +361,7 @@ export default function CouponDialog({
                 variant="secondary"
                 {...register("max_usage_per_user", { valueAsNumber: true })}
                 disabled={isLoading}
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
               />
             </div>
 
@@ -411,7 +411,7 @@ export default function CouponDialog({
                 variant="secondary"
                 {...register("discount_amount", { valueAsNumber: true })}
                 disabled={isLoading}
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
               />
             </div>
 
@@ -425,7 +425,7 @@ export default function CouponDialog({
                 variant="secondary"
                 {...register("min_purchase", { valueAsNumber: true })}
                 disabled={isLoading}
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
               />
               {errors.min_purchase && (
                 <p className="text-red-500 text-xs mt-1">
@@ -444,7 +444,7 @@ export default function CouponDialog({
                 variant="secondary"
                 {...register("max_discount", { valueAsNumber: true })}
                 disabled={isLoading}
-                className="bg-[#1a1a2e] border-gray-700"
+                className="bg-card border-gray-700"
               />
               {errors.max_discount && (
                 <p className="text-red-500 text-xs mt-1">
@@ -467,7 +467,7 @@ export default function CouponDialog({
                   variant="secondary"
                   {...register("start_date")}
                   disabled={isLoading}
-                  className="bg-[#1a1a2e] border-gray-700"
+                  className="bg-card border-gray-700"
                 />
               </div>
               {errors.start_date && (
@@ -488,7 +488,7 @@ export default function CouponDialog({
                   variant="secondary"
                   {...register("expire_date")}
                   disabled={isLoading}
-                  className="bg-[#1a1a2e] border-gray-700"
+                  className="bg-card border-gray-700"
                 />
               </div>
               {errors.expire_date && (

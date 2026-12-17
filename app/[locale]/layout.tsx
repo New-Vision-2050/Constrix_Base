@@ -16,6 +16,8 @@ import CustomThemeProvider from "@/theme/theme";
 import MuiCacheProvider from "@/providers/mui-cache-provider";
 import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { UiStyleProvider } from "@/providers/ui-style-provider";
+import { parseUiStyle, UI_STYLE_COOKIE } from "@/lib/ui-style";
 
 const theSans = localFont({
   src: [
@@ -68,13 +70,19 @@ export default async function RootLayout({
   const { locale } = await params;
   const cookiesStore = await cookies();
   const storedTheme = cookiesStore.get("theme")?.value;
+  const uiStyle = parseUiStyle(cookiesStore.get(UI_STYLE_COOKIE)?.value);
   if (!routing.locales.includes(locale as "ar" | "en")) {
     return notFound();
   }
   const messages = await getMessages();
   const direction = locale === "ar" ? "rtl" : "ltr";
   return (
-    <html lang={locale} dir={direction} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={direction}
+      data-ui={uiStyle}
+      suppressHydrationWarning
+    >
       <body
         className={cn(theSans.variable, "!pointer-events-auto")}
         suppressHydrationWarning
@@ -94,11 +102,13 @@ export default async function RootLayout({
             >
               <NextIntlClientProvider messages={messages}>
                 <NuqsAdapter>
-                  <main>
-                    <ReactQueryProvider>{children}</ReactQueryProvider>
-                  </main>
-                  <Toaster />
-                  <SonnerToaster />
+                  <UiStyleProvider initialStyle={uiStyle}>
+                    <main>
+                      <ReactQueryProvider>{children}</ReactQueryProvider>
+                    </main>
+                    <Toaster />
+                    <SonnerToaster />
+                  </UiStyleProvider>
                 </NuqsAdapter>
               </NextIntlClientProvider>
             </CustomThemeProvider>

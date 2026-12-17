@@ -93,7 +93,7 @@ const AttendanceDepartureSearchFilter: React.FC = () => {
   );
 
   return (
-    <div className="p-4 bg-white dark:bg-[#140F35] border border-gray-200 dark:border-gray-700 rounded-lg mb-4 shadow-sm">
+    <div className="p-4 bg-white dark:bg-card border border-gray-200 dark:border-gray-700 rounded-lg mb-4 shadow-sm">
       <h3 className="text-gray-900 dark:text-white mb-4 font-medium">{t("title")}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         <div className="flex flex-col gap-1">

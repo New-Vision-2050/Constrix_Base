@@ -280,7 +280,7 @@ export default function AddProductView() {
             className="space-y-6"
           >
             {/* Basic Info Card */}
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <LanguageTabs
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
@@ -293,7 +293,7 @@ export default function AddProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               الاعداد العام
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductInventoryFields form={form} />
             </div>
 
@@ -302,7 +302,7 @@ export default function AddProductView() {
               التسعير وغيرها
             </h3>
 
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductPricingFields form={form} />
             </div>
 
@@ -310,7 +310,7 @@ export default function AddProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               صور المنتج
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductImageUpload form={form} />
             </div>
 
@@ -318,7 +318,7 @@ export default function AddProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               فيديو المنتج
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductVideoUrl form={form} />
             </div>
 
@@ -326,7 +326,7 @@ export default function AddProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               قسم تحسين محركات البحث
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductSeoFields form={form} />
             </div>
             {/* Upload Progress Bar */}
