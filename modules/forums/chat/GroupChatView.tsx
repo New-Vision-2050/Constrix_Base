@@ -37,6 +37,7 @@ import {
   useDeleteMessage,
   useEditMessage,
   useGroupMentions,
+  useChatGroup,
   useGroupMessages,
   useEmailGroupMessages,
   useMarkGroupRead,
@@ -50,6 +51,7 @@ import {
   useVotePoll,
 } from "./hooks";
 import { getMessageReaders } from "./api";
+import GroupInfoView from "./GroupInfoView";
 import { formatChatTime, isSameDay, isToday } from "./time";
 import type { ChatAttachment, ChatGroup, ChatMessage, ChatSender } from "./types";
 
@@ -303,7 +305,10 @@ export default function GroupChatView({
   const [readersLoading, setReadersLoading] = useState(false);
   const [remindUser, setRemindUser] = useState("");
   const [remindAt, setRemindAt] = useState("");
+  const [infoOpen, setInfoOpen] = useState(false);
 
+  const detail = useChatGroup(group.id);
+  const liveGroup = detail.data ?? group;
   const messagesQuery = useGroupMessages(forumId, group.id);
   const send = useSendMessage(forumId, group.id);
   const sendEmail = useEmailGroupMessages(forumId, group.id);
@@ -311,7 +316,7 @@ export default function GroupChatView({
   const allowReactions = group.allow_reactions !== false;
   const allowForward = group.allow_forward !== false;
   const allowPolls = group.allow_polls !== false;
-  const canManage = group.access?.can_manage === true;
+  const canManage = liveGroup.access?.can_manage === true;
   const pinMessage = usePinMessage(forumId, group.id);
   const votePoll = useVotePoll(forumId, group.id);
   const remindMessage = useRemindMessage(group.id);
@@ -673,26 +678,33 @@ export default function GroupChatView({
     }
   }
 
-  const showName = group.show_name_in_chat !== false;
+  const showName = liveGroup.show_name_in_chat !== false;
 
   return (
     <div data-chat-root className="relative flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3">
-        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-white">
-          {group.icon_url ? (
-            <img src={group.icon_url} alt="" className="size-full object-cover" />
-          ) : (
-            <Users className="size-4" />
-          )}
-        </span>
-        <div className="min-w-0 flex-1 text-start">
-          <h2 className="truncate text-base font-bold">{group.name}</h2>
-          <p className="text-xs text-muted-foreground">
-            {t("chat.membersCount", {
-              count: formatNumber(group.members_count ?? 0, locale),
-            })}
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setInfoOpen(true)}
+          className="flex min-w-0 flex-1 items-center gap-3 text-start"
+          aria-label={t("chat.groupInfo")}
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-white">
+            {liveGroup.icon_url ? (
+              <img src={liveGroup.icon_url} alt="" className="size-full object-cover" />
+            ) : (
+              <Users className="size-4" />
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-base font-bold">{liveGroup.name}</span>
+            <span className="block text-xs text-muted-foreground">
+              {t("chat.membersCount", {
+                count: formatNumber(liveGroup.members_count ?? 0, locale),
+              })}
+            </span>
+          </span>
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -1421,6 +1433,13 @@ export default function GroupChatView({
               </div>
             ))}
         </Sheet>
+      )}
+      {infoOpen && (
+        <GroupInfoView
+          forumId={forumId}
+          group={liveGroup}
+          onClose={() => setInfoOpen(false)}
+        />
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import type {
   AnnouncementReply,
   ChatAnnouncement,
   ChatForum,
+  ChatGroup,
   ChatMessage,
   ChatSender,
   ForumCapabilities,
@@ -21,6 +22,11 @@ export async function getVisibleForums() {
     ...readList<ChatForum>(response),
     capabilities: readCapabilities(response.data?.capabilities),
   };
+}
+
+export async function getChatGroup(groupId: string): Promise<ChatGroup> {
+  const response = await forumClient.get(`/groups/${groupId}`);
+  return readPayload<ChatGroup>(response);
 }
 
 export async function getForumHome(forumId: string): Promise<ForumHome> {

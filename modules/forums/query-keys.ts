@@ -20,6 +20,7 @@ export const forumKeys = {
 
   groupMembers: (forumId: string, groupId: string) =>
     [...root, forumId, "groups", groupId, "members"] as const,
+  chatGroup: (groupId: string) => [...root, "chat-group", groupId] as const,
 
   members: (forumId: string, params: ForumMemberListParams) =>
     [...root, forumId, "members", params] as const,

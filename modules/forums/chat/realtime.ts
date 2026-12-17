@@ -122,6 +122,16 @@ export function useForumChatRealtime({
                 queryKey: forumKeys.overview(openForumId),
               });
             }
+            if (event.group_id) {
+              queryClient.invalidateQueries({
+                queryKey: forumKeys.chatGroup(event.group_id),
+              });
+              if (openForumId) {
+                queryClient.invalidateQueries({
+                  queryKey: forumKeys.groupMembers(openForumId, event.group_id),
+                });
+              }
+            }
             const kicked =
               event.change === "removed" || event.change === "group_deleted";
             if (kicked && event.group_id && event.group_id === openGroupId) {

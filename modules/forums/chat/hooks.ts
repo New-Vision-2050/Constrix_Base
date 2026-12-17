@@ -14,6 +14,7 @@ import {
   pinGroupMessage,
   remindGroupMessage,
   voteGroupPoll,
+  getChatGroup,
   getForumHome,
   deleteGroupMessage,
   editGroupMessage,
@@ -43,6 +44,15 @@ export function useForumHome(forumId: string, enabled = true) {
     queryKey: forumKeys.overview(forumId),
     queryFn: () => getForumHome(forumId),
     enabled: Boolean(forumId) && enabled,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useChatGroup(groupId: string) {
+  return useQuery({
+    queryKey: forumKeys.chatGroup(groupId),
+    queryFn: () => getChatGroup(groupId),
+    enabled: Boolean(groupId),
     refetchOnWindowFocus: false,
   });
 }

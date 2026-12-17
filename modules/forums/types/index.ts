@@ -74,8 +74,11 @@ export type GroupMemberRole = "admin" | "member";
 export type GroupMember = {
   user_id: string;
   name: string;
+  email?: string | null;
   employee_number?: string | null;
+  job_title?: string | null;
   branch_name?: string | null;
+  avatar_url?: string | null;
   role: GroupMemberRole;
   can_send: boolean;
   status?: string;
