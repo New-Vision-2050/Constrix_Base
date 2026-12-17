@@ -113,8 +113,8 @@ export const companyProfileLegalDataFormMessages = new MessagesGroup({
   mustAttachAtLeastOneFile: _m("Must attach at least one file", "يجب ادخال مرفق على الاقل"),
   
   // Additional National Address Fields
-  latitude: _m("Latitude", "latitude"),
-  longitude: _m("Longitude", "longitude"),
+  latitude: _m("Latitude", "خط العرض"),
+  longitude: _m("Longitude", "خط الطول"),
   
   // Common Actions
   add: _m("Add", "اضافة"),

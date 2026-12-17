@@ -196,7 +196,7 @@ export function SubEntityAttendanceBadge({
         {currentLabel}
       </span>
       {currentCode === "holiday" && dateRange && (
-        <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
           {dateRange}
         </span>
       )}

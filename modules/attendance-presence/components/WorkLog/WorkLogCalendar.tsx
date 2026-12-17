@@ -9,6 +9,7 @@ import { useUserAttendanceCalendar } from "../../hooks/useUserAttendanceCalendar
 import {
   buildCalendarGrid,
   buildCalendarLegend,
+  formatDayHours,
   shouldShowHours,
   shouldShowStatusLabel,
 } from "../../utils/calendar";
@@ -35,8 +36,17 @@ export default function WorkLogCalendar() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[320px] text-muted-foreground">
-        {t("loading")}
+      <div
+        className="grid grid-cols-7 gap-2"
+        aria-busy="true"
+        aria-label={t("loading")}
+      >
+        {Array.from({ length: 35 }).map((_, i) => (
+          <div
+            key={i}
+            className="aspect-square animate-pulse rounded-xl bg-foreground/10"
+          />
+        ))}
       </div>
     );
   }
@@ -55,7 +65,7 @@ export default function WorkLogCalendar() {
         {WEEKDAY_KEYS.map((key) => (
           <div
             key={key}
-            className="py-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80"
+            className="py-1 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground/80"
           >
             {weekdaysT(key)}
           </div>
@@ -90,6 +100,8 @@ export default function WorkLogCalendar() {
               className={cn(
                 "group/day relative flex aspect-square flex-col items-center justify-between overflow-hidden rounded-xl border p-2 text-center transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125",
                 day.isToday && "ring-2 ring-primary/60 ring-offset-0",
+                // Days still ahead are drawn quieter than days already lived.
+                day.statusKey === "required" && !day.isToday && "opacity-60",
               )}
               style={{
                 backgroundColor: cellStyles.backgroundColor,
@@ -111,17 +123,16 @@ export default function WorkLogCalendar() {
 
               {showHours && day.hours ? (
                 <span
-                  className="text-[10px] font-bold tracking-tight"
+                  className="text-[11px] font-bold tracking-tight"
                   style={{ color: cellStyles.labelColor }}
-                  dir="ltr"
                 >
-                  {day.hours}
+                  {formatDayHours(day.hours, locale)}
                 </span>
               ) : null}
 
               {showLabel && statusLabel ? (
                 <span
-                  className="text-[10px] font-medium"
+                  className="text-[11px] font-medium"
                   style={{ color: cellStyles.labelColor }}
                 >
                   {statusLabel}

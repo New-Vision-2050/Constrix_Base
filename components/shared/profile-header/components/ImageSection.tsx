@@ -29,7 +29,7 @@ export default function UserProfileHeaderImageSection({
   // handle loading state
   if (loading)
     return (
-      <div className="w-44 h-44 bg-gray-200 animate-pulse rounded-lg"></div>
+      <div className="w-44 h-44 bg-foreground/10 animate-pulse rounded-lg"></div>
     );
 
   return (

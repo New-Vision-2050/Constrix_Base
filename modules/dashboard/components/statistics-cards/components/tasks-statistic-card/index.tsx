@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
 import { useUserDashboardCxt } from "@/modules/dashboard/context/user-dashboard-cxt";
 import { ProfileWidgetTasksData } from "@/modules/user-profile/types/profile-widgets";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 type Props = {
   tasksData?: ProfileWidgetTasksData;
@@ -15,7 +16,7 @@ export default function TasksStatisticCard({ tasksData }: Props = {}) {
   const t = useTranslations("UserProfile.header.statisticsCards");
   const { overview } = useUserDashboardCxt();
 
-  const monthName = new Date().toLocaleString(locale === "ar" ? "ar-SA" : "en-US", { month: "long" });
+  const monthName = new Date().toLocaleString(toIntlLocale(locale) === "ar" ? "ar-SA-u-nu-latn" : "en-US", { month: "long" });
 
   if (tasksData) {
     const { total_count, accepted_count, accepted_percentage } = tasksData;

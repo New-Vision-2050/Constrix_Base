@@ -252,11 +252,11 @@ export default function ForumChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t("chat.open")}
-          className="fixed bottom-6 end-4 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary/90 sm:end-6"
+          className="fixed bottom-6 end-4 z-40 flex size-14 items-center justify-center rounded-full bg-primary-solid text-white shadow-lg shadow-primary/25 hover:bg-primary-solid/90 sm:end-6"
         >
           <MessagesSquare className="size-6" />
           {unread > 0 && (
-            <span className="absolute -top-1 -start-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+            <span className="absolute -top-1 -start-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
               {unread > 99 ? "99+" : formatNumber(unread, locale)}
             </span>
           )}

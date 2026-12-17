@@ -5,6 +5,7 @@ import {
 import { STATUS_HEX_COLORS } from "./status-colors";
 import { CalendarCell } from "../types";
 import { localizeWesternDigits } from "./i18n";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 export function buildCalendarGrid(
   days: UserAttendanceCalendarDay[],
@@ -38,7 +39,7 @@ export function buildCalendarGrid(
 }
 
 export function formatMonthYear(date: Date, locale: string) {
-  const formatted = new Intl.DateTimeFormat(locale, {
+  const formatted = new Intl.DateTimeFormat(toIntlLocale(locale), {
     month: "long",
     year: "numeric",
   }).format(date);
@@ -69,7 +70,7 @@ export function buildYearOptions(selectedYear: number) {
 
 export function getLocalizedMonthNames(locale: string, style: "long" | "short" = "short") {
   return Array.from({ length: 12 }, (_, monthIndex) =>
-    new Intl.DateTimeFormat(locale, { month: style }).format(
+    new Intl.DateTimeFormat(toIntlLocale(locale), { month: style }).format(
       new Date(2000, monthIndex, 1),
     ),
   );
@@ -116,11 +117,25 @@ export const CALENDAR_LEGEND_ITEMS: SummaryLegendItem[] = [
 export function shouldShowStatusLabel(statusKey?: string, hours?: string) {
   // Show the API status label for any day that has no work hours,
   // so newly added statuses render dynamically without code changes.
-  return !hours;
+  // "required" days (not reached yet) carry the target hours, which looked
+  // exactly like hours already worked, so they show their label instead.
+  return !hours || statusKey === "required";
 }
 
 export function shouldShowHours(statusKey?: string, hours?: string) {
-  return Boolean(hours && statusKey !== "off");
+  return Boolean(hours && statusKey !== "off" && statusKey !== "required");
+}
+
+/**
+ * The API sends day hours as "09h 00m". Show them the way the rest of the
+ * attendance screen does: "9س 0د" in Arabic, "9h 0m" in English.
+ */
+export function formatDayHours(hours: string, locale: string) {
+  const match = /^(\d+)h\s*(\d+)m$/.exec(hours.trim());
+  if (!match) return hours;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  return locale === "ar" ? `${h}س ${m}د` : `${h}h ${m}m`;
 }
 
 export interface CalendarLegendEntry {

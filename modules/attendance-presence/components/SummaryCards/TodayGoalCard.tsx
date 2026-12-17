@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useUserConstraintToday } from "../../hooks/useAttendanceActions";
 import { getActiveWorkPeriod } from "../../utils/attendance";
 import SummaryCardShell from "./SummaryCardShell";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 export default function TodayGoalCard() {
   const t = useTranslations("AttendancePresence");
@@ -19,7 +20,7 @@ export default function TodayGoalCard() {
 
   const completedLabel = useMemo(
     () =>
-      new Intl.NumberFormat(locale, {
+      new Intl.NumberFormat(toIntlLocale(locale), {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       }).format(completedHours),

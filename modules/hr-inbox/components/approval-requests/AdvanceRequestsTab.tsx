@@ -14,6 +14,7 @@ import { HR_ADVANCE_REQUESTS_INBOX_QUERY_KEY } from "@/modules/hr-inbox/query-ke
 import ApprovalInboxTab, {
   type SummaryColumnsContext,
 } from "./ApprovalInboxTab";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const AdvanceInboxTable = HeadlessTableLayout<AdvanceRequestInboxRow>(
   "hr-advance-requests-inbox",
@@ -27,7 +28,7 @@ export default function AdvanceRequestsTab() {
     ({ dash }: SummaryColumnsContext): ColumnDef<AdvanceRequestInboxRow>[] => {
       const formatMoney = (value: number | null | undefined) => {
         if (value == null || Number.isNaN(value)) return dash;
-        const formatted = new Intl.NumberFormat(locale, {
+        const formatted = new Intl.NumberFormat(toIntlLocale(locale), {
           maximumFractionDigits: 2,
         }).format(value);
         return `${formatted} ${t("currency")}`;

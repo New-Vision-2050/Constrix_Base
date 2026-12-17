@@ -7,16 +7,16 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import { useSearchParams } from "@i18n/navigation";
 import type { SystemTab } from "@/modules/settings/types/SystemTab";
 
-const pillIndicatorSx: SxProps<Theme> = {
-  height: "100%",
-  borderRadius: "12px",
-  backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.14),
-  border: "1px solid",
+// The selected tab is drawn on the tab itself rather than with MUI's moving
+// indicator: in RTL with fullWidth tabs the indicator was measured before the
+// layout settled and showed as an empty pink box beside the active tab.
+const hiddenIndicatorSx: SxProps<Theme> = { display: "none" };
+
+const selectedPillSx = {
+  color: "primary.main",
+  fontWeight: 700,
+  backgroundColor: (theme: Theme) => alpha(theme.palette.primary.main, 0.14),
   borderColor: "primary.main",
-  boxShadow: (theme) => `0 0 20px ${alpha(theme.palette.primary.main, 0.35)}`,
-  top: 0,
-  bottom: 0,
-  zIndex: 0,
 };
 
 type ProjectTabsLayoutProps = {
@@ -169,7 +169,7 @@ export default function ProjectTabsLayout({
             scrollButtons={isMdUp ? false : "auto"}
             allowScrollButtonsMobile
             TabIndicatorProps={{
-              sx: pillIndicatorSx,
+              sx: hiddenIndicatorSx,
             }}
             sx={{
               flex: 1,
@@ -196,10 +196,8 @@ export default function ProjectTabsLayout({
                   color: "text.primary",
                   bgcolor: "rgba(255, 255, 255, 0.03)",
                 },
-                "&.Mui-selected": {
-                  color: "primary.main",
-                  fontWeight: 700,
-                },
+                border: "1px solid transparent",
+                "&.Mui-selected": selectedPillSx,
               },
               ...(!isMdUp && {
                 "& .MuiTabScrollButton-root": { flexShrink: 0 },
@@ -277,10 +275,7 @@ export default function ProjectTabsLayout({
               scrollButtons={isMdUp ? false : "auto"}
               allowScrollButtonsMobile
               TabIndicatorProps={{
-                sx: {
-                  ...pillIndicatorSx,
-                  borderRadius: "10px",
-                },
+                sx: hiddenIndicatorSx,
               }}
               sx={{
                 "& .MuiTabs-flexContainer": {
@@ -303,10 +298,8 @@ export default function ProjectTabsLayout({
                     color: "text.primary",
                     bgcolor: "rgba(255, 255, 255, 0.03)",
                   },
-                  "&.Mui-selected": {
-                    color: "primary.main",
-                    fontWeight: 700,
-                  },
+                  border: "1px solid transparent",
+                  "&.Mui-selected": selectedPillSx,
                 },
                 ...(!isMdUp && {
                   "& .MuiTabScrollButton-root": { flexShrink: 0 },
@@ -380,10 +373,7 @@ export default function ProjectTabsLayout({
               scrollButtons={isMdUp ? false : "auto"}
               allowScrollButtonsMobile
               TabIndicatorProps={{
-                sx: {
-                  ...pillIndicatorSx,
-                  borderRadius: "8px",
-                },
+                sx: hiddenIndicatorSx,
               }}
               sx={{
                 "& .MuiTabs-flexContainer": {
@@ -406,10 +396,8 @@ export default function ProjectTabsLayout({
                     color: "text.primary",
                     bgcolor: "rgba(255, 255, 255, 0.03)",
                   },
-                  "&.Mui-selected": {
-                    color: "primary.main",
-                    fontWeight: 700,
-                  },
+                  border: "1px solid transparent",
+                  "&.Mui-selected": selectedPillSx,
                 },
                 ...(!isMdUp && {
                   "& .MuiTabScrollButton-root": { flexShrink: 0 },

@@ -4,6 +4,8 @@ export const GreenDarkPalette: PaletteOptions = {
   mode: "dark",
   primary: {
     main: "#54C08A",
+    // Filled buttons use this shade so white text keeps 4.5:1 contrast
+    dark: "#2f855a",
     contrastText: "#FFFFFF",
   },
   info: {

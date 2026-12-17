@@ -24,13 +24,13 @@ export default function ContractMetricBlock({
       style={{ backgroundColor: REPORTS_COLORS.metricSurface }}
     >
       <Icon size={16} className="text-[#E91E63]" strokeWidth={1.75} />
-      <span className="text-[10px] leading-snug text-muted-foreground">
+      <span className="text-[11px] leading-snug text-muted-foreground">
         {label}
       </span>
       <span className="text-lg font-semibold leading-none text-foreground">
         {value}
       </span>
-      <span className="text-[10px] text-muted-foreground">{unit}</span>
+      <span className="text-[11px] text-muted-foreground">{unit}</span>
     </div>
   );
 }

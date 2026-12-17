@@ -3,6 +3,7 @@
 import React from "react";
 import { UserPlus, FolderOpen, ClipboardList } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
 import { useAttendanceDirection } from "../utils/direction";
 import SummaryCardsRow from "./SummaryCards/SummaryCardsRow";
 import TodayLogPanel from "./TodayLog/TodayLogPanel";
@@ -15,15 +16,21 @@ export default function AttendanceWorkLogContent() {
     <div className="flex flex-col gap-4" dir={dir}>
       <SummaryCardsRow />
 
-      <div className={workLogGridClass}>
+      {/* On phones the log (check-in first) comes before the summary cards. */}
+      <div className={cn(workLogGridClass, "max-lg:order-first")}>
         {isRtl ? (
           <>
             <WorkLogSection />
-            <TodayLogPanel />
+            {/* On phones today's log (with the check-in button) comes first. */}
+            <div className="order-first min-w-0 lg:order-none">
+              <TodayLogPanel />
+            </div>
           </>
         ) : (
           <>
-            <TodayLogPanel />
+            <div className="min-w-0">
+              <TodayLogPanel />
+            </div>
             <WorkLogSection />
           </>
         )}

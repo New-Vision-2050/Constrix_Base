@@ -32,7 +32,7 @@ export const projectInboxMessages = new MessagesGroup({
   emptyDash: _m("—", "—"),
 
   /** Projects inbox list view */
-  listTitle: _m("Inbox", "Inbox"),
+  listTitle: _m("Inbox", "صندوق الوارد"),
   listLoadError: _m(
     "An error occurred while loading data",
     "حدث خطأ أثناء تحميل البيانات",
@@ -49,7 +49,7 @@ export const projectInboxMessages = new MessagesGroup({
     "An error occurred during the operation",
     "حدث خطأ أثناء العملية",
   ),
-  searchPlaceholder: _m("Search inbox", "البحث في Inbox"),
+  searchPlaceholder: _m("Search inbox", "البحث في صندوق الوارد"),
   filterDocumentType: _m("Document type", "نوع المستند"),
   filterStatus: _m("Status", "الحالة"),
   filterSortBy: _m("Sort by", "ترتيب حسب"),

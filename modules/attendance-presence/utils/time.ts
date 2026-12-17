@@ -1,8 +1,9 @@
 import { WorkPeriod } from "../types";
 import { localizeWesternDigits } from "./i18n";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 export function formatCurrentTime(date: Date, locale: string) {
-  const formatted = new Intl.DateTimeFormat(locale, {
+  const formatted = new Intl.DateTimeFormat(toIntlLocale(locale), {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
@@ -12,7 +13,7 @@ export function formatCurrentTime(date: Date, locale: string) {
 }
 
 export function formatCurrentTimeParts(date: Date, locale: string) {
-  const parts = new Intl.DateTimeFormat(locale, {
+  const parts = new Intl.DateTimeFormat(toIntlLocale(locale), {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,

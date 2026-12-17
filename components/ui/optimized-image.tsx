@@ -115,7 +115,7 @@ export default function OptimizedImage({
       {/* Loading skeleton */}
       {isLoading && (
         <div
-          className="absolute inset-0 bg-gray-200 animate-pulse"
+          className="absolute inset-0 bg-foreground/10 animate-pulse"
           style={{ width, height }}
         />
       )}
