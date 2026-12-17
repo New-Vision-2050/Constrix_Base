@@ -32,7 +32,7 @@ export default function ContractStatusCardContent({ contractData }: PropsT) {
         const _passedDays = Math.round(passedMs / (1000 * 60 * 60 * 24));
         const _passedPercentage = Math.min(
           100,
-          Math.max(0, (_passedDays / _totalDays) * 100)
+          Math.max(0, (_passedDays / _totalDays) * 100),
         );
 
         setTotalDays(_totalDays);
@@ -53,7 +53,8 @@ export default function ContractStatusCardContent({ contractData }: PropsT) {
     (passedDays ?? 0) >= (totalDays ?? 0) - noticeDays &&
     (totalDays ?? 0) > 0;
 
-  const showPercentage = passedPercentage !== undefined && !isNaN(passedPercentage);
+  const showPercentage =
+    passedPercentage !== undefined && !isNaN(passedPercentage);
   const startPercentage = showPercentage ? passedPercentage?.toFixed(1) : "-";
   const endPercentage = showPercentage
     ? (100 - (passedPercentage ?? 0))?.toFixed(1)
@@ -116,7 +117,9 @@ export default function ContractStatusCardContent({ contractData }: PropsT) {
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={dashOffset}
-                  style={{ transition: "stroke-dashoffset 0.5s ease, stroke 0.3s ease" }}
+                  style={{
+                    transition: "stroke-dashoffset 0.5s ease, stroke 0.3s ease",
+                  }}
                 />
               </svg>
               <span

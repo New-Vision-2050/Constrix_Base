@@ -1,4 +1,4 @@
-                            type PropsT = {
+type PropsT = {
   totalDays: number;
   trialDays: number;
   noticeDays: number;
@@ -16,8 +16,14 @@ export default function ContractStatusProgressBar({
   const clamped = Math.min(Math.max(passedDays, 0), totalDays);
 
   const effectiveTrial = Math.min(Math.max(trialDays, 0), totalDays);
-  const effectiveNotice = Math.min(Math.max(noticeDays, 0), totalDays - effectiveTrial);
-  const effectiveMain = Math.max(0, totalDays - effectiveTrial - effectiveNotice);
+  const effectiveNotice = Math.min(
+    Math.max(noticeDays, 0),
+    totalDays - effectiveTrial,
+  );
+  const effectiveMain = Math.max(
+    0,
+    totalDays - effectiveTrial - effectiveNotice,
+  );
 
   const trialStart = 0;
   const mainStart = effectiveTrial;
@@ -31,19 +37,30 @@ export default function ContractStatusProgressBar({
 
   const trialFillPct =
     effectiveTrial > 0
-      ? Math.min(100, Math.max(0, ((clamped - trialStart) / effectiveTrial) * 100))
+      ? Math.min(
+          100,
+          Math.max(0, ((clamped - trialStart) / effectiveTrial) * 100),
+        )
       : 0;
   const mainFillPct =
     effectiveMain > 0
-      ? Math.min(100, Math.max(0, ((clamped - mainStart) / effectiveMain) * 100))
+      ? Math.min(
+          100,
+          Math.max(0, ((clamped - mainStart) / effectiveMain) * 100),
+        )
       : 0;
   const noticeFillPct =
     effectiveNotice > 0
-      ? Math.min(100, Math.max(0, ((clamped - noticeStart) / effectiveNotice) * 100))
+      ? Math.min(
+          100,
+          Math.max(0, ((clamped - noticeStart) / effectiveNotice) * 100),
+        )
       : 0;
 
-  const inTrial = effectiveTrial > 0 && clamped >= trialStart && clamped < mainStart;
-  const inMain = effectiveMain > 0 && clamped >= mainStart && clamped < noticeStart;
+  const inTrial =
+    effectiveTrial > 0 && clamped >= trialStart && clamped < mainStart;
+  const inMain =
+    effectiveMain > 0 && clamped >= mainStart && clamped < noticeStart;
   const inNotice = effectiveNotice > 0 && clamped >= noticeStart;
 
   const dot = (color: string, fillPct: number) => (

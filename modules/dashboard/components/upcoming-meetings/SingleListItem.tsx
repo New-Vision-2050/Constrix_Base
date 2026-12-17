@@ -20,8 +20,8 @@ export default function SingleListItem({ item }: { item: ListItemType }) {
         <div className="flex flex-col gap-0.5">
           <p className="font-medium">{item.title}</p>
           <div className="flex items-center gap-2">
-            <i className="ri-calendar-line text-base text-gray-500" />
-            <p className="text-sm text-gray-500">{item.subtitle}</p>
+            <i className="ri-calendar-line text-base text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">{item.subtitle}</p>
           </div>
         </div>
         <span

@@ -11,12 +11,16 @@ export default function WorkingTimeCardChart() {
   const attendance = overview?.attendance;
   const workedHours = attendance?.worked?.hours ?? 0;
   const totalHours = `${workedHours}h`;
-  const donut = attendance?.donut ?? [{ key: "worked", value: 0 }, { key: "remaining", value: 1 }];
+  const donut = attendance?.donut ?? [
+    { key: "worked", value: 0 },
+    { key: "remaining", value: 1 },
+  ];
   const series = donut.map((d) => d.value);
   const labels = donut.map((d) => d.key);
 
   const safeSeriesTotal = series.reduce((a, b) => a + b, 0);
-  const safeSeries = safeSeriesTotal === 0 ? series.map((_, i) => (i === 1 ? 1 : 0)) : series;
+  const safeSeries =
+    safeSeriesTotal === 0 ? series.map((_, i) => (i === 1 ? 1 : 0)) : series;
 
   // declare chart options
   const options = {
