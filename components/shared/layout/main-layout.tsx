@@ -11,6 +11,8 @@ import { MobileDrawer } from "./mobile-drawer";
 import AppFooter from "./app-footer";
 import ForumChatWidget from "@/modules/forums/chat/ForumChatWidget";
 import ForumNotificationListener from "@/modules/forums/chat/ForumNotificationListener";
+import { ModernSidebar } from "./modern-sidebar";
+import { useUiStyle } from "@/providers/ui-style-provider";
 
 export default function MainLayout({
   children,
@@ -29,6 +31,8 @@ export default function MainLayout({
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const { uiStyle } = useUiStyle();
+  const isModern = uiStyle === "modern";
 
   // handle side effects - clear side-menu when page reload
   useEffect(() => {
@@ -68,19 +72,39 @@ export default function MainLayout({
         mainLogo={mainLogo}
       />
       <SidebarProvider>
-        <AppSidebar
-          userTypes={userTypes}
-          name={name}
-          serialNumber={serialNumber}
-          mainLogo={mainLogo}
-        />
-        <SidebarInset className="bg-transparent md:overflow-hidden border-none min-h-svh relative flex flex-col justify-between">
-          <div>
-            <Header onMobileMenuClick={handleMobileDrawerToggle} />
-            <div className="px-4 w-full">{children}</div>
-          </div>
-          <AppFooter />
-        </SidebarInset>
+        {isModern ? (
+          <>
+            <ModernSidebar
+              userTypes={userTypes}
+              name={name}
+              serialNumber={serialNumber}
+              mainLogo={mainLogo}
+            />
+            <div className="relative flex min-h-svh min-w-0 flex-1 flex-col justify-between">
+              <div className="min-w-0">
+                <Header onMobileMenuClick={handleMobileDrawerToggle} />
+                <div className="w-full px-4 md:px-6">{children}</div>
+              </div>
+              <AppFooter />
+            </div>
+          </>
+        ) : (
+          <>
+            <AppSidebar
+              userTypes={userTypes}
+              name={name}
+              serialNumber={serialNumber}
+              mainLogo={mainLogo}
+            />
+            <SidebarInset className="bg-transparent md:overflow-hidden border-none min-h-svh relative flex flex-col justify-between">
+              <div>
+                <Header onMobileMenuClick={handleMobileDrawerToggle} />
+                <div className="px-4 w-full">{children}</div>
+              </div>
+              <AppFooter />
+            </SidebarInset>
+          </>
+        )}
       </SidebarProvider>
       <ForumNotificationListener />
       <ForumChatWidget />
