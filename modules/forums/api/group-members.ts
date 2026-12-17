@@ -14,6 +14,18 @@ export async function putGroupMembers(
   await forumClient.put(`/groups/${groupId}/members`, { members });
 }
 
+/** Adds people and leaves everyone already in the group. */
+export async function addGroupMembers(
+  _forumId: string,
+  groupId: string,
+  userIds: string[],
+) {
+  const response = await forumClient.post(`/groups/${groupId}/members`, {
+    user_ids: userIds,
+  });
+  return readList<GroupMember>(response);
+}
+
 export async function putSendSettings(
   _forumId: string,
   groupId: string,

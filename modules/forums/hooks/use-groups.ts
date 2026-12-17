@@ -10,6 +10,7 @@ import {
   updateGroup,
 } from "../api/groups";
 import {
+  addGroupMembers,
   getGroupMembers,
   putGroupMembers,
   putSendSettings,
@@ -82,6 +83,22 @@ export function useGroupMembers(forumId: string, groupId: string) {
     queryFn: () => getGroupMembers(forumId, groupId),
     enabled: Boolean(forumId && groupId),
     refetchOnWindowFocus: false,
+  });
+}
+
+export function useAddGroupMembers(forumId: string, groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userIds: string[]) => addGroupMembers(forumId, groupId, userIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: forumKeys.groupMembers(forumId, groupId),
+      });
+      queryClient.invalidateQueries({ queryKey: forumKeys.chatGroup(groupId) });
+      queryClient.invalidateQueries({ queryKey: forumKeys.overview(forumId) });
+      queryClient.invalidateQueries({ queryKey: forumKeys.groupsRoot(forumId) });
+      queryClient.invalidateQueries({ queryKey: forumKeys.visibleForums() });
+    },
   });
 }
 
