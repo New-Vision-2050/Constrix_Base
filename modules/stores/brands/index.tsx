@@ -50,7 +50,12 @@ function BrandsTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [BRANDS_QUERY_KEY, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await BrandsApi.list({
@@ -127,6 +132,8 @@ function BrandsTable() {
     selectable: true,
     getRowId: (brand: BrandRow) => brand.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

@@ -41,7 +41,7 @@ export default function FounderViewV2() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery directly
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: ["founders", params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await CompanyDashboardFoundersApi.list({
@@ -118,6 +118,8 @@ export default function FounderViewV2() {
     params,
     getRowId: (founder) => founder.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
     filtered: params.search !== "",
   });

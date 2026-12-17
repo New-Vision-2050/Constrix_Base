@@ -46,7 +46,7 @@ export function WarehousesTableV2() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery directly
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: [
       "warehouses",
       params.page,
@@ -136,6 +136,8 @@ export function WarehousesTableV2() {
     params,
     getRowId: (warehouse) => warehouse.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
     filtered: searchQuery !== "",
     selectable: true,

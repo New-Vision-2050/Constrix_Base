@@ -85,7 +85,12 @@ export const AttendanceTableV2: React.FC = () => {
     }
   }, [searchImmediate, debouncedSearchText, filters.search_text]);
 
-  const { data: apiData, isLoading, refetch } = useQuery({
+  const {
+    data: apiData,
+    isLoading,
+    refetch,
+    error: tableLoadError,
+  } = useQuery({
     queryKey: [
       "attendance",
       params.page,
@@ -140,6 +145,8 @@ export const AttendanceTableV2: React.FC = () => {
     params,
     getRowId: getAttendanceRowId,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     filtered: queryFiltersKey.some((value) => value !== ""),
   });
 

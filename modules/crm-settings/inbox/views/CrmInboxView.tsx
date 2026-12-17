@@ -57,7 +57,12 @@ function CrmInboxView() {
     initialLimit: 10,
   });
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       CRM_INBOX_LIST_QUERY_KEY,
       params.page,
@@ -193,6 +198,8 @@ function CrmInboxView() {
     selectable: true,
     getRowId: (row: ClientRequestRow) => String(row.id),
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

@@ -136,7 +136,12 @@ export default function SelectedEmployees({
     initialLimit: 10,
   });
 
-  const { data: apiBody, isLoading } = useQuery({
+  const {
+    data: apiBody,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       "constraint-employees",
       constraintId,
@@ -281,6 +286,8 @@ export default function SelectedEmployees({
     params,
     getRowId: (row) => String(row.id ?? row.user_id ?? ""),
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

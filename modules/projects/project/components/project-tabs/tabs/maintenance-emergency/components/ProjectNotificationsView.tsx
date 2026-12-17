@@ -258,7 +258,12 @@ export default function ProjectNotificationsView() {
     initialLimit: 10,
   });
 
-  const { data: queryResult, isLoading } = useProjectNotifications({
+  const {
+    data: queryResult,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useProjectNotifications({
     projectId,
     contractualEngagementKey,
     page: params.page,
@@ -629,6 +634,8 @@ export default function ProjectNotificationsView() {
           }
         : undefined,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
   });
 

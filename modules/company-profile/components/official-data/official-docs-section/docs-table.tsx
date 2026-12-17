@@ -134,11 +134,11 @@ const DocTableRow = ({
                 <button
                   disabled={Boolean(doc?.company_legal_data)}
                   className={`
-                py-1 px-3 bg-[#72E128]/20  rounded-full
+                py-1 px-3 bg-success/15  rounded-full
                 ${
                   Boolean(doc?.company_legal_data)
                     ? "cursor-not-allowed text-gray-500"
-                    : "text-[#72E128]"
+                    : "text-success"
                 }
                 `}
                 >

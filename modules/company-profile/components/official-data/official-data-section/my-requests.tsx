@@ -49,13 +49,13 @@ export default function MyRequests({type , company_id, branch_id}: {type: AdminR
   const getStatusColor = (status: RequestStatus) => {
     switch (status) {
       case -1:
-        return "bg-muted text-[#F19B02]";
+        return "bg-muted text-warning";
       case 0:
-        return "bg-[#490F00] text-[#FF4747]";
+        return "bg-danger/15 text-danger";
       case 1:
-        return "bg-green-600/30 text-[#72E128]";
+        return "bg-green-600/30 text-success";
       default:
-        return "bg-muted text-[#F19B02]";
+        return "bg-muted text-warning";
     }
   };
 

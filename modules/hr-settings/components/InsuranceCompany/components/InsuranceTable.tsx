@@ -171,7 +171,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
     handleActionMenuClose();
   };
 
-  const cardBg = isDarkMode ? 'bg-[#251842]' : 'bg-white';
+  const cardBg = isDarkMode ? 'bg-card' : 'bg-white';
   const textColor = isDarkMode ? 'text-white' : 'text-gray-900';
   const secondaryTextColor = isDarkMode ? 'text-gray-300' : 'text-gray-600';
   const borderColor = isDarkMode ? 'border-purple-800/30' : 'border-gray-200';

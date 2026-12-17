@@ -93,6 +93,27 @@ function TruncatedProjectName({ name }: { name: string }) {
   );
 }
 
+/** Parses "YYYY-MM-DD" (optionally with a time) or "DD-MM-YYYY" / "DD/MM/YYYY". */
+function parseDay(value?: string): number | undefined {
+  if (!value) return undefined;
+  const ymd = value.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (ymd) return Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3]);
+  const dmy = value.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (dmy) return Date.UTC(+dmy[3], +dmy[2] - 1, +dmy[1]);
+  return undefined;
+}
+
+/** Share of the planned period (start to end date) that has passed, 0 to 100. */
+export function getTimeProgress(start?: string, end?: string): number | undefined {
+  const from = parseDay(start);
+  const to = parseDay(end);
+  if (from === undefined || to === undefined || to <= from) return undefined;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const pct = ((today - from) / (to - from)) * 100;
+  return Math.round(Math.min(100, Math.max(0, pct)));
+}
+
 function ProgressBar({ value, color }: { value?: number; color: string }) {
   const v = value ?? 0;
   return (
@@ -241,7 +262,10 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
     name: t("columnTimeProgress"),
     sortable: false,
     render: (row: ProjectRow) => (
-      <ProgressBar value={row.completion_percentage} color="success.main" />
+      <ProgressBar
+        value={getTimeProgress(row.start_date, row.end_date)}
+        color="success.main"
+      />
     ),
   },
   {

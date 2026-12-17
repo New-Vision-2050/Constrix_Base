@@ -63,7 +63,7 @@ const LegalDataPreview = ({
               }
             />
             <div className="border shrink-0 border-dashed  flex items-center justify-center w-9 h-11 rounded-md">
-              <FilePlus className="w-4 text-[#18CB5F] shrink-0" />
+              <FilePlus className="w-4 text-success shrink-0" />
             </div>
           </div>
         ),

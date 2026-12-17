@@ -54,7 +54,7 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent
         side="left"
-        className={`${textColor} border-none shadow-none px-5 py-6 overflow-auto bg-white dark:bg-[#10152C] max-w-[320px]`}
+        className={`${textColor} border-none shadow-none px-5 py-6 overflow-auto bg-white dark:bg-card max-w-[320px]`}
         style={{ zIndex: SHEET_Z_INDEX }}
       >
         {/* ! DialogTitle required in sheet,if removed case an error */}
@@ -105,13 +105,13 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
 
             {/* Gender, Birth Date and Nationality */}
             <div className="flex justify-between mb-3 mt-4">
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-muted dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.gender")}
                 </div>
                 <div>{employee.gender}</div>
               </div>
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-muted dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.birthDate")}
                 </div>
@@ -121,7 +121,7 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
                     : "-"}
                 </div>
               </div>
-              <div className="p-2 rounded-md w-full text-center mx-1 bg-[#f0f2f5] dark:bg-card">
+              <div className="p-2 rounded-md w-full text-center mx-1 bg-muted dark:bg-card">
                 <div className={`${subtitleColor} text-[11px] mb-1`}>
                   {t("personalInfo.nationality")}
                 </div>

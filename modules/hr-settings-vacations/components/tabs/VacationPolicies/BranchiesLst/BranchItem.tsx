@@ -25,7 +25,7 @@ const BranchItem: React.FC<BranchItemProps> = ({
     <div
       className={`
         flex items-center justify-between p-3 rounded-lg cursor-pointer
-        bg-[#19103B] hover:bg-opacity-80
+        bg-card hover:bg-opacity-80
       `}
       onClick={onClick}
     >

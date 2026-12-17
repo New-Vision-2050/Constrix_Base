@@ -27,7 +27,7 @@ const PolicyToggle: React.FC<PolicyToggleProps> = ({
 }) => {
 
   return (
-    <div className="bg-[#140f35] p-2 flex flex-col justify-between mb-2">
+    <div className="bg-muted p-2 flex flex-col justify-between mb-2">
       <span className="text-base font-thin text-gray-500">
         {label}
       </span>

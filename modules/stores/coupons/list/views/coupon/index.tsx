@@ -31,7 +31,12 @@ function CouponView() {
     initialLimit: 10,
   });
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [COUPONS_QUERY_KEY, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await CouponsApi.list({
@@ -94,6 +99,8 @@ function CouponView() {
     selectable: true,
     getRowId: (coupon: CouponRow) => coupon.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });
