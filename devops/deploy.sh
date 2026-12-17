@@ -83,6 +83,16 @@ fi
 #ENTRYPOINT ["devops/entrypoint.sh"]
 
 # Start the containers and remove any orphaned containers
+# Only one frontend build at a time on this server: dev and master pushes used
+# to build in parallel and slow each other down. The lock waits (it doesn't
+# cancel anything) and is released when this script exits.
+if [ "$ISLOCAL" != true ]; then
+  exec 9>"${DEPLOY_LOCK_FILE:-/tmp/constrix-frontend-deploy.lock}"
+  echo "Waiting for frontend deploy lock..."
+  flock 9
+  echo "Got deploy lock"
+fi
+
 echo "Starting Docker containers with cache bust: $CACHEBUST"
 docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME build
 docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME up --force-recreate --remove-orphans -d
