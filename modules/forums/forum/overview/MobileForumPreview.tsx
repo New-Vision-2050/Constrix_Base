@@ -64,7 +64,7 @@ export default function MobileForumPreview({
             ))}
           </div>
 
-          <p className="mt-3 text-center text-[10px] text-muted-foreground">
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">
             {t("announcements.form.previewFooter")}
           </p>
         </div>

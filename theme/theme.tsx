@@ -58,8 +58,12 @@ export default function CustomThemeProvider({
         borderRadius: 8,
       },
       typography: {
+        // TheSans is loaded in app/[locale]/layout.tsx; use it for MUI too so
+        // every screen shares one typeface.
         fontFamily:
-          "ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+          "var(--font-theSans), ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji",
+        body1: { lineHeight: 1.6 },
+        body2: { lineHeight: 1.6 },
         h1: { fontWeight: 700 },
         h2: { fontWeight: 700 },
         h3: { fontWeight: 700 },

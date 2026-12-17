@@ -66,7 +66,7 @@ export default function AdvancePoliciesTable({ rows, loading = false }: Props) {
                   <span className="flex items-center gap-2">
                     {row.name}
                     {Number(row.is_default) ? (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-gray-300">
                         {t("defaultBadge")}
                       </span>
                     ) : null}

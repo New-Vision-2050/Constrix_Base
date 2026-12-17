@@ -220,13 +220,13 @@ export default function AnnouncementsView({
                   {item.body}
                 </p>
               )}
-              <p className="mt-2 text-[11px] text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {[item.author?.name, formatChatTime(item.created_at, locale)]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
               {item.requires_ack && (
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t("chat.acknowledged", {
                     count: item.ack_count ?? 0,
                     total: item.ack_total ?? 0,
@@ -234,7 +234,7 @@ export default function AnnouncementsView({
                 </p>
               )}
               {item.scheduled_for && (
-                <p className="mt-1 text-[11px] text-primary">{t("chat.scheduled")}</p>
+                <p className="mt-1 text-xs text-primary">{t("chat.scheduled")}</p>
               )}
               {!selecting && (!item.status || item.status === "published") && (
                 <AnnouncementInteraction forumId={forumId} item={item} userId={userId} />
@@ -518,7 +518,7 @@ function AnnouncementInteraction({
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-primary">{reply.author?.name}</p>
                 <p className="whitespace-pre-wrap">{reply.body}</p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {reply.created_at ? formatChatTime(reply.created_at, locale) : ""}
                 </p>
               </div>

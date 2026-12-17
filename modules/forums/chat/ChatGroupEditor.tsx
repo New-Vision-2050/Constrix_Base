@@ -387,7 +387,7 @@ function MembersPage({
                         current.role === "admin" ? "member" : "admin",
                       )
                     }
-                    className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary"
+                    className="shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary"
                   >
                     {current.role === "admin" ? t("chat.makeAdmin") : t("chat.makeMember")}
                   </button>

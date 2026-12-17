@@ -572,7 +572,7 @@ export default function FaceLivenessCamera({
           {steps.map((step) => (
             <div
               key={step.key}
-              className={`rounded-xl border px-2 py-1.5 text-center text-[11px] font-medium ${
+              className={`rounded-xl border px-2 py-1.5 text-center text-xs font-medium ${
                 step.done
                   ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300"
                   : "border-border bg-muted/40 text-muted-foreground"

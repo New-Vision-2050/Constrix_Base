@@ -355,7 +355,7 @@ export default function CreateAnnouncementView() {
                   <span className="text-xs font-medium text-foreground">
                     {company.name || t("announcements.form.previewAuthor")}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {t("announcements.form.previewAuthor")}
                   </span>
                 </div>
@@ -384,7 +384,7 @@ export default function CreateAnnouncementView() {
                           <FileText />
                         )}
                       </span>
-                      <span className="truncate text-[10px] text-foreground">
+                      <span className="truncate text-[11px] text-foreground">
                         {item.file.name}
                       </span>
                     </div>

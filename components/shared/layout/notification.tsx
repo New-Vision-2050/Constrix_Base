@@ -40,7 +40,7 @@ const Notificatione = () => {
       <IconButton onClick={toggle} aria-label={t("chat.notifyTitle")}>
         <Bell />
         {unread > 0 && (
-          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

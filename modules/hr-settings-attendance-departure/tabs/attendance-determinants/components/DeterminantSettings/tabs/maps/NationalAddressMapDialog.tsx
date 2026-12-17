@@ -253,11 +253,11 @@ export default function NationalAddressMapDialog({
               height="380px"
             />
 
-            <div className="pointer-events-none absolute bottom-3 start-3 z-[5] max-w-[min(90%,260px)] rounded-md bg-black/65 px-3 py-2 text-[11px] leading-snug text-white backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-3 start-3 z-[5] max-w-[min(90%,260px)] rounded-md bg-black/65 px-3 py-2 text-xs leading-snug text-white backdrop-blur-sm">
               {t("zoneStatus")}
             </div>
 
-            <div className="pointer-events-none absolute bottom-3 end-3 z-[5] flex max-w-[min(92%,300px)] gap-2 rounded-lg border border-red-900/40 bg-red-950/90 p-3 text-[11px] leading-snug text-red-50 shadow-lg backdrop-blur-sm">
+            <div className="pointer-events-none absolute bottom-3 end-3 z-[5] flex max-w-[min(92%,300px)] gap-2 rounded-lg border border-red-900/40 bg-red-950/90 p-3 text-xs leading-snug text-red-50 shadow-lg backdrop-blur-sm">
               <AlertCircle
                 className="mt-0.5 h-5 w-5 shrink-0 text-amber-400"
                 aria-hidden

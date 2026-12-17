@@ -256,7 +256,7 @@ export default function ForumChatWidget() {
         >
           <MessagesSquare className="size-6" />
           {unread > 0 && (
-            <span className="absolute -top-1 -start-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white">
+            <span className="absolute -top-1 -start-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
               {unread > 99 ? "99+" : formatNumber(unread, locale)}
             </span>
           )}

@@ -347,7 +347,7 @@ function AddMembersPage({
                       : "border-border",
                   )}
                 >
-                  {(selected || already) && <span className="text-[10px]">✓</span>}
+                  {(selected || already) && <span className="text-[11px]">✓</span>}
                 </span>
               </button>
             );
@@ -393,7 +393,7 @@ function MemberRow({ member }: { member: GroupMember }) {
           <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
         ) : null}
       </span>
-      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
         {member.role === "admin" ? t("chat.groupAdmin") : t("chat.groupMember")}
       </span>
     </li>

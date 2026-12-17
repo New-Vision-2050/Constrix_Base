@@ -192,7 +192,7 @@ function VoicePlayer({
             style={{ width: `${Math.round(progress * 100)}%` }}
           />
         </span>
-        <span className={cn("text-[11px]", mine ? "text-white/80" : "text-muted-foreground")}>
+        <span className={cn("text-xs", mine ? "text-white/80" : "text-muted-foreground")}>
           {label || "0:00"}
         </span>
       </span>
@@ -778,7 +778,7 @@ export default function GroupChatView({
           return (
             <div key={message.id} className="flex flex-col gap-2">
               {showDay && (
-                <span className="mx-auto rounded-full bg-background px-3 py-1 text-[11px] text-muted-foreground">
+                <span className="mx-auto rounded-full bg-background px-3 py-1 text-xs text-muted-foreground">
                   {isToday(message.created_at)
                     ? t("chat.today")
                     : formatChatTime(message.created_at, locale)}
@@ -1650,7 +1650,7 @@ function MessageBubble({
         />
       )}
       {!mine && !removed && (
-        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-xs font-semibold text-primary">
           {message.sender?.avatar_url ? (
             <img src={message.sender.avatar_url} alt="" className="size-full object-cover" />
           ) : (
@@ -1698,7 +1698,7 @@ function MessageBubble({
         ) : (
           <>
             {message.forwarded_from?.name && (
-              <p className={cn("text-[11px] font-semibold", mine ? "text-white/80" : "text-primary")}>
+              <p className={cn("text-xs font-semibold", mine ? "text-white/80" : "text-primary")}>
                 {t("chat.forwarded")}
                 {message.forwarded_from.group ? ` · ${message.forwarded_from.group}` : ""}
                 {` · ${message.forwarded_from.name}`}
@@ -1714,7 +1714,7 @@ function MessageBubble({
               />
             ))}
             {message.pinned_at && !removed && (
-              <p className="flex items-center gap-1 text-[10px] opacity-80">
+              <p className="flex items-center gap-1 text-[11px] opacity-80">
                 <Pin className="size-3" />
                 {t("chat.pinned")}
               </p>
@@ -1820,7 +1820,7 @@ function MessageBubble({
         )}
         <span
           className={cn(
-            "text-[10px]",
+            "text-[11px]",
             removed || !mine ? "text-muted-foreground" : "text-white/70",
           )}
         >

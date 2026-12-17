@@ -87,7 +87,7 @@
 
     --list-sub-node-background: #463d5d;
 
-    --background: 265 100% 11%;
+    --background: 251 51% 8%;
 
     --foreground: 0 0% 98%;
 
@@ -95,11 +95,11 @@
 
     --text-hover: 258 22% 67%;
 
-    --card: 0 0% 3.9%;
+    --card: 252 41% 11%;
 
     --card-foreground: 0 0% 98%;
 
-    --popover: 264 54% 20%;
+    --popover: 253 38% 15%;
 
     --popover-foreground: 0 0% 98%;
 
@@ -109,15 +109,15 @@
 
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 14.9%;
+    --secondary: 253 38% 15%;
 
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 0 0% 14.9%;
+    --muted: 253 38% 15%;
 
-    --muted-foreground: 0 0% 63.9%;
+    --muted-foreground: 248 14% 67%;
 
-    --accent: 0 0% 14.9%;
+    --accent: 253 38% 15%;
 
     --accent-foreground: 0 0% 98%;
 
@@ -125,9 +125,9 @@
 
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14.9%;
+    --border: 253 31% 20%;
 
-    --input: 0 0% 14.9%;
+    --input: 253 31% 20%;
 
     --ring: 0 0% 83.1%;
 
@@ -141,7 +141,7 @@
 
     --chart-5: 340 75% 55%;
 
-    --sidebar-background: 248, 55%, 13%;
+    --sidebar-background: 251 44% 10%;
 
     --sidebar-foreground: 0 0% 95.9%;
 
@@ -149,11 +149,11 @@
 
     --sidebar-primary-foreground: 0 0% 100%;
 
-    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent: 253 38% 15%;
 
     --sidebar-accent-foreground: 240 4.8% 95.9%;
 
-    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-border: 253 31% 20%;
 
     --sidebar-ring: 217.2 91.2% 59.8%;
 
@@ -348,8 +348,22 @@ html {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    /* Arabic text needs room between lines */
+    line-height: 1.6;
   }
+}
+
+/* Calm, static backdrop for the signed-in app (replaces the animated stars). */
+.app-backdrop {
+  background-color: hsl(var(--background));
+}
+.dark .app-backdrop {
+  background-image: radial-gradient(
+    1200px 520px at 75% -10%,
+    hsl(262 83% 58% / 0.16),
+    transparent 60%
+  );
 }
 
 .rotate-svg-child {

@@ -55,7 +55,7 @@ export default function WorkLogCalendar() {
         {WEEKDAY_KEYS.map((key) => (
           <div
             key={key}
-            className="py-1 text-center text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80"
+            className="py-1 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground/80"
           >
             {weekdaysT(key)}
           </div>
@@ -111,7 +111,7 @@ export default function WorkLogCalendar() {
 
               {showHours && day.hours ? (
                 <span
-                  className="text-[10px] font-bold tracking-tight"
+                  className="text-[11px] font-bold tracking-tight"
                   style={{ color: cellStyles.labelColor }}
                   dir="ltr"
                 >
@@ -121,7 +121,7 @@ export default function WorkLogCalendar() {
 
               {showLabel && statusLabel ? (
                 <span
-                  className="text-[10px] font-medium"
+                  className="text-[11px] font-medium"
                   style={{ color: cellStyles.labelColor }}
                 >
                   {statusLabel}

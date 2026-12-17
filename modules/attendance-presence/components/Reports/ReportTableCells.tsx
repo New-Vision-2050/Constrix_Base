@@ -24,7 +24,7 @@ export function ReportStatusBadge({
   if (status === "approved") {
     return (
       <span
-        className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+        className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium"
         style={{
           color: REPORTS_COLORS.success,
           borderColor: REPORTS_COLORS.approvedBorder,
@@ -37,7 +37,7 @@ export function ReportStatusBadge({
   }
 
   return (
-    <span className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+    <span className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
       {t(status)}
     </span>
   );
