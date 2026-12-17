@@ -38,6 +38,7 @@ import { projectEmployeesByCompanyQueryKey } from "@/modules/projects/project/qu
 import { useProjectRoles } from "@/modules/projects/project/query/useProjectRoles";
 import type { EmployeeNotInProject } from "@/services/api/all-projects/types/response";
 import type { ProjectRoleListItem } from "@/services/api/projects/project-roles/types/response";
+import { resolveApiMessage } from "../../staff/utils/resolveApiMessage";
 
 export const cadreEmployeesNotInProjectQueryKey = (projectId: string) =>
   ["cadre-employees-not-in-project", projectId] as const;
@@ -144,8 +145,8 @@ export default function AddCadreDialog({ open, setOpen }: AddCadreDialogProps) {
       });
       setSubmitted(true);
     },
-    onError: (error: { response?: { data?: { message?: string } } }) => {
-      toast.error(error?.response?.data?.message ?? t("staff.assignError"));
+    onError: (error: unknown) => {
+      toast.error(resolveApiMessage(error, t("staff.assignError")));
     },
   });
 

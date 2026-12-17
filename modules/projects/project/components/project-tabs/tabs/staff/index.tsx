@@ -48,27 +48,11 @@ import AddStaffDialog, {
   employeesNotInProjectQueryKey,
 } from "./add-staff/AddStaffDialog";
 import EditStaffDialog from "./EditStaffDialog";
+import { resolveApiMessage } from "./utils/resolveApiMessage";
 import StaffRoleSelect from "./StaffRoleSelect";
 import dynamic from "next/dynamic";
 import { getProjectEmployeeAttendanceColumns } from "./shared/projectEmployeeAttendanceColumns";
 import { ProjectStaffAttendanceShell } from "./shared/ProjectStaffAttendanceShell";
-
-function resolveApiMessage(error: unknown, fallback: string): string {
-  const message = (
-    error as { response?: { data?: { message?: unknown } } }
-  )?.response?.data?.message;
-  if (typeof message === "string" && message.trim()) return message.trim();
-  if (
-    message &&
-    typeof message === "object" &&
-    "description" in message &&
-    typeof (message as { description: unknown }).description === "string"
-  ) {
-    const description = (message as { description: string }).description.trim();
-    if (description) return description;
-  }
-  return fallback;
-}
 
 const ProjectStaffMap = dynamic(
   () =>
@@ -273,7 +257,7 @@ export default function StaffTab() {
                 {t("staff.edit")}
               </MenuItem>
             ) : null}
-            {canDelete ? (
+            {canDelete && !row.isMandatory ? (
               <MenuItem
                 onClick={(e) => {
                   e.stopPropagation();

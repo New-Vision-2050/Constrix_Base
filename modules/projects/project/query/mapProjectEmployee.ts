@@ -57,6 +57,7 @@ export function mapProjectEmployeeDto(item: ProjectEmployee): Employee {
     assignedAt: item.assigned_at?.trim() ?? "",
     assignedBy: item.assigned_by ?? null,
     createdAt: item.created_at?.trim() ?? "",
+    isMandatory: item.is_mandatory === true,
     attendance: attendance
       ? {
           attendance_id: resolveAttendanceRecordId(attendance),
