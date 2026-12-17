@@ -14,7 +14,7 @@ export default function MailProvidersList() {
   if (loadingDrivers) return <Loader />;
 
   return (
-    <div className="p-4 bg-[#140F35] rounded-md shadow-lg">
+    <div className="p-4 bg-card rounded-md shadow-lg">
       {drivers?.map((provider) => (
         <MailProviderButton key={provider.id} isActive={activeMailProvider?.id == provider.id} provider={provider} />
       ))}

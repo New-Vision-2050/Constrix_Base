@@ -14,10 +14,10 @@ export default function LoadingState({
   description = "Please wait while we fetch your data...",
 }: LoadingStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center w-full h-64 p-8 rounded-lg bg-[#140F35]/40">
+    <div className="flex flex-col items-center justify-center w-full h-64 p-8 rounded-lg bg-card/40">
       <div className="flex flex-col items-center justify-center gap-4 text-center">
         {/* Spinner with backdrop effect */}
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#2A1B3D] shadow-lg">
+        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-muted shadow-lg">
           <LoadingSpinner variant="blue" />
         </div>
         

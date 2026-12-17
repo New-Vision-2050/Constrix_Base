@@ -6,7 +6,7 @@ import WorkingTimeCard from "./components/working-time-card";
 
 export default function StatisticsCardsSection() {
   return (
-    <div className="flex w-full min-h-[250px] items-center justify-between gap-4 overflow-x-auto whitespace-nowrap scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 px-4">
+    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <ContractStatusCard />
       <WorkingTimeCard />
       <FinancialReportCard />

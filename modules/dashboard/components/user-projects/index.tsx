@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import { TableBuilder } from "@/modules/table";
 import UserProfileTableDataMainLayout from "../UserProfileTableDataMainLayout";
 import { UserProjectsTableConfig } from "./table-config";

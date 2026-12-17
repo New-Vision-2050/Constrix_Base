@@ -9,7 +9,7 @@ import { useSocialProviderCxt } from "../context/SocialProviderCxt";
  */
 export default function SocialProvidersList() {
   return (
-    <div className="p-4 bg-[#140F35] rounded-md shadow-lg">
+    <div className="p-4 bg-card rounded-md shadow-lg">
       {SocialProviders?.map((provider) => (
         <SocialProviderButton key={provider.id} provider={provider} />
       ))}

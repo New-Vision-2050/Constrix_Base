@@ -157,7 +157,7 @@ export default function ImageUpload({
       {/* Single file mode */}
       {!multiple && (
         <div
-          className="relative border-2 border-dashed border-[#3c345a] rounded-lg p-8 flex flex-col items-center justify-center bg-[#1a1a2e]/50 hover:border-primary/50 transition-colors"
+          className="relative border-2 border-dashed border-border rounded-lg p-8 flex flex-col items-center justify-center bg-card/50 hover:border-primary/50 transition-colors"
           style={{
             background:
               "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",
@@ -229,7 +229,7 @@ export default function ImageUpload({
                 return (
                   <div
                     key={`initial-${index}`}
-                    className="relative border-2 border-dashed border-[#3c345a] rounded-lg p-3 hover:border-primary/50 transition-colors flex items-center gap-4"
+                    className="relative border-2 border-dashed border-border rounded-lg p-3 hover:border-primary/50 transition-colors flex items-center gap-4"
                     style={{
                       background:
                         "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",
@@ -278,7 +278,7 @@ export default function ImageUpload({
               {selectedFiles.map((file, index) => (
                 <div
                   key={index}
-                  className="relative border-2 border-dashed border-[#3c345a] rounded-lg p-3 hover:border-primary/50 transition-colors flex items-center gap-4"
+                  className="relative border-2 border-dashed border-border rounded-lg p-3 hover:border-primary/50 transition-colors flex items-center gap-4"
                   style={{
                     background:
                       "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",
@@ -293,7 +293,7 @@ export default function ImageUpload({
                         className="w-16 h-16 object-cover rounded"
                       />
                     ) : (
-                      <div className="w-16 h-16 flex items-center justify-center rounded bg-[#1a1a2e]">
+                      <div className="w-16 h-16 flex items-center justify-center rounded bg-card">
                         <Upload className="w-6 h-6 text-gray-600" />
                       </div>
                     )}
@@ -327,7 +327,7 @@ export default function ImageUpload({
               {/* Add more button */}
               {uploadId && (
                 <div
-                  className="relative border-2 border-dashed border-[#3c345a] rounded-lg p-4 flex items-center justify-center gap-3 hover:border-primary/50 transition-colors cursor-pointer"
+                  className="relative border-2 border-dashed border-border rounded-lg p-4 flex items-center justify-center gap-3 hover:border-primary/50 transition-colors cursor-pointer"
                   style={{
                     background:
                       "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",
@@ -354,7 +354,7 @@ export default function ImageUpload({
           {/* Initial upload area when no files */}
           {selectedFiles.length === 0 && uploadId && (
             <div
-              className="relative border-2 border-dashed border-[#3c345a] rounded-lg p-8 flex flex-col items-center justify-center bg-[#1a1a2e]/50 hover:border-primary/50 transition-colors cursor-pointer"
+              className="relative border-2 border-dashed border-border rounded-lg p-8 flex flex-col items-center justify-center bg-card/50 hover:border-primary/50 transition-colors cursor-pointer"
               style={{
                 background:
                   "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",

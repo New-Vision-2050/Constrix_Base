@@ -54,7 +54,7 @@ export default function HappyHolidayScreen({
       style={{ backgroundColor: TODAY_LOG_COLORS.card }}
     >
       <HolidayIcon />
-      <h4 className="mt-5 text-xl font-semibold text-[#FF2D78]">{title}</h4>
+      <h4 className="mt-5 text-xl font-semibold text-primary">{title}</h4>
       <p className="mt-2 text-sm text-foreground/90">{message}</p>
       {reason ? (
         <p className="mt-3 max-w-xs text-xs text-muted-foreground">{reason}</p>

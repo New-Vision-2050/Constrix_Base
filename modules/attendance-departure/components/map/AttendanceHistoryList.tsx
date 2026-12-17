@@ -54,7 +54,7 @@ const AttendanceHistoryList: React.FC<AttendanceHistoryListProps> = ({
 
   return (
     <div className="mt-4">
-      <h3 className="text-base font-medium mb-3 text-[#FF3B8B]">
+      <h3 className="text-base font-medium mb-3 text-primary">
         {t("attendanceHistory")}
       </h3>
 

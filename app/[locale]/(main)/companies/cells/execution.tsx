@@ -66,7 +66,7 @@ const Execution = ({
   formConfig,
   buttonLabel = "Actions",
   tableName = "",
-  className = "px-5 bg-[#8785A2] hover:bg-[#8785A2] rotate-svg-child",
+  className = "px-5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rotate-svg-child",
   showEdit = true,
   showDelete = true,
   deleteConfirmMessage,

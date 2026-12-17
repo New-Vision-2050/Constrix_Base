@@ -81,14 +81,14 @@ export default function MultiSelect({
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="min-h-[42px] w-full bg-sidebar border border-[#3c345a] rounded-md px-3 py-2 flex items-center justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="min-h-[42px] w-full bg-sidebar border border-border rounded-md px-3 py-2 flex items-center justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <div className="flex flex-wrap items-center gap-2 flex-1">
           {/* Selected Tags */}
           {getSelectedNames().map((name, index) => (
             <div
               key={selectedItems[index]}
-              className="flex items-center gap-2 bg-[#2a2440] border border-[#3c345a] rounded-full px-3 py-1"
+              className="flex items-center gap-2 bg-muted border border-border rounded-full px-3 py-1"
             >
               <span className="text-white text-sm">{name}</span>
               <span
@@ -105,7 +105,7 @@ export default function MultiSelect({
                     removeItem(selectedItems[index]);
                   }
                 }}
-                className="w-5 h-5 rounded-full bg-[#3c345a] flex items-center justify-center hover:bg-[#4c446a] transition-colors cursor-pointer"
+                className="w-5 h-5 rounded-full bg-muted flex items-center justify-center hover:bg-[#4c446a] transition-colors cursor-pointer"
               >
                 <svg
                   width="12"
@@ -136,9 +136,9 @@ export default function MultiSelect({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-sidebar border border-[#3c345a] rounded-md shadow-lg">
+        <div className="absolute z-50 w-full mt-1 bg-sidebar border border-border rounded-md shadow-lg">
           {/* Search Input */}
-          <div className="p-2 border-b border-[#3c345a]">
+          <div className="p-2 border-b border-border">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
@@ -147,7 +147,7 @@ export default function MultiSelect({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="pl-9 bg-[#2a2440] border-[#3c345a] text-white placeholder:text-gray-400"
+                className="pl-9 bg-muted border-border text-foreground placeholder:text-muted-foreground"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
@@ -159,7 +159,7 @@ export default function MultiSelect({
               filteredOptions.map((option) => (
                 <div
                   key={option.id}
-                  className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-[#2a2440] transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-muted transition-colors"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleItem(option.id);
