@@ -19,11 +19,16 @@ export default function AttendanceWorkLogContent() {
         {isRtl ? (
           <>
             <WorkLogSection />
-            <TodayLogPanel />
+            {/* On phones today's log (with the check-in button) comes first. */}
+            <div className="order-first min-w-0 lg:order-none">
+              <TodayLogPanel />
+            </div>
           </>
         ) : (
           <>
-            <TodayLogPanel />
+            <div className="min-w-0">
+              <TodayLogPanel />
+            </div>
             <WorkLogSection />
           </>
         )}
