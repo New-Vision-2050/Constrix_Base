@@ -6,7 +6,13 @@ WORKDIR /app
 COPY package*.json ./
 # postinstall runs copy-webviewer.js; it must exist before npm ci (Apryse assets).
 COPY scripts ./scripts
-RUN npm ci --legacy-peer-deps
+# This layer is reused while package*.json and scripts/ are unchanged.
+# When a package is added/updated the lockfile changes, so npm ci runs again and
+# installs exactly what package-lock.json says. The cache mount only keeps
+# downloaded tarballs (verified by hash), so it can't give stale packages;
+# it just avoids downloading the same versions again.
+RUN --mount=type=cache,target=/root/.npm,id=constrix-npm \
+    npm ci --legacy-peer-deps --prefer-offline --no-audit --no-fund
 
 COPY . .
 
