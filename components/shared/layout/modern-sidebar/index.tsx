@@ -51,6 +51,16 @@ function subEntityUrl(project: Project, sub: Project["sub_entities"][number]) {
 }
 
 function findProjectForPath(projects: Project[], path: string) {
+  // A page can be listed under several programs; prefer the one named by the URL.
+  const firstSegment = path.split("/").filter(Boolean)[0];
+  const bySlug = projects.find(
+    (project) =>
+      project.slug === firstSegment &&
+      project.sub_entities?.some(
+        (sub) => sub.show && !!sub.url && isActiveUrl(sub.url, path),
+      ),
+  );
+  if (bySlug) return bySlug;
   return (
     projects.find((project) => project.urls?.includes(path)) ??
     projects.find((project) =>

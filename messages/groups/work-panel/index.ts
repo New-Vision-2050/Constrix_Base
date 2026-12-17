@@ -137,6 +137,7 @@ export const workPanelMessages = new MessagesGroup({
   noChartData: _m("No data yet", "لا توجد بيانات بعد"),
   chartsLoadError: _m("Couldn't load the indicators", "تعذر تحميل المؤشرات"),
   retry: _m("Try again", "إعادة المحاولة"),
+  nextTwelveMonths: _m("Next 12 months", "خلال الـ 12 شهر القادمة"),
   workforceSection: _m("Workforce", "القوى العاملة"),
   documentsSection: _m("Visas and contracts", "التأشيرات والعقود"),
 });

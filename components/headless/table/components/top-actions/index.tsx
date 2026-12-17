@@ -31,8 +31,13 @@ export function createTopActionsComponent<TRow>(
     searchComponent,
     children,
   }: TopActionsProps<TRow>) => {
-    const { actions, columnVisibility, columnPinning, columnOrder, columnGrouping } =
-      state;
+    const {
+      actions,
+      columnVisibility,
+      columnPinning,
+      columnOrder,
+      columnGrouping,
+    } = state;
     const t = useTranslations("Table");
     const [columnDialogOpen, setColumnDialogOpen] = useState(false);
 
@@ -52,11 +57,20 @@ export function createTopActionsComponent<TRow>(
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
+            // Wrap on narrow screens so the buttons stay visible instead of overflowing.
+            flexWrap: "wrap",
             gap: 2,
           }}
         >
-          <Box flexGrow={1}>{finalSearchComponent}</Box>
-          <Stack direction="row" spacing={1}>
+          <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
+            {finalSearchComponent}
+          </Box>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: "wrap", justifyContent: "flex-end" }}
+          >
             {actions.onExport && (
               <div>
                 <Button

@@ -252,7 +252,7 @@ function ProjectsList() {
   );
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ py: 3, px: { xs: 0, md: 1 } }}>
       <StatisticsStoreRow
         config={statisticsConfig}
         refreshKey={statisticsRefreshKey}

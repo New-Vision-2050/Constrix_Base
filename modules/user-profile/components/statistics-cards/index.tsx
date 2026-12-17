@@ -68,7 +68,7 @@ export default function StatisticsCardsSection() {
   }, [widgetData?.contract, employmentContract]);
 
   return (
-    <div className="flex w-full min-h-[250px] items-center justify-between gap-4 overflow-x-auto overflow-y-hidden whitespace-nowrap scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 px-4">
+    <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 2xl:grid-cols-4">
       <ContractStatusCard contractData={contractWidgetData} />
       <WorkingTimeCard />
       <FinancialReportCard />
