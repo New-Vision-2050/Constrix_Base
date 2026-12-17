@@ -5,6 +5,7 @@ const DATE_ONLY: Intl.DateTimeFormatOptions = {
   month: "long",
   year: "numeric",
 };
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
   day: "numeric",
@@ -21,7 +22,7 @@ function format(
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(toIntlLocale(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     ...options,
     numberingSystem: locale === "ar" ? "arab" : "latn",
   }).format(date);
@@ -43,7 +44,7 @@ export function formatDateTime(
 /** Locale-aware integer, so counters match the Arabic numerals in the design. */
 export function formatNumber(value: number | undefined | null, locale: string) {
   const safe = typeof value === "number" && Number.isFinite(value) ? value : 0;
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-GB").format(
+  return new Intl.NumberFormat(toIntlLocale(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-GB").format(
     safe,
   );
 }

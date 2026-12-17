@@ -52,8 +52,8 @@ export const getFeaturedDealColumns = (t: (key: string) => string) => [
       const endDate = new Date(row.end_date);
       return (
         <span className="text-sm">
-          {startDate.toLocaleDateString("ar-EG")} -{" "}
-          {endDate.toLocaleDateString("ar-EG")}
+          {startDate.toLocaleDateString("ar-EG-u-nu-latn")} -{" "}
+          {endDate.toLocaleDateString("ar-EG-u-nu-latn")}
         </span>
       );
     },

@@ -182,7 +182,9 @@ const ProfileDrop = () => {
           )
         }
         sx={{
-          px: 2.5,
+          px: { xs: 0.5, md: 2.5 },
+          minWidth: 0,
+          whiteSpace: "nowrap",
           backgroundColor: "transparent",
           color: "inherit",
           textTransform: "none",
@@ -194,11 +196,23 @@ const ProfileDrop = () => {
           alignItems: "center",
         }}
       >
-        {user?.name}
+        <Box
+          component="span"
+          sx={{
+            display: { xs: "none", md: "inline-block" },
+            maxWidth: 180,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+          title={user?.name}
+        >
+          {user?.name}
+        </Box>
         {selectedBranch?.name && (
           <Box
             component="span"
             sx={{
+              display: { xs: "none", md: "inline" },
               fontSize: "0.75rem",
               color: "text.secondary",
             }}

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { LeaveBalanceTotals } from "../types";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -72,7 +73,7 @@ export default function LeaveStatsCards({ totals, loading = false }: Props) {
         >
           <span className="text-sm font-medium">{card.label}</span>
           <span className="text-2xl font-bold">
-            {Number(card.value).toLocaleString(locale)}{" "}
+            {Number(card.value).toLocaleString(toIntlLocale(locale))}{" "}
             <span className="text-base font-medium">{t("dayUnit")}</span>
           </span>
         </div>

@@ -5,6 +5,7 @@ import {
 import { STATUS_HEX_COLORS } from "./status-colors";
 import { CalendarCell } from "../types";
 import { localizeWesternDigits } from "./i18n";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 export function buildCalendarGrid(
   days: UserAttendanceCalendarDay[],
@@ -38,7 +39,7 @@ export function buildCalendarGrid(
 }
 
 export function formatMonthYear(date: Date, locale: string) {
-  const formatted = new Intl.DateTimeFormat(locale, {
+  const formatted = new Intl.DateTimeFormat(toIntlLocale(locale), {
     month: "long",
     year: "numeric",
   }).format(date);
@@ -69,7 +70,7 @@ export function buildYearOptions(selectedYear: number) {
 
 export function getLocalizedMonthNames(locale: string, style: "long" | "short" = "short") {
   return Array.from({ length: 12 }, (_, monthIndex) =>
-    new Intl.DateTimeFormat(locale, { month: style }).format(
+    new Intl.DateTimeFormat(toIntlLocale(locale), { month: style }).format(
       new Date(2000, monthIndex, 1),
     ),
   );

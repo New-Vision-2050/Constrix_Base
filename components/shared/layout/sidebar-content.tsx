@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SidebarLoading } from "./sidebar-loading";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -112,7 +113,7 @@ export function SidebarContentWrapper({
       )}
       <div className="flex-1 overflow-auto">
         {(isLoading || !hasData) && (
-          <div className="p-4 flex justify-center">Loading...</div>
+          <SidebarLoading />
         )}
         {projects && projects.length > 0 && !isLoading && (
           <SidebarProgramsListV2 projects={projects} />

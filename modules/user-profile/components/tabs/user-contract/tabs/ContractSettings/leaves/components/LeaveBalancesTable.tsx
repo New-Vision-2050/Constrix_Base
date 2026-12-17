@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { UserLeavePolicyBalance } from "../types";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -52,7 +53,7 @@ export default function LeaveBalancesTable({ rows, loading = false }: Props) {
   }, [rows]);
 
   const formatNumber = (value: number) =>
-    Number(value).toLocaleString(locale);
+    Number(value).toLocaleString(toIntlLocale(locale));
 
   if (loading) {
     return (

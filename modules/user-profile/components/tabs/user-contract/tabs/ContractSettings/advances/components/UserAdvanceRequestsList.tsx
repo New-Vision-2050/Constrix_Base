@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useUserAdvancePolicies, useUserAdvanceRequests } from "../hooks";
 import AdvanceStatusChip, { ADVANCE_STATUS_KEYS } from "./AdvanceStatusChip";
 import AdvanceRequestDetailsDialog from "./AdvanceRequestDetailsDialog";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -46,7 +47,7 @@ export default function UserAdvanceRequestsList({ userId }: { userId: string }) 
   const formatDate = (value?: string) => {
     if (!value) return t("emptyValue");
     const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString(locale);
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString(toIntlLocale(locale));
   };
 
   return (
@@ -130,7 +131,7 @@ export default function UserAdvanceRequestsList({ userId }: { userId: string }) 
                   className="cursor-pointer border-b border-gray-800 last:border-0 hover:bg-white/5"
                 >
                   <td className="px-4 py-3 font-medium">
-                    {Number(request.amount ?? 0).toLocaleString(locale)}
+                    {Number(request.amount ?? 0).toLocaleString(toIntlLocale(locale))}
                   </td>
                   <td className="px-4 py-3">{request.installments ?? t("emptyValue")}</td>
                   <td className="px-4 py-3">

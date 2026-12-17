@@ -129,7 +129,7 @@ export const projectMessages = new MessagesGroup({
     endDate: _m("End Date", "تاريخ النهاية"),
     fileSize: _m("File Size", "حجم الملف"),
     documentCount: _m("Document Count", "عدد المستندات"),
-    lastActivity: _m("Last Activity", "اخر نشاط"),
+    lastActivity: _m("Last Activity", "آخر نشاط"),
     status: _m("Status", "الحالة"),
     actions: _m("Actions", "الاجراءات"),
     action: _m("Action", "اجراء"),

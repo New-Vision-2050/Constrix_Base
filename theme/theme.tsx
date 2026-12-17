@@ -2,6 +2,7 @@
 import {
   ThemeProvider,
   createTheme,
+  darken,
   responsiveFontSizes,
 } from "@mui/material/styles";
 import { DarkPalette } from "./dark.palette";
@@ -88,6 +89,14 @@ export default function CustomThemeProvider({
               fontWeight: 700,
               textTransform: "none",
             },
+            // White text on the bright primary is below 4.5:1, so filled
+            // primary buttons use the darker shade from the palette.
+            containedPrimary: ({ theme }) => ({
+              backgroundColor: theme.palette.primary.dark,
+              "&:hover": {
+                backgroundColor: darken(theme.palette.primary.dark, 0.12),
+              },
+            }),
           },
         },
 

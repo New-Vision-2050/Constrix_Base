@@ -30,7 +30,6 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
           [sub_entity.slug]: sub_entity.name,
         };
       });
-      console.log("sub_entities_routes", sub_entities_routes);
       return sub_entities_routes;
     });
   }, [data]);
@@ -221,34 +220,45 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
   return (
     <nav aria-label="breadcrumbs" className={`breadcrumbs ${className}`}>
-      <ol className="flex items-center space-x-2 rtl:space-x-reverse">
-        {breadcrumbs.map((crumb, index) => (
-          <React.Fragment key={`${index}-${crumb.href}`}>
-            <li>
-              {crumb.isActive ? (
-                <span className="text-pink-500 font-medium">{crumb.label}</span>
-              ) : crumb.isDisabled ? (
-                <span className="text-gray-400 cursor-not-allowed opacity-60">
-                  {crumb.label}
-                </span>
-              ) : (
-                <Link
-                  href={crumb.href}
-                  className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                >
-                  {crumb.label}
-                </Link>
-              )}
-            </li>
-
-            {/* Separator between items */}
-            {index < breadcrumbs.length - 1 && (
-              <li className="text-gray-400">
-                <span>/</span>
+      <ol className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+        {breadcrumbs.map((crumb, index) => {
+          const isLast = index === breadcrumbs.length - 1;
+          return (
+            <React.Fragment key={`${index}-${crumb.href}`}>
+              {/* On small screens only the current page is shown */}
+              <li
+                className={
+                  isLast ? "min-w-0 truncate" : "hidden shrink-0 sm:block"
+                }
+                title={isLast ? crumb.label : undefined}
+              >
+                {crumb.isActive ? (
+                  <span className="font-medium text-primary">
+                    {crumb.label}
+                  </span>
+                ) : crumb.isDisabled ? (
+                  <span className="text-muted-foreground cursor-default">
+                    {crumb.label}
+                  </span>
+                ) : (
+                  <Link
+                    href={crumb.href}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    {crumb.label}
+                  </Link>
+                )}
               </li>
-            )}
-          </React.Fragment>
-        ))}
+
+              {/* Separator between items */}
+              {!isLast && (
+                <li className="hidden text-muted-foreground sm:block">
+                  <span>/</span>
+                </li>
+              )}
+            </React.Fragment>
+          );
+        })}
       </ol>
     </nav>
   );

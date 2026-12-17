@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SidebarLoading } from "./sidebar-loading";
 import {
   Sidebar,
   SidebarContent,
@@ -49,7 +50,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         {(isLoading || !Boolean(data)) && (
-          <div className="p-4 flex justify-center">Loading...</div>
+          <SidebarLoading />
         )}
         {!isLoading && Boolean(data) && (
           <SidebarContentWrapper

@@ -11,7 +11,7 @@ export default function LoadingMenuData(props: PropsT) {
       {Array.from({ length: itemsNumber }, (_, index) => (
         <div
           key={index}
-          className={`w-${width} h-${height} bg-gray-200 animate-pulse rounded-lg`}
+          className={`w-${width} h-${height} bg-foreground/10 animate-pulse rounded-lg`}
         ></div>
       ))}
     </div>

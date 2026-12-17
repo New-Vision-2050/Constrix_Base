@@ -12,7 +12,7 @@ function AppFooter() {
       : palette.background.paper;
   return (
     <div className="py-8 relative mt-6">
-      <div className="flex px-16 items-center justify-end gap-2">
+      <div className="flex px-4 md:px-16 items-center justify-center gap-2">
         <Typography variant="subtitle2">{t("footerMessage")}</Typography>
         <NewVisionWhite color={palette.text.primary} />
       </div>

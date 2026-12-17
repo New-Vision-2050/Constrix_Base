@@ -101,6 +101,11 @@ export const getRoutesMap = (
       "هيكل المنظمة",
     ),
     "work-panel": getText("work-panel", "لوحة العمل"),
+    "work-panel-settings": getText("work-panel-settings", "إعدادات لوحة العمل"),
+    inbox: getText("inbox", "صندوق الوارد"),
+    "unified-contract": getText("unified-contract", "العقد الموحد"),
+    MAKKAH_UNIFIED: getText("MAKKAH_UNIFIED", "العقد الموحد بمكة"),
+    JEDDAH_UNIFIED: getText("JEDDAH_UNIFIED", "العقد الموحد بجدة"),
     projects: {
       label: getText("projects", "المشاريع"),
       href: "/projects",
