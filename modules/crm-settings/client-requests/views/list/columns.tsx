@@ -44,7 +44,7 @@ function StatusBadge({ status }: { status: string }) {
       color={style.bg}
       label={getTranslatedStatus(status)}
       size="medium"
-      sx={{ textTransform: "capitalize", color: "#000", fontWeight: 500 }}
+      sx={{ textTransform: "capitalize", color: "hsl(var(--foreground))", fontWeight: 500 }}
     />
   );
 }

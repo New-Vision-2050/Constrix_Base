@@ -49,10 +49,10 @@ const PeriodField: React.FC<PeriodFieldProps> = ({
   const isDarkMode = currentTheme === "dark";
 
   // Theme specific colors
-  const bgColor = isDarkMode ? "#0c0c1e" : "#f8fafc";
+  const bgColor = "hsl(var(--muted))";
   const borderColor = isDarkMode ? "border-gray-700" : "border-gray-300";
   const labelTextColor = isDarkMode ? "text-gray-400" : "text-gray-600";
-  const arrowColor = isDarkMode ? "#E91E63" : "#D81B60";
+  const arrowColor = "hsl(var(--primary))";
 
   // Get translations
   const t = useTranslations(

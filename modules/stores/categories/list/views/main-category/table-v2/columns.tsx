@@ -19,7 +19,7 @@ export const createColumns = (t: (key: string) => string) => {
             sx={{
               width: 48,
               height: 48,
-              backgroundColor: "#f3f4f6",
+              backgroundColor: "hsl(var(--muted))",
               borderRadius: 1,
               overflow: "hidden",
               position: "relative",
@@ -33,7 +33,7 @@ export const createColumns = (t: (key: string) => string) => {
                 style={{ objectFit: "cover" }}
               />
             ) : (
-              <Typography variant="caption" sx={{ color: "#9ca3af" }}>
+              <Typography variant="caption" sx={{ color: "hsl(var(--muted-foreground))" }}>
                 {t("table.image")}
               </Typography>
             )}

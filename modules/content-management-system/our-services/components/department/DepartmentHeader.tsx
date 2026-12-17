@@ -38,8 +38,7 @@ export default function DepartmentHeader({
           onClick={onRemove}
           size="small"
           sx={{
-            color: (theme) =>
-              theme.palette.mode === "dark" ? "#ef4444" : "#dc2626",
+            color: "hsl(var(--danger))",
           }}
         >
           <DeleteIcon fontSize="small" />

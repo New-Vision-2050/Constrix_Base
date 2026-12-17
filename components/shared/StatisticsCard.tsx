@@ -1,6 +1,5 @@
 'use client';
 import React from "react";
-import { useTheme } from "next-themes";
 
 interface StatisticsCardProps {
   label: string;
@@ -17,27 +16,20 @@ const StatisticsCard: React.FC<StatisticsCardProps> = ({
   value,
   percentage,
   icon,
-  percentageColor = "#27C200",
+  percentageColor = "hsl(var(--success))",
   backgroundColor,
   iconBgColor,
 }) => {
-  // Get current theme from next-themes
-  const { theme, systemTheme } = useTheme();
-  
-  // Determine if the current mode is dark
-  const currentTheme = theme === 'system' ? systemTheme : theme;
-  const isDarkMode = currentTheme === 'dark';
-  
   // Set default colors based on theme
-  const defaultBgColor = isDarkMode ? "#18123A" : "#f0f4f8";
-  const defaultIconBgColor = isDarkMode ? "#2C254B" : "#e2e8f0";
+  const defaultBgColor = "hsl(var(--muted))";
+  const defaultIconBgColor = "hsl(var(--secondary))";
   
   // Use provided colors or defaults based on theme
   const bgColor = backgroundColor || defaultBgColor;
   const iconBg = iconBgColor || defaultIconBgColor;
   
-  // Text color based on theme
-  const textColor = isDarkMode ? "text-white" : "text-gray-800";
+  // Theme tokens follow light, dark and green themes
+  const textColor = "text-foreground";
   return (
     <div
       style={{ background: bgColor }}
@@ -53,11 +45,11 @@ const StatisticsCard: React.FC<StatisticsCardProps> = ({
 
       {/* label and value */}
       <div className="flex flex-col justify-center flex-1">
-        <div className={`text-lg mb-1 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`} style={{ fontWeight: 400 }}>
+        <div className={`text-lg mb-1 text-muted-foreground`} style={{ fontWeight: 400 }}>
           {label}
         </div>
         <div className="flex items-center gap-2">
-          <span className={`text-2xl font-normal ${isDarkMode ? 'text-gray-100' : 'text-gray-900'}`}>{value}</span>
+          <span className={`text-2xl font-normal text-foreground`}>{value}</span>
           {percentage !== undefined && (
             <span
               className="text-sm font-normal"

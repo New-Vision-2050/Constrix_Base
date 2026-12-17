@@ -78,7 +78,7 @@ export function RowActions({
         <MenuItem 
           disabled={!canDelete} 
           onClick={handleDelete}
-          style={{ color: "#d32f2f" }}
+          style={{ color: "hsl(var(--danger))" }}
         >
           <Trash size={16} style={{ marginRight: "8px" }} />
           {t("table.delete")}

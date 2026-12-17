@@ -62,9 +62,6 @@ const MainProjectsList = (props: MainProjectsListProps) => {
   } = props;
   // declare and define helper methods
   const router = useRouter();
-  const { theme, systemTheme } = useTheme();
-  const currentTheme = theme === "system" ? systemTheme : theme;
-  const isDarkMode = currentTheme === "dark";
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedProject =
       projects.find((project) => project.name === e.target.value) ||
@@ -84,9 +81,7 @@ const MainProjectsList = (props: MainProjectsListProps) => {
       onChange={handleChange}
       className={cn(
         "block w-full h-[55px] px-2 py-[5px] text-[18px] font-semibold rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 my-[10px] border-0",
-        isDarkMode
-          ? "bg-[#2D174D] text-white"
-          : "bg-white text-gray-900 border border-gray-300"
+        "bg-card text-card-foreground border border-border"
       )}
     >
       <RegularList<Project, "item">

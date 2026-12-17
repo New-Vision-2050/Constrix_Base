@@ -77,7 +77,7 @@ const SelectIcon = ({
                 >
                   <Icon
                     className={`w-5 h-5 transition-all duration-200 ${
-                      isSelected ? "fill-primary" : "fill-[#B9B2C4]"
+                      isSelected ? "fill-primary" : "fill-muted-foreground"
                     }`}
                   />
                 </div>
