@@ -625,7 +625,7 @@ const MultiFileField: React.FC<MultiFileFieldProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveFile(index)}
-                      className="text-[#D32F2F] transition-colors"
+                      className="text-danger transition-colors"
                       aria-label="Delete File"
                     >
                       <Trash2Icon />

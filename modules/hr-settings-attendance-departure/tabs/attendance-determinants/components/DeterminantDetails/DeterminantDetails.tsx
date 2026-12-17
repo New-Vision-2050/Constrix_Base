@@ -52,9 +52,9 @@ const DeterminantDetails: React.FC<DeterminantDetailsProps> = ({
   const dropdownText = isDarkMode ? "text-gray-200" : "text-gray-700";
   const iconBgHover = isDarkMode ? "hover:bg-gray-700" : "hover:bg-gray-200";
   const iconColor = isDarkMode ? "text-gray-300" : "text-gray-500";
-  const branchTagBg = isDarkMode ? "bg-[#2A2045]" : "bg-gray-200";
+  const branchTagBg = isDarkMode ? "bg-secondary" : "bg-gray-200";
   const branchTagHover = isDarkMode
-    ? "hover:bg-[#2A2045]/80"
+    ? "hover:bg-secondary/80"
     : "hover:bg-gray-300";
   // Days of the week in Arabic
   const daysOfWeek = [

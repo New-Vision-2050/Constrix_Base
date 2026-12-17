@@ -13,9 +13,9 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
   const normalizedPercentage = Math.max(0, Math.min(100, percentage));
   
   return (
-    <div className={`w-full bg-[#FDB528] rounded-full h-2 ${className}`}>
+    <div className={`w-full bg-warning rounded-full h-2 ${className}`}>
       <div
-        className="h-2 rounded-full bg-[#666CFF] transition-all duration-300 ease-in-out"
+        className="h-2 rounded-full bg-primary transition-all duration-300 ease-in-out"
         style={{ width: `${normalizedPercentage}%` }}
         role="progressbar"
         aria-valuenow={normalizedPercentage}

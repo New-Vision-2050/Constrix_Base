@@ -41,7 +41,12 @@ function DiscountsTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [DISCOUNTS_QUERY_KEY, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await PagesSettingApi.list({
@@ -110,6 +115,8 @@ function DiscountsTable() {
     selectable: true,
     getRowId: (page: DiscountsRow) => page.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

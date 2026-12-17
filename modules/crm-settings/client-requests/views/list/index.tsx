@@ -84,7 +84,12 @@ function ClientRequestsList() {
     initialLimit: 10,
   });
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       CLIENT_REQUESTS_QUERY_KEY,
       params.page,
@@ -233,6 +238,8 @@ function ClientRequestsList() {
     selectable: true,
     getRowId: (row: ClientRequestRow) => String(row.id),
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

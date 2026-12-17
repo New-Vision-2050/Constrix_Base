@@ -41,7 +41,12 @@ function BranchesTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       CONTACT_BRANCHES_QUERY_KEY,
       params.page,
@@ -115,6 +120,8 @@ function BranchesTable() {
     selectable: true,
     getRowId: (page: BranchRow) => page.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

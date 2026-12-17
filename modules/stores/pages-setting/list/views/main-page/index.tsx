@@ -41,7 +41,12 @@ function MainPageTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [MAIN_PAGE_QUERY_KEY, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await PagesSettingApi.list({
@@ -110,6 +115,8 @@ function MainPageTable() {
     selectable: true,
     getRowId: (page: MainPageRow) => page.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

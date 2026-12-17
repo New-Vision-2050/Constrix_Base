@@ -31,7 +31,12 @@ function FeaturedDealView() {
     initialLimit: 10,
   });
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       FEATURED_DEAL_QUERY_KEY,
       params.page,
@@ -99,6 +104,8 @@ function FeaturedDealView() {
     selectable: true,
     getRowId: (deal: FeaturedDealRow) => deal.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

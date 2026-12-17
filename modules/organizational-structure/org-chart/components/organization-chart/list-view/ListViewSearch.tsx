@@ -17,7 +17,7 @@ const ListViewSearch: React.FC<ListViewSearchProps> = ({ searchTerm, onSearchCha
         placeholder="بحث..."
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="p-2 px-3 rounded-lg  w-full border-2 border-[#EAF2FF38]"
+        className="p-2 px-3 rounded-lg  w-full border-2 border-border"
       />
     </div>
   );

@@ -30,7 +30,7 @@ export default function EnterPassword(props: PropsT) {
   return (
     <div className="flex flex-col">
       {/* advice */}
-      <div className="flex flex-col gap-1 p-3 bg-[#121426]">
+      <div className="flex flex-col gap-1 p-3 bg-muted">
         <p className="text-primary font-semibold">
           تأكد من تلبية هذه المتطلبات:
         </p>

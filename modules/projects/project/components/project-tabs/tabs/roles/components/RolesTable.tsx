@@ -129,7 +129,12 @@ export default function RolesTable({
   });
   const debouncedSearch = useDebouncedValue(params.search.trim(), SEARCH_DEBOUNCE_MS);
 
-  const { data: roles, isLoading } = useProjectRoles(projectId, {
+  const {
+    data: roles,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useProjectRoles(projectId, {
     search: debouncedSearch || undefined,
   });
 
@@ -257,6 +262,8 @@ export default function RolesTable({
     selectable: true,
     getRowId: (row: ProjectRoleRow) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: debouncedSearch.length > 0 || filterRoleName !== "" || filterStatus !== "",
     onExport: async () => {},

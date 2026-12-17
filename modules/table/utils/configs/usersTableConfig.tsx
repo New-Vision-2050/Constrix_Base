@@ -123,9 +123,9 @@ export const UsersConfig = () => {
                         key={index}
                         className={cn(
                           "w-5 h-5 flex items-center justify-center",
-                          role.status === 1 && "text-[#18CB5F]",
-                          role.status === 0 && "text-[#FF4747]",
-                          role.status === -1 && "text-[#F19B02]",
+                          role.status === 1 && "text-success",
+                          role.status === 0 && "text-danger",
+                          role.status === -1 && "text-warning",
                         )}
                       >
                         {React.createElement(

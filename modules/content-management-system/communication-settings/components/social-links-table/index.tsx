@@ -54,7 +54,7 @@ function SocialLinksTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery directly
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: [
       SOCIAL_LINKS_QUERY_KEY,
       params.page,
@@ -127,6 +127,8 @@ function SocialLinksTable() {
     selectable: true,
     getRowId: (socialLink: SocialLink) => socialLink.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
     onExport: async () => {
       downloadFromResponse(await CommunicationSettingsSocialLinksApi.export());

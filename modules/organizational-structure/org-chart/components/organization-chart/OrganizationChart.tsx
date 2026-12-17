@@ -271,7 +271,7 @@ const OrganizationChart = ({
     <div
       ref={chartWrapperRef}
       className={`flex flex-col h-full ${
-        isFullScreen ? "bg-[#18003a] fixed inset-0 z-50" : ""
+        isFullScreen ? "bg-background fixed inset-0 z-50" : ""
       }`}
     >
       <ChartControls

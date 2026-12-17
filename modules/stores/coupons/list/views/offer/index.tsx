@@ -31,7 +31,12 @@ function OfferView() {
     initialLimit: 10,
   });
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [OFFERS_QUERY_KEY, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await FlashDealsApi.list({
@@ -94,6 +99,8 @@ function OfferView() {
     selectable: true,
     getRowId: (offer: OfferRow) => offer.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });
