@@ -249,7 +249,7 @@ export default function DocumentRequirementsTable() {
         render: (row: DocumentRequirementRow) => (
           <Typography
             component="span"
-            sx={{ color: "#22C55E", fontWeight: 500 }}
+            sx={{ color: "hsl(var(--success))", fontWeight: 500 }}
           >
             {row.phase}
           </Typography>

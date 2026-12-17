@@ -32,7 +32,7 @@ const NodeDetailsRow: React.FC<NodeDetailsRowProps> = ({
   return (
     <div className="flex items-center">
       <div style={{ width: `${depth * 24}px` }} className="flex-shrink-0" />
-      <div className="overflow-auto flex-1 mb-3 border-[1px] rounded-lg shadow shadow-[#1415212E] border-border">
+      <div className="overflow-auto flex-1 mb-3 border-[1px] rounded-lg shadow border-border">
         <Table className=" ">
           <TableHeader className="bg-sidebar">
             <TableRow>

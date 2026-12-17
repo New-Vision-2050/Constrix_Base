@@ -36,7 +36,7 @@ export interface ProjectImageUploadProps {
 
 const dashedBoxSx = {
   border: "2px dashed",
-  borderColor: "#3c345a",
+  borderColor: "hsl(var(--border))",
   borderRadius: 2,
   background:
     "linear-gradient(135deg, rgba(26, 11, 46, 0.3) 0%, rgba(45, 27, 78, 0.3) 50%, rgba(26, 11, 46, 0.3) 100%)",

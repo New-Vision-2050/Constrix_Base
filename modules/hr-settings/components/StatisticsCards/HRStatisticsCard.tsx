@@ -19,7 +19,7 @@ const HRStatisticsCard: React.FC<StatisticsCardProps> = ({
   value,
   percentage,
   icon,
-  percentageColor = "#27C200",
+  percentageColor = "hsl(var(--success))",
   backgroundColor,
   iconBgColor,
 }) => {
@@ -32,7 +32,7 @@ const HRStatisticsCard: React.FC<StatisticsCardProps> = ({
   
   // Set default colors based on theme
   const defaultBgColor = isDarkMode ? "#18123A" : "#f0f4f8";
-  const defaultIconBgColor = isDarkMode ? "#2C254B" : "#e2e8f0";
+  const defaultIconBgColor = "hsl(var(--secondary))";
   
   // Use provided colors or defaults based on theme
   const bgColor = backgroundColor || defaultBgColor;

@@ -16,7 +16,7 @@ export default function InsuranceSidebar({ onInsuranceSelect }: InsuranceSidebar
   const t = useTranslations("hr-settings.insurance");
 
   return (
-    <Box sx={{ width: 300, borderRight: "1px solid #e0e0e0", pr: 2, height: "100%", overflowY: "auto" }}>
+    <Box sx={{ width: 300, borderRight: "1px solid hsl(var(--border))", pr: 2, height: "100%", overflowY: "auto" }}>
       <Typography variant="h6" sx={{ mb: 2, fontWeight: "bold" }}>
         {t("title") || "جميع التأمينات"}
       </Typography>
@@ -33,7 +33,7 @@ export default function InsuranceSidebar({ onInsuranceSelect }: InsuranceSidebar
               sx={{
                 cursor: "pointer",
                 transition: "all 0.2s",
-                border: selectedInsurance?.id === insurance.id ? "2px solid #7c3aed" : "1px solid #e0e0e0",
+                border: selectedInsurance?.id === insurance.id ? "2px solid #7c3aed" : "1px solid hsl(var(--border))",
                 "&:hover": {
                   boxShadow: 2,
                   borderColor: "#7c3aed",

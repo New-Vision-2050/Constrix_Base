@@ -42,7 +42,7 @@ const WorkdayPeriods: React.FC<WorkdayPeriodsProps> = ({
   const isDarkMode = currentTheme === 'dark';
   
   // Theme specific colors
-  const bgColor = isDarkMode ? "#0c0c1e" : "#f8fafc";
+  const bgColor = "hsl(var(--muted))";
   const borderColor = isDarkMode ? "border-gray-700" : "border-gray-300";
   const titleTextColor = isDarkMode ? "text-white" : "text-gray-800";
   const labelTextColor = isDarkMode ? "text-gray-400" : "text-gray-600";

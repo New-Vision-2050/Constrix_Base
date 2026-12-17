@@ -73,7 +73,7 @@ const EmployeeDetailsSheet: React.FC<EmployeeDetailsProps> = ({
             <div
               className={`${
                 isDarkMode
-                  ? "bg-gray-300 text-[#10152C]"
+                  ? "bg-muted text-foreground"
                   : "bg-gray-600 text-white"
               } rounded-full w-16 h-16 flex items-center justify-center text-xl font-medium mb-3`}
             >

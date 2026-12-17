@@ -293,7 +293,7 @@ export default function RolesTable({
           title={t("totalMainRoles")}
           value={totalMainRoles}
           icon={<CheckCircle className="h-5 w-5" />}
-          color="#16a34a"
+          color="hsl(var(--success))"
         />
         <StatsCard
           title={t("totalActiveRoles")}

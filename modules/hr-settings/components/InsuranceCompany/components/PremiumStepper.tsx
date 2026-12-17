@@ -57,7 +57,7 @@ export default function PremiumStepper({ steps, currentStep }: PremiumStepperPro
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: isHighlighted ? "#ec4899" : "rgba(100, 116, 139, 0.5)",
+                    backgroundColor: isHighlighted ? "hsl(var(--primary))" : "rgba(100, 116, 139, 0.5)",
                     flexShrink: 0,
                   }}
                 >

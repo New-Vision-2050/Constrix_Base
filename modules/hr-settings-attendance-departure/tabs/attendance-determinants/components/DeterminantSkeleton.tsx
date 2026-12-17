@@ -12,7 +12,7 @@ const DeterminantSkeleton: React.FC = () => {
   const skeletonBg = isDarkMode ? 'bg-card/40' : 'bg-gray-100';
   const skeletonBorder = isDarkMode ? 'border-border/40' : 'border-gray-200';
   const skeletonHighlight = isDarkMode ? 'bg-muted/40' : 'bg-gray-200';
-  const skeletonShimmer = isDarkMode ? 'via-[#2A1B3D]/30' : 'via-gray-100';
+  const skeletonShimmer = 'via-muted';
   return (
     <div 
       className={`${skeletonBg} border ${skeletonBorder} rounded-lg p-4 h-[200px] shadow-md overflow-hidden relative`}

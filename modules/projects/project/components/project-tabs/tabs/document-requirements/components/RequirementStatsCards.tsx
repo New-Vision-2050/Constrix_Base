@@ -37,7 +37,7 @@ const STAT_VISUAL: Record<
   },
   accepted: {
     icon: CheckCircle2,
-    color: "#16A34A",
+    color: "hsl(var(--success))",
     gradient: "linear-gradient(135deg, rgba(22,163,74,0.28) 0%, rgba(22,163,74,0.06) 100%)",
     glow: "rgba(22, 163, 74, 0.35)",
   },

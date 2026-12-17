@@ -353,7 +353,7 @@ const ProfileDrop = () => {
             {selectedBranch?.id === branch.id && (
               <CheckIcon
                 size={16}
-                style={{ marginLeft: "auto", color: "#16a34a" }}
+                style={{ marginLeft: "auto", color: "hsl(var(--success))" }}
               />
             )}
           </MenuItem>
