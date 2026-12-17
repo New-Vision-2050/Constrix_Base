@@ -3,6 +3,10 @@
 import React, { createContext, useEffect, useState } from "react";
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+import { getCookie } from "cookies-next";
+import { baseURL } from "@/config/axios-config";
+import { getClientHost } from "@/utils/get-client-host";
+import { isDevelopment } from "@/utils/is-development";
 import { toast } from "sonner";
 import { ClientRequestInboxEchoSubscriber } from "@/modules/crm-settings/inbox/components/ClientRequestInboxEchoSubscriber";
 
@@ -47,6 +51,14 @@ export function EchoProvider({
       ? new URL(process.env.NEXT_PUBLIC_API_BASE_URL).hostname
       : window.location.hostname;
 
+    // Private channels (e.g. the HR inbox) are authorized by the API, not by
+    // this Next.js app. Without authEndpoint, Echo posts to /broadcasting/auth
+    // on the frontend domain, which returns a 404 HTML page.
+    const token = getCookie("new-vision-token");
+    const host = isDevelopment
+      ? process.env.NEXT_PUBLIC_X_DOMAIN
+      : getClientHost() || process.env.NEXT_PUBLIC_X_DOMAIN;
+
     const instance = new Echo({
       broadcaster: "reverb",
       key: process.env.NEXT_PUBLIC_REVERB_KEY  ,//
@@ -57,6 +69,14 @@ export function EchoProvider({
       enabledTransports: ["ws", "wss"],
       encrypted: true,
       disableStats: true,
+      authEndpoint: `${baseURL}/forum/broadcasting/auth`,
+      auth: {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Accept: "application/json",
+          ...(host ? { "X-Domain": host } : {}),
+        },
+      },
     });
 
     console.log("[Echo] Initializing Echo with config:", {
