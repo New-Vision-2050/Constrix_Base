@@ -108,8 +108,8 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
                   <span
                     className="inline-block px-2 py-1 text-xs font-semibold leading-none rounded-full whitespace-nowrap"
                     style={{
-                      backgroundColor: "#F2F2F2",
-                      color: "#6c757d",
+                      backgroundColor: "hsl(var(--muted))",
+                      color: "hsl(var(--muted-foreground))",
                     }}
                   >
                     {branch.manager?.name}
@@ -120,8 +120,8 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
                       key={user?.id}
                       className="inline-block px-2 py-1 text-xs font-semibold leading-none rounded-full whitespace-nowrap"
                       style={{
-                        backgroundColor: "#F2F2F2",
-                        color: "#6c757d",
+                        backgroundColor: "hsl(var(--muted))",
+                        color: "hsl(var(--muted-foreground))",
                       }}
                     >
                       {user?.name}

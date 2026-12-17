@@ -15,7 +15,7 @@ const TimeBox: React.FC<TimeBoxProps> = ({ label, time, defaultTime }) => {
   const isDarkMode = currentTheme === 'dark';
   
   // Theme specific colors
-  const bgColor = isDarkMode ? "#101026" : "#f5f5f5";
+  const bgColor = "hsl(var(--muted))";
   const borderColor = isDarkMode ? "border-gray-700" : "border-gray-300";
   const labelTextColor = isDarkMode ? "text-gray-400" : "text-gray-600";
   const valueTextColor = isDarkMode ? "text-white" : "text-gray-900";

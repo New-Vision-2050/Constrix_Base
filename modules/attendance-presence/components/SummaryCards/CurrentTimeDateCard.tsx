@@ -31,7 +31,7 @@ export default function CurrentTimeDateCard() {
           {time}
         </span>
         {period ? (
-          <span className="text-xl font-bold" style={{ color: "#F5A623" }}>
+          <span className="text-xl font-bold" style={{ color: "hsl(var(--warning))" }}>
             {period}
           </span>
         ) : null}

@@ -87,7 +87,7 @@ export default function ContractStatusCardContent({ contractData }: PropsT) {
           const progress = Math.min(100, Math.max(0, passedPercentage ?? 0));
           const isComplete = progress >= 100;
           const dashOffset = circumference - (progress / 100) * circumference;
-          const progressColor = isComplete ? "#22c55e" : "#2563eb";
+          const progressColor = isComplete ? "hsl(var(--success))" : "#2563eb";
 
           return (
             <div

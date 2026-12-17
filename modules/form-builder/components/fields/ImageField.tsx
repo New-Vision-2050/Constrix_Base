@@ -179,7 +179,7 @@ const ImageField: React.FC<ImageFieldProps> = ({
   }, [onChange, formInstance, field.name]);
 
   return (
-    <div className="p-4 bg-[#1b103d] rounded-lg text-white">
+    <div className="p-4 bg-card rounded-lg text-card-foreground">
       <input
         ref={fileInputRef}
         type="file"
@@ -193,7 +193,7 @@ const ImageField: React.FC<ImageFieldProps> = ({
       {!preview && (
         <div
           onClick={handleUploadClick}
-          className="flex flex-col items-center justify-center cursor-pointer bg-[#28175a] rounded-lg p-6 hover:bg-[#32206b] transition-colors"
+          className="flex flex-col items-center justify-center cursor-pointer bg-muted rounded-lg p-6 hover:bg-accent transition-colors"
           style={{
             width: field.imageConfig?.previewWidth || "100%",
             height: field.imageConfig?.previewHeight || "200px",

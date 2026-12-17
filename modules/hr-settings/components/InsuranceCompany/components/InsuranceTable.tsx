@@ -197,7 +197,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
         sx={{
           fontSize: "24px",
           fontWeight: 700,
-          color: isDarkMode ? "#fff" : "#111827",
+          color: "hsl(var(--foreground))",
         }}
       >
         {insurance.name}
@@ -297,11 +297,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                 <Box
                   component="fieldset"
                   sx={{
-                    border: `1px solid ${
-                      isDarkMode
-                        ? "rgba(255, 255, 255, 0.4)"
-                        : "#d1d5db"
-                    }`,
+                    border: `1px solid hsl(var(--border))`,
                     borderRadius: "24px",
                     px: 3,
                     pb: 3,
@@ -325,7 +321,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                       sx={{
                         fontSize: "24px",
                         fontWeight: 700,
-                        color: isDarkMode ? "#fff" : "#111827",
+                        color: "hsl(var(--foreground))",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -337,9 +333,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                       sx={{
                         flex: 1,
                         height: "1px",
-                        background: isDarkMode
-                          ? "rgba(255, 255, 255, 0.4)"
-                          : "#d1d5db",
+                        background: "hsl(var(--border))",
                       }}
                     />
 
@@ -534,7 +528,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                       </Box>
                       {isEditingPolicy && (
                         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 3 }}>
-                          <Button onClick={handleCancelEdit} variant="outlined" size="small" sx={{ borderColor: "#ef4444", color: "#ef4444" }}>
+                          <Button onClick={handleCancelEdit} variant="outlined" size="small" sx={{ borderColor: "hsl(var(--danger))", color: "hsl(var(--danger))" }}>
                             {t("cancel")}
                           </Button>
                           <Button onClick={handleSavePolicy} variant="contained" size="small" sx={{ backgroundColor: "primary.main", color: "white" }}>
@@ -554,11 +548,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                   <Box
                       component="fieldset"
                       sx={{
-                        border: `1px solid ${
-                            isDarkMode
-                                ? "rgba(255, 255, 255, 0.4)"
-                                : "#d1d5db"
-                        }`,
+                        border: `1px solid hsl(var(--border))`,
                         borderRadius: "24px",
                         px: 3,
                         pb: 3,
@@ -584,7 +574,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                         sx={{
                           fontSize: "24px",
                           fontWeight: 700,
-                          color: isDarkMode ? "#fff" : "#111827",
+                          color: "hsl(var(--foreground))",
                           whiteSpace: "nowrap",
                         }}
                       >
@@ -596,9 +586,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                         sx={{
                           flex: 1,
                           height: "1px",
-                          background: isDarkMode
-                            ? "rgba(255, 255, 255, 0.4)"
-                            : "#d1d5db",
+                          background: "hsl(var(--border))",
                         }}
                       />
 
@@ -718,13 +706,13 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                                       position: "absolute",
                                       top: -8,
                                       right: -8,
-                                      backgroundColor: "#ef4444",
+                                      backgroundColor: "hsl(var(--destructive))",
                                       color: "white",
                                       width: 24,
                                       height: 24,
                                       p: 0,
                                       "&:hover": {
-                                        backgroundColor: "#dc2626",
+                                        backgroundColor: "hsl(var(--destructive))",
                                       },
                                     }}
                                 >
@@ -755,8 +743,8 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                               onClick={handleCancelEditAttachment}
                               variant="outlined"
                               sx={{
-                                borderColor: "#ef4444",
-                                color: "#ef4444",
+                                borderColor: "hsl(var(--danger))",
+                                color: "hsl(var(--danger))",
                                 borderRadius: "8px",
                                 textTransform: "none",
                               }}
@@ -775,7 +763,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
             <Box
               component="fieldset"
               sx={{
-                border: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.4)" : "#d1d5db"}`,
+                border: `1px solid hsl(var(--border))`,
                 borderRadius: "24px",
                 px: 3,
                 pb: 3,
@@ -789,7 +777,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                   px: 2,
                   fontSize: "24px",
                   fontWeight: 700,
-                  color: isDarkMode ? "#fff" : "#111827",
+                  color: "hsl(var(--foreground))",
                 }}
               >
                 {selectedInsurance?.name || "تأمين بوبا"}
@@ -800,22 +788,22 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("employeeName")}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("category")}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("dependents")}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("coveragePercentage")}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("status")}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.2)" : "#e5e7eb"}` }}>
+                      <TableCell align="center" sx={{ color: secondaryTextColor, fontWeight: 600, borderBottom: `1px solid hsl(var(--border))` }}>
                         {t("action")}
                       </TableCell>
                     </TableRow>
@@ -833,7 +821,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                           sx={{
                             '&:last-child td': { borderBottom: 0 },
                             '& td': { 
-                              borderBottom: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.1)" : "#f3f4f6"}`,
+                              borderBottom: `1px solid hsl(var(--border))`,
                               py: 2
                             }
                           }}
@@ -842,17 +830,17 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                             {employee.user?.name || employee.employee_name || employee.user_name || (Array.isArray(employee.name) ? employee.name[0] : employee.name) || `ID: ${employee.employee_id?.substring(0, 8)}...`}
                           </TableCell>
                           <TableCell align="center">
-                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "#fbbf24" }}>
+                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "hsl(var(--warning))" }}>
                               {employee.medical_insurance_category?.name || "-"}
                             </Typography>
                           </TableCell>
                           <TableCell align="center">
-                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "#8b5cf6" }}>
+                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "hsl(var(--primary))" }}>
                               {employee.family_members?.length ? `${employee.family_members.length} عائل` : "-"}
                             </Typography>
                           </TableCell>
                           <TableCell align="center">
-                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "#ec4899" }}>
+                            <Typography variant="body2" sx={{ fontWeight: "medium", color: "hsl(var(--primary))" }}>
                               {employee.amount ? `${employee.amount} ريال` : (employee.value ? `${employee.value} ريال` : "-")}
                             </Typography>
                           </TableCell>
@@ -862,7 +850,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                               size="small"
                               sx={{
                                 backgroundColor: "transparent",
-                                color: "#10b981",
+                                color: "hsl(var(--success))",
                                 borderRadius: "20px",
                                 px: 2,
                                 fontSize: "12px",
@@ -884,7 +872,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                               size="small"
                               onClick={(e) => handleActionMenuOpen(e, employee)}
                               sx={{
-                                backgroundColor: "#64748b",
+                                backgroundColor: "hsl(var(--muted-foreground))",
                                 color: "#fff",
                                 borderRadius: "8px",
                                 px: 2,
@@ -892,7 +880,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                                 textTransform: "none",
                                 minWidth: "60px",
                                 "&:hover": {
-                                  backgroundColor: "#475569",
+                                  backgroundColor: "hsl(var(--muted-foreground) / 0.85)",
                                 }
                               }}
                             >
@@ -915,7 +903,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                                 <EditIcon fontSize="small" sx={{ mr: 1 }} />
                                 تعديل
                               </MenuItem>
-                              <MenuItem onClick={handleDeleteEmployeeAction} sx={{ color: "#ef4444" }}>
+                              <MenuItem onClick={handleDeleteEmployeeAction} sx={{ color: "hsl(var(--danger))" }}>
                                 <X fontSize="small" sx={{ mr: 1 }} />
                                 حذف
                               </MenuItem>
@@ -941,7 +929,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
             <Box
               component="fieldset"
               sx={{
-                border: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.4)" : "#d1d5db"}`,
+                border: `1px solid hsl(var(--border))`,
                 borderRadius: "24px",
                 px: 3,
                 pb: 3,
@@ -955,7 +943,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                   px: 2,
                   fontSize: "24px",
                   fontWeight: 700,
-                  color: isDarkMode ? "#fff" : "#111827",
+                  color: "hsl(var(--foreground))",
                 }}
               >
                 جميع الفئات
@@ -968,7 +956,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                       key={category.id || `category-${index}`}
                       component="fieldset"
                       sx={{
-                        border: `1px solid ${isDarkMode ? "rgba(255, 255, 255, 0.4)" : "#d1d5db"}`,
+                        border: `1px solid hsl(var(--border))`,
                         borderRadius: "24px",
                         px: 3,
                         pb: 3,
@@ -1006,7 +994,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                           sx={{
                             fontSize: "18px",
                             fontWeight: 700,
-                            color: isDarkMode ? "#fff" : "#111827",
+                            color: "hsl(var(--foreground))",
                           }}
                         >
                           {category.name}
@@ -1112,7 +1100,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: isDarkMode ? '#251842' : 'white',
+            backgroundColor: "hsl(var(--card))",
             color: textColor,
           },
         }}
@@ -1144,7 +1132,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                   px: 2,
                   fontSize: "24px",
                   fontWeight: 700,
-                  color: isDarkMode ? "#fff" : "#111827",
+                  color: "hsl(var(--foreground))",
                 }}
               >
                 {t("insuranceDetails") || "تفاصيل التأمين"}

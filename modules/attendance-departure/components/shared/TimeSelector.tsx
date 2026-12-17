@@ -33,11 +33,11 @@ const TimeSelector: React.FC<TimeSelectorProps> = ({
   const isLTR = pathname?.includes("/en/") || pathname?.startsWith("/en");
 
   // Theme specific colors
-  const bgColor = isDarkMode ? "#101026" : "#f5f5f5";
+  const bgColor = "hsl(var(--muted))";
   const borderColor = isDarkMode ? "border-gray-700" : "border-gray-300";
   const labelTextColor = isDarkMode ? "text-gray-400" : "text-gray-600";
   const textColor = isDarkMode ? "text-white" : "text-gray-900";
-  const accentBgColor = isDarkMode ? "#E91E63" : "#D81B60";
+  const accentBgColor = "hsl(var(--primary))";
   return (
     <div className="flex flex-col items-start gap-2">
       <span className={`text-xs mx-1 ${labelTextColor}`}>{label}</span>

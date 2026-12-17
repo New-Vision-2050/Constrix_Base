@@ -20,27 +20,27 @@ const STATUS_CONFIG: Record<DocumentRequirementSubmissionStatus, StatusStyle> =
   {
     under_review: {
       labelKey: "underReview",
-      color: "#F59E0B",
+      color: "hsl(var(--warning))",
       bg: "rgba(245, 158, 11, 0.15)",
     },
     in_progress: {
       labelKey: "inProgress",
-      color: "#22C55E",
+      color: "hsl(var(--success))",
       bg: "rgba(34, 197, 94, 0.15)",
     },
     awaiting_acceptance: {
       labelKey: "awaitingAcceptance",
-      color: "#EAB308",
+      color: "hsl(var(--warning))",
       bg: "rgba(234, 179, 8, 0.15)",
     },
     rejected: {
       labelKey: "rejected",
-      color: "#EF4444",
+      color: "hsl(var(--danger))",
       bg: "rgba(239, 68, 68, 0.15)",
     },
     accepted: {
       labelKey: "accepted",
-      color: "#22C55E",
+      color: "hsl(var(--success))",
       bg: "rgba(34, 197, 94, 0.15)",
     },
     certified: {

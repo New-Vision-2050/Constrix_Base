@@ -21,7 +21,7 @@ const DisplayField: React.FC<DisplayFieldProps> = ({
   
 
   const labelColor = isDarkMode ? "text-gray-400" : "text-gray-600";
-  const bgColor = isDarkMode ? "#101026" : "#f5f5f5";
+  const bgColor = "hsl(var(--muted))";
   const borderColor = isDarkMode ? "border-gray-700" : "border-gray-300";
   const textColor = isDarkMode ? "text-white" : "text-gray-800";
   return (

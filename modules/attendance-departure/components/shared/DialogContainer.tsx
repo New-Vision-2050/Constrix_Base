@@ -25,7 +25,7 @@ const DialogContainer: React.FC<DialogContainerProps> = ({
   const isDarkMode = currentTheme === 'dark';
   
   // Theme specific colors
-  const bgColor = isDarkMode ? "#140F35" : "#FFFFFF";
+  const bgColor = "hsl(var(--card))";
   const textColor = isDarkMode ? "text-white" : "text-gray-800";
   const titleColor = isDarkMode ? "text-white" : "text-gray-900";
   return (
