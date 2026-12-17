@@ -32,7 +32,7 @@ export default function VacationPoliciesTab() {
     <Can check={[PERMISSIONS.vacations.settings.leavePolicy.view]}>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* First column takes 1 column (1/4 width) on tablet+ and full width on mobile */}
-        {/* <div className="col-span-1 bg-[#140F35] rounded-lg p-4">
+        {/* <div className="col-span-1 bg-card rounded-lg p-4">
           <BranchiesLst />
         </div> */}
 

@@ -22,7 +22,7 @@ type UserDashboardCxtType = {
 };
 
 export const UserDashboardCxt = createContext<UserDashboardCxtType>(
-  {} as UserDashboardCxtType
+  {} as UserDashboardCxtType,
 );
 
 // ** create a custom hook to use the context
@@ -30,7 +30,7 @@ export const useUserDashboardCxt = () => {
   const context = useContext(UserDashboardCxt);
   if (!context) {
     throw new Error(
-      "useUserDashboardCxt must be used within a UserDashboardCxtProvider"
+      "useUserDashboardCxt must be used within a UserDashboardCxtProvider",
     );
   }
   return context;
@@ -46,7 +46,8 @@ export const UserDashboardCxtProvider = ({
 
   const { data: userPersonalData } = useUserPersonalData();
 
-  const { data: overview, isLoading: isOverviewLoading } = useDashboardOverview();
+  const { data: overview, isLoading: isOverviewLoading } =
+    useDashboardOverview();
 
   // ** handle side effects
 

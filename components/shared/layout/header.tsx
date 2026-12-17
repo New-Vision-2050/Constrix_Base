@@ -6,8 +6,9 @@ import Notification from "./notification";
 import ProfileDrop from "./profile-drop";
 import Breadcrumbs, { getRoutesMap } from "../breadcrumbs";
 import { useLocale, useTranslations } from "next-intl";
-import { Box, Stack, IconButton, useTheme } from "@mui/material";
+import { Box, Stack, IconButton, useTheme, alpha } from "@mui/material";
 import { Menu } from "lucide-react";
+import { useUiStyle } from "@/providers/ui-style-provider";
 
 interface HeaderProps {
   onMobileMenuClick?: () => void;
@@ -16,6 +17,8 @@ interface HeaderProps {
 const Header = ({ onMobileMenuClick }: HeaderProps) => {
   const locale = useLocale();
   const theme = useTheme();
+  const { uiStyle } = useUiStyle();
+  const isModern = uiStyle === "modern";
 
   // Get the routes map based on the current language
   const t = useTranslations("breadcrumbs");
@@ -37,22 +40,35 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
       sx={{
         display: "flex",
         height: "64px",
-        mx: { xs: 1, md: 3.5 },
-        mb: 2.5,
-        mt: 2,
         minWidth: 0,
-        backgroundColor: "background.paper",
-        backdropFilter: "blur(15px)",
-        borderRadius: "12px",
-        border: `1px solid ${borderColor}`,
-        boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
         alignItems: "center",
         gap: 2,
-        transition: "all 200ms ease-in-out",
         px: { xs: 1.5, md: 3 },
-        "&:hover": {
-          boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
-        },
+        ...(isModern
+          ? {
+              // New design: a flush bar that stays on top while the page scrolls.
+              position: "sticky",
+              top: 0,
+              zIndex: 20,
+              mb: 3,
+              backgroundColor: alpha(theme.palette.background.default, 0.85),
+              backdropFilter: "blur(12px)",
+              borderBottom: `1px solid ${theme.palette.divider}`,
+            }
+          : {
+              mx: { xs: 1, md: 3.5 },
+              mb: 2.5,
+              mt: 2,
+              backgroundColor: "background.paper",
+              backdropFilter: "blur(15px)",
+              borderRadius: "12px",
+              border: `1px solid ${borderColor}`,
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+              transition: "all 200ms ease-in-out",
+              "&:hover": {
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
+              },
+            }),
       }}
     >
       <Stack
@@ -105,9 +121,7 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
         >
           <ToggleLang />
           <ToggleMode />
-          <Box sx={{ display: { xs: "none", sm: "flex" } }}>
-            <ToggleTheme />
-          </Box>
+          <ToggleTheme />
           <Notification />
           <ProfileDrop />
         </Stack>

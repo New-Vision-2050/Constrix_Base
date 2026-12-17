@@ -16,7 +16,7 @@ interface UserProfileActivityTimelineProps {
 
 function timeAgo(updatedTime: Date, currentTime: Date) {
   const diffInMinutes = Math.floor(
-    (currentTime.getTime() - updatedTime.getTime()) / 60000
+    (currentTime.getTime() - updatedTime.getTime()) / 60000,
   );
   if (diffInMinutes < 60) {
     return `${diffInMinutes} دقيقة`;

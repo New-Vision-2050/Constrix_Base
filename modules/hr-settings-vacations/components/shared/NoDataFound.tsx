@@ -15,10 +15,10 @@ export default function NoDataFound({
   icon,
 }: NoDataFoundProps) {
   return (
-    <div className="flex flex-col items-center justify-center w-full h-64 p-8 rounded-lg bg-[#140F35]/40">
+    <div className="flex flex-col items-center justify-center w-full h-64 p-8 rounded-lg bg-card/40">
       <div className="flex flex-col items-center justify-center gap-4 text-center">
         {/* Icon or default document icon */}
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-[#2A1B3D] shadow-lg text-pink-500">
+        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-muted shadow-lg text-pink-500">
           {icon || (
             <svg
               xmlns="http://www.w3.org/2000/svg"

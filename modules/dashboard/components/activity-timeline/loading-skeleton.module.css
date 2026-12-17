@@ -34,7 +34,7 @@
 }
 
 .skeleton-item::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
@@ -50,7 +50,8 @@
 }
 
 @keyframes pulse-soft {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.4;
   }
   50% {

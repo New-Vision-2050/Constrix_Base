@@ -12,7 +12,7 @@ type PropsT = {
 };
 
 export default function TimeLineItem(props: PropsT) {
-  const t = useTranslations('activitiesLogs.logs')
+  const t = useTranslations("activitiesLogs.logs");
   let pointBgColorClass = "bg-pink-500";
   let activityIcon = <PlusIcon className="w-4 h-4" />;
   const { title, time, descriptionContent, event, isLastItem = false } = props;
@@ -47,14 +47,16 @@ export default function TimeLineItem(props: PropsT) {
         >
           {activityIcon}
         </div>
-        {!isLastItem && <div className="w-px bg-gray-300 dark:bg-gray-600 h-full"></div>}
+        {!isLastItem && (
+          <div className="w-px bg-gray-300 dark:bg-gray-600 h-full"></div>
+        )}
       </div>
       <div className="flex-grow ">
         <div className="flex justify-between flex-wrap gap-4 mb-2">
           <span className="font-medium">
             {operationTitle(event ?? "created")}
           </span>
-          <span className="text-sm text-gray-500">{time}</span>
+          <span className="text-sm text-muted-foreground">{time}</span>
         </div>
         <p className="mb-2">{title}</p>
         <div className="flex items-center gap-2 px-3 py-1">

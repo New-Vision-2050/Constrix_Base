@@ -596,7 +596,7 @@ export default function FaceLivenessCamera({
       </p>
 
       {phase === "camera-error" ? (
-        <p className="text-center text-sm font-medium text-[#FF2D78]">
+        <p className="text-center text-sm font-medium text-primary">
           {t("cannotRegisterWithoutCamera")}
         </p>
       ) : null}
@@ -627,7 +627,7 @@ export default function FaceLivenessCamera({
         {capturedFile && previewUrl ? (
           <>
             <Button
-              className="min-w-28 rounded-full bg-[#FF2D78] hover:bg-[#FF2D78]/90"
+              className="min-w-28 rounded-full bg-primary-solid hover:bg-primary-solid/90/90"
               onClick={() => onVerified(capturedFile)}
             >
               <Check className="mr-2 size-4" />

@@ -45,7 +45,7 @@ const LoginWaysExecutionBtn = ({ id }: { id: string }) => {
     <>
       <DropdownMenu dir="rtl">
         <DropdownMenuTrigger asChild>
-          <Button className="px-5 bg-[#8785A2] hover:bg-[#8785A2] rotate-svg-child">
+          <Button className="px-5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rotate-svg-child">
             {t("Companies.Actions")}
             <ChevronDown />
           </Button>
