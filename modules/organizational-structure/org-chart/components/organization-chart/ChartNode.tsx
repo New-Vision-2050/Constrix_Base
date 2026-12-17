@@ -97,28 +97,28 @@ const ChartNode: React.FC<ChartNodeProps> = ({
 
       <div className="flex flex-wrap gap-2 max-w-[300px]">
         {node?.user_count ? (
-          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-[#512B4F] rounded-2xl text-[12px] text-primary flex justify-center items-center">
+          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-primary/15 rounded-2xl text-[12px] text-primary flex justify-center items-center">
             {node?.user_count} موظف
           </div>
         ) : (
           ""
         )}
         {node?.branch_count ? (
-          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-muted rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">
+          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-muted rounded-2xl text-[12px] text-warning flex justify-center items-center">
             {node?.branch_count} فرع
           </div>
         ) : (
           ""
         )}
         {node?.management_count ? (
-          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-[#38484A] rounded-2xl text-[12px] text-[#18CB5F] flex justify-center items-center">
+          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-success/15 rounded-2xl text-[12px] text-success flex justify-center items-center">
             {node?.management_count} إدارة
           </div>
         ) : (
           ""
         )}
         {node?.department_count ? (
-          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-[#512B4F] rounded-2xl text-[12px] text-primary flex justify-center items-center">
+          <div className="w-1/2 p-1 flex-1 min-w-[82px] bg-primary/15 rounded-2xl text-[12px] text-primary flex justify-center items-center">
             {node?.department_count} قسم
           </div>
         ) : (
@@ -147,7 +147,7 @@ const ManagerComponent = ({
             ? "bg-primary"
             : name === "No Manager Assigned"
             ? "bg-gray-600"
-            : "bg-[#F19B02]"
+            : "bg-warning"
         )}
       >
         {name ? name?.[0]?.toUpperCase() : "N/A"}

@@ -55,7 +55,12 @@ export default function ExpiredIDsContent() {
   });
 
   // Fetch data
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [QUERY_KEY, branchId, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await InfoAlertApi.list({
@@ -115,6 +120,8 @@ export default function ExpiredIDsContent() {
     selectable: true,
     getRowId: (row: InfoAlertItem) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
     onExport: async () => {

@@ -41,7 +41,12 @@ function ContactBannersTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       CONTACT_BANNERS_QUERY_KEY,
       params.page,
@@ -115,6 +120,8 @@ function ContactBannersTable() {
     selectable: true,
     getRowId: (page: BannersRow) => page.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

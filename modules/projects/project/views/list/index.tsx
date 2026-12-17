@@ -87,7 +87,12 @@ function ProjectsList() {
     setStatisticsRefreshKey((prev) => prev + 1);
   }, []);
 
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       PROJECTS_QUERY_KEY,
       params.page,
@@ -203,6 +208,8 @@ function ProjectsList() {
     selectable: true,
     getRowId: (row: ProjectRow) => String(row.id),
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     onExport: async () => {},
   });

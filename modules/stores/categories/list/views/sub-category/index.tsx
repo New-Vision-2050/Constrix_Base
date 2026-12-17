@@ -41,7 +41,7 @@ function SubCategoriesView() {
     initialSortDirection: "asc",
   });
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: [
       SUB_CATEGORIES_QUERY_KEY,
       params.page,
@@ -106,6 +106,8 @@ function SubCategoriesView() {
     selectable: true,
     getRowId: (row: CategoryRow) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
   });
 

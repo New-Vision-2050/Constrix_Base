@@ -19,8 +19,15 @@ import {
   Checkbox,
   Alert,
   Chip,
+  Button,
 } from "@mui/material";
-import { InboxOutlined, SearchOff } from "@mui/icons-material";
+import {
+  ErrorOutline,
+  InboxOutlined,
+  Refresh,
+  SearchOff,
+} from "@mui/icons-material";
+import { resolveApiMessage } from "@/lib/resolve-api-message";
 import { darken, lighten } from "@mui/material/styles";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
@@ -252,6 +259,9 @@ export function createTableComponent<TRow>() {
       ? props.state.columnGrouping?.columnGroupMap
       : props.columnGroupMap;
     const loadingOptions = props.loadingOptions || { rows: 5 };
+    const error = props.error ?? (isUsingState ? props.state.table.error : undefined);
+    const onRetry =
+      props.onRetry ?? (isUsingState ? props.state.table.onRetry : undefined);
     const stickyHeader = props.stickyHeader ?? true;
     // MUI's TableContainer sets overflow-x: auto by default, which makes the
     // browser treat it as the nearest scrolling ancestor for position:
@@ -635,6 +645,48 @@ export function createTableComponent<TRow>() {
       );
     };
 
+    // Render Error State in Table Body (load failed: say so instead of "no data")
+    const renderErrorState = () => {
+      const colSpan = selectable ? columns.length + 1 : columns.length;
+      return (
+        <TableRow>
+          <TableCell colSpan={colSpan} sx={{ border: 0 }}>
+            <Box
+              role="alert"
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                minHeight: 300,
+                flexDirection: "column",
+                gap: 1.5,
+                color: "text.secondary",
+                textAlign: "center",
+              }}
+            >
+              <ErrorOutline sx={{ fontSize: 56, color: "error.main" }} />
+              <Typography variant="h6" color="text.primary">
+                {t("LoadError")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {resolveApiMessage(error, t("LoadErrorDescription"))}
+              </Typography>
+              {onRetry && (
+                <Button
+                  variant="outlined"
+                  startIcon={<Refresh />}
+                  onClick={() => onRetry()}
+                  sx={{ mt: 1, minHeight: 40 }}
+                >
+                  {t("Retry")}
+                </Button>
+              )}
+            </Box>
+          </TableCell>
+        </TableRow>
+      );
+    };
+
     // Render Empty State in Table Body
     const renderEmptyState = () => {
       const colSpan = selectable ? columns.length + 1 : columns.length;
@@ -804,7 +856,9 @@ export function createTableComponent<TRow>() {
             <TableBody>
               {loading
                 ? renderLoadingState()
-                : data.length === 0
+                : error && data.length === 0
+                  ? renderErrorState()
+                  : data.length === 0
                   ? renderEmptyState()
                   : data.map((row, index) => (
                       <DataRow

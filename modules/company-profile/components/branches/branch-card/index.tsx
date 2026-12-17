@@ -62,8 +62,8 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
             className={cn(
               "px-4 py-1 rounded-full",
               isMainBranch
-                ? "bg-[#FFE8F3] text-primary hover:bg-[#FFE8F3] "
-                : "bg-[#463D5D] text-primary hover:bg-[#463D5D] "
+                ? "bg-primary/10 text-primary hover:bg-primary/15 "
+                : "bg-primary/10 text-primary hover:bg-primary/15 "
             )}
           >
             {isMainBranch ? t("main") : t("sub")}

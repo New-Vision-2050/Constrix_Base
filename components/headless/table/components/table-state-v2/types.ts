@@ -100,6 +100,9 @@ export type TableStateV2Options<TRow> = {
   // Loading & Filtering
   loading?: boolean;
   filtered?: boolean;
+  // Load error (e.g. react-query `error`) and retry (e.g. `refetch`)
+  error?: unknown;
+  onRetry?: () => void;
 
   // Actions
   onExport?: (selectedRows: TRow[]) => void | Promise<void>;
@@ -115,6 +118,8 @@ export type TableStateV2<TRow> = {
     sortDirection?: "asc" | "desc";
     loading: boolean;
     filtered: boolean;
+    error?: unknown;
+    onRetry?: () => void;
     handleSort: (key: string) => void;
     selectable: boolean;
     searchable: boolean;

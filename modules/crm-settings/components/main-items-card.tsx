@@ -185,7 +185,7 @@ function ProjectTermsView({ projectTypeId }: ProjectTermsViewProps) {
   });
 
   // Fetch term settings
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: ["term-settings", projectTypeId, params.page, params.limit, params.search],
     queryFn: async () => {
       const response = await ProjectTermsApi.getTermSettings({
@@ -371,6 +371,8 @@ function ProjectTermsView({ projectTypeId }: ProjectTermsViewProps) {
     params,
     getRowId: (term) => term.id.toString(),
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
     filtered: params.search !== "",
   });

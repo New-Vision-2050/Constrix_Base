@@ -44,7 +44,7 @@ export function MainCategoriesTableV2() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery directly
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, refetch, error: tableLoadError } = useQuery({
     queryKey: [
       "categories",
       params.page,
@@ -140,6 +140,8 @@ export function MainCategoriesTableV2() {
     params,
     getRowId: (category) => category.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => refetch(),
     searchable: true,
     filtered: params.search !== "",
   });

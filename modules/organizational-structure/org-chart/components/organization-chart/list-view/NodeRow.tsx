@@ -50,13 +50,13 @@ const NodeRow: React.FC<NodeRowProps> = ({
           <h3 className="font-bold text-lg">{node.name}</h3>
           <div className="flex flex-1 gap-3">
             {node?.user_count ? <div
-              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#512B4F] rounded-2xl text-[12px] text-primary flex justify-center items-center">{node?.user_count} موظف</div> : ''}
+              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-primary/15 rounded-2xl text-[12px] text-primary flex justify-center items-center">{node?.user_count} موظف</div> : ''}
             {node?.branch_count ? <div
-              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-muted rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">{node?.branch_count} فرع</div> : ''}
+              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-muted rounded-2xl text-[12px] text-warning flex justify-center items-center">{node?.branch_count} فرع</div> : ''}
             {node?.management_count ? <div
-              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#38484A] rounded-2xl text-[12px] text-[#18CB5F] flex justify-center items-center">{node?.management_count} إدارة</div> : ''}
+              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-success/15 rounded-2xl text-[12px] text-success flex justify-center items-center">{node?.management_count} إدارة</div> : ''}
             {node?.department_count ? <div
-              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#512B4F] rounded-2xl text-[12px] text-primary flex justify-center items-center">{node?.department_count} قسم</div> : ''}
+              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-primary/15 rounded-2xl text-[12px] text-primary flex justify-center items-center">{node?.department_count} قسم</div> : ''}
           </div>
         </div>
         <div className="flex justify-end gap-2">

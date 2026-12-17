@@ -36,6 +36,12 @@ export const tableMessages = new MessagesGroup({
   NoDataDescription: _m("There is no data to display", "لا توجد بيانات لعرضها"),
   NoResultsFound: _m("No results found", "لم يتم العثور على نتائج"),
   NoResultsDescription: _m("Try adjusting your filters", "حاول تعديل الفلاتر"),
+  LoadError: _m("Couldn't load the data", "تعذّر تحميل البيانات"),
+  LoadErrorDescription: _m(
+    "Check your connection and try again",
+    "تأكد من الاتصال وحاول مرة أخرى",
+  ),
+  Retry: _m("Try again", "إعادة المحاولة"),
 
   // Column Visibility translations
   Columns: _m("Columns", "الأعمدة"),

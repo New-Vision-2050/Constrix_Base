@@ -41,10 +41,10 @@ const EmployeeNode: React.FC<EmployeeNodeProps> = ({
     >
       <div className={cn('w-[42px] h-[42px] flex justify-center items-center font-semibold rounded-full',
         isDeputy
-          ? 'bg-[#18CB5F]'
+          ? 'bg-success'
           : (node.name === 'No Manager Assigned'
           ? 'bg-gray-600'
-          : (node.type === 'manager' ? 'bg-primary' : 'bg-[#F19B02]'))
+          : (node.type === 'manager' ? 'bg-primary' : 'bg-warning'))
       )}>
         {node.name? node.name?.[0]?.toUpperCase(): 'N/A'}
       </div>

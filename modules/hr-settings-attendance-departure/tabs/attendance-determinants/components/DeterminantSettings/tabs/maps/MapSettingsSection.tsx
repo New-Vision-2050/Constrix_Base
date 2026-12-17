@@ -240,7 +240,12 @@ export default function MapSettingsSection({
 
   const paging = safePagingParams(params.page, params.limit);
 
-  const { data: apiBody, isLoading } = useQuery({
+  const {
+    data: apiBody,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       "constraint-locations",
       constraintId,
@@ -485,6 +490,8 @@ export default function MapSettingsSection({
     params,
     getRowId: (row: MapLocationRow) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     filtered: false,
     selectable: false,
     searchable: false,

@@ -130,7 +130,12 @@ export default function PricesOffersIndex() {
     params.search,
   ]);
 
-  const { data, isLoading } = useQuery({
+  const {
+    data,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: ["client-requests", listParams],
     queryFn: async () => {
       const response = await ClientRequestsApi.list(listParams);
@@ -282,6 +287,8 @@ export default function PricesOffersIndex() {
     selectable: true,
     getRowId: (row: ClientRequestRow) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered:
       params.search !== "" ||

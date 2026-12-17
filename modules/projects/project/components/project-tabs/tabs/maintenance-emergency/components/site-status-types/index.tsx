@@ -103,7 +103,12 @@ export default function SiteStatusTypesTab({
     [projectTypeId],
   );
 
-  const { data, isLoading } = useSiteStatusTypes(listParams);
+  const {
+    data,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useSiteStatusTypes(listParams);
   const types = useMemo(() => data ?? [], [data]);
 
   const [filterName, setFilterName] = useState("");
@@ -259,6 +264,8 @@ export default function SiteStatusTypesTab({
     params,
     getRowId: (row: SiteStatusTypeWithKeys) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
   });
 

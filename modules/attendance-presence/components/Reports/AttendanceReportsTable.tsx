@@ -28,7 +28,7 @@ function CellValue({
 }) {
   const toneClass =
     tone === "success"
-      ? "text-[#00C853]"
+      ? "text-success"
       : tone === "info"
         ? "text-[#8B9CFF]"
         : tone === "accent"

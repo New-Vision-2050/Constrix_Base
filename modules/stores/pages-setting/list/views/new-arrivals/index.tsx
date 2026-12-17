@@ -41,7 +41,12 @@ function NewArrivalsTable() {
   });
 
   // ✅ STEP 2: Fetch data using useQuery
-  const { data: queryData, isLoading } = useQuery({
+  const {
+    data: queryData,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useQuery({
     queryKey: [
       NEW_ARRIVALS_QUERY_KEY,
       params.page,
@@ -115,6 +120,8 @@ function NewArrivalsTable() {
     selectable: true,
     getRowId: (page: NewArrivalsRow) => page.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
   });

@@ -151,7 +151,7 @@ export function ItemActionsDialog({ open, onClose, item, onUpdate, onDelete, onC
   });
 
   // Fetch children
-  const { data, isLoading, refetch, error } = useQuery({
+  const { data, isLoading, refetch, error} = useQuery({
     queryKey: ["term-children", item?.id, params.page, params.limit],
     queryFn: async () => {
       if (!item?.id) return null;
@@ -313,6 +313,8 @@ export function ItemActionsDialog({ open, onClose, item, onUpdate, onDelete, onC
     params,
     getRowId: (term) => term.id.toString(),
     loading: isLoading,
+    error: error,
+    onRetry: () => refetch(),
     searchable: true,
     filtered: params.search !== "",
   });

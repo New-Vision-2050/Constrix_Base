@@ -200,7 +200,12 @@ export default function AttachmentRequestsTable() {
     initialLimit: 10,
   });
 
-  const { data: queryResult, isLoading } = useAttachmentRequests({
+  const {
+    data: queryResult,
+    isLoading,
+    error: tableLoadError,
+    refetch: retryTableLoad,
+  } = useAttachmentRequests({
     projectId,
     contractualEngagementKey: engagement?.contractualEngagementKey,
     page: params.page,
@@ -339,6 +344,8 @@ export default function AttachmentRequestsTable() {
     selectable: true,
     getRowId: (row: DocumentRow) => row.id,
     loading: isLoading,
+    error: tableLoadError,
+    onRetry: () => retryTableLoad(),
     searchable: true,
     onExport: async () => {},
   });
