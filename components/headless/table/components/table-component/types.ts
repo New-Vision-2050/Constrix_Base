@@ -8,6 +8,7 @@ export type ColumnDef<TRow> = {
   sortable?: boolean; // Whether this column can be sorted
   align?: "left" | "center" | "right" | "justify"; // Alignment for header and body cells
   minWidth?: number; // Minimum column width in px (default: DEFAULT_COLUMN_MIN_WIDTH)
+  defaultHidden?: boolean; // Hidden until the user turns it on from the columns menu
   render: (
     row: TRow,
     index: number,

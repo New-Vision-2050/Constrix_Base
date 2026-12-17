@@ -4,11 +4,19 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Box,
   Button,
+  IconButton,
   LinearProgress,
   MenuItem,
   Typography,
 } from "@mui/material";
-import { LayoutGrid, List, EditIcon, Trash2, Eye } from "lucide-react";
+import {
+  LayoutGrid,
+  List,
+  EditIcon,
+  Trash2,
+  Eye,
+  MoreVertical,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@/i18n/navigation";
@@ -108,11 +116,13 @@ function ProjectsList() {
         ...(f.manager_id ? { manager_id: f.manager_id } : {}),
         ...(f.branch_id ? { branch_id: f.branch_id } : {}),
         ...(f.project_owner_type
-          ? { project_owner_type: f.project_owner_type as "company" | "individual" }
+          ? {
+              project_owner_type: f.project_owner_type as
+                | "company"
+                | "individual",
+            }
           : {}),
-        ...(f.project_owner_id
-          ? { project_owner_id: f.project_owner_id }
-          : {}),
+        ...(f.project_owner_id ? { project_owner_id: f.project_owner_id } : {}),
         ...(f.management_id ? { management_id: f.management_id } : {}),
         ...(f.project_tag_id ? { project_tag_id: f.project_tag_id } : {}),
       });
@@ -142,20 +152,16 @@ function ProjectsList() {
         render: (row: ProjectRow) => (
           <CustomMenu
             renderAnchor={({ onClick }) => (
-              <Button
+              // A quiet icon button: a filled pink button on every row made
+              // the whole table compete with the page's main action.
+              <IconButton
                 size="small"
-                variant="contained"
-                color="inherit"
-                endIcon={<span style={{ fontSize: 9 }}>▼</span>}
                 onClick={onClick}
-                sx={{
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  minWidth: 80,
-                }}
+                aria-label={tProject("tableActions")}
+                sx={{ width: 40, height: 40, color: "text.secondary" }}
               >
-                {tProject("tableActions")}
-              </Button>
+                <MoreVertical size={18} />
+              </IconButton>
             )}
           >
             <Can check={[PERMISSIONS.projectManagement.update]}>
@@ -206,17 +212,31 @@ function ProjectsList() {
     <Box sx={{ display: "flex", gap: 0.5 }}>
       <Button
         size="small"
-        variant={viewMode === "table" ? "contained" : "outlined"}
+        variant="outlined"
+        color={viewMode === "table" ? "primary" : "inherit"}
+        aria-pressed={viewMode === "table"}
         onClick={() => setViewMode("table")}
-        sx={{ minWidth: 36, px: 1 }}
+        sx={{
+          minWidth: 40,
+          height: 40,
+          px: 1,
+          opacity: viewMode === "table" ? 1 : 0.6,
+        }}
       >
         <List size={16} />
       </Button>
       <Button
         size="small"
-        variant={viewMode === "cards" ? "contained" : "outlined"}
+        variant="outlined"
+        color={viewMode === "cards" ? "primary" : "inherit"}
+        aria-pressed={viewMode === "cards"}
         onClick={() => setViewMode("cards")}
-        sx={{ minWidth: 36, px: 1 }}
+        sx={{
+          minWidth: 40,
+          height: 40,
+          px: 1,
+          opacity: viewMode === "cards" ? 1 : 0.6,
+        }}
       >
         <LayoutGrid size={16} />
       </Button>

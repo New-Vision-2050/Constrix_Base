@@ -7,12 +7,12 @@ export function createColumnVisibilityHook<TRow>(prefix?: string) {
   return function useColumnVisibility(columns: ColumnDef<TRow>[]) {
     const storageKey = prefix ? `table-${prefix}-column-visibility` : null;
 
-    // Initialize visibility state - all columns visible by default
+    // Initialize visibility state - columns are visible unless marked defaultHidden
     const getInitialVisibility = useCallback((): ColumnVisibilityState => {
       if (!storageKey) {
         // No prefix, no persistence
         return columns.reduce((acc, col) => {
-          acc[col.key] = true;
+          acc[col.key] = !col.defaultHidden;
           return acc;
         }, {} as ColumnVisibilityState);
       }
@@ -25,7 +25,7 @@ export function createColumnVisibilityHook<TRow>(prefix?: string) {
           // Ensure all current columns are in the state
           const visibility: ColumnVisibilityState = {};
           columns.forEach((col) => {
-            visibility[col.key] = parsed[col.key] ?? true;
+            visibility[col.key] = parsed[col.key] ?? !col.defaultHidden;
           });
           return visibility;
         }
@@ -36,9 +36,9 @@ export function createColumnVisibilityHook<TRow>(prefix?: string) {
         );
       }
 
-      // Default: all visible
+      // Default: visible unless marked defaultHidden
       return columns.reduce((acc, col) => {
-        acc[col.key] = true;
+        acc[col.key] = !col.defaultHidden;
         return acc;
       }, {} as ColumnVisibilityState);
     }, [columns, storageKey]);
@@ -90,10 +90,10 @@ export function createColumnVisibilityHook<TRow>(prefix?: string) {
       });
     }, []);
 
-    // Reset to default (all visible)
+    // Reset to default (visible unless marked defaultHidden)
     const resetColumnVisibility = useCallback(() => {
       const defaultState = columns.reduce((acc, col) => {
-        acc[col.key] = true;
+        acc[col.key] = !col.defaultHidden;
         return acc;
       }, {} as ColumnVisibilityState);
       setColumnVisibility(defaultState);
