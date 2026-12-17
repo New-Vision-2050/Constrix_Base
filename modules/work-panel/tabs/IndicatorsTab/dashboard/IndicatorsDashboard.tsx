@@ -10,6 +10,7 @@ import { resolveApiMessage } from "@/modules/projects/project/components/project
 import {
   ChartSlice,
   foldSlices,
+  upcomingMonths,
   useWorkPanelCharts,
 } from "./useWorkPanelCharts";
 import { KpiTile } from "./KpiTile";
@@ -146,13 +147,15 @@ export function IndicatorsDashboard() {
           />
           <BarChartCard
             title={t("visaExpiryMonthly")}
-            slices={toSlices(data.visa_expiration_by_month?.data)}
+            slices={upcomingMonths(data.visa_expiration_by_month?.data)}
+            subtitle={t("nextTwelveMonths")}
             emptyLabel={common.emptyLabel}
             format={format}
           />
           <BarChartCard
             title={t("contractExpiryMonthly")}
-            slices={toSlices(data.contract_expiration_by_month?.data)}
+            slices={upcomingMonths(data.contract_expiration_by_month?.data)}
+            subtitle={t("nextTwelveMonths")}
             emptyLabel={common.emptyLabel}
             format={format}
           />

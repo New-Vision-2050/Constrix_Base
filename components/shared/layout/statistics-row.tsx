@@ -50,11 +50,11 @@ const StatisticsRow = ({
   const payload = useMemo(() => data?.payload || [{}, {}, {}, {}], [data]);
 
   return (
-    <div className="w-full grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
+    <div className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
       {payload.map((item: any, index: number) => (
         <div
           key={index}
-          className="bg-sidebar gap-4 items-start w-full text-foreground py-6 px-5 rounded-lg flex shadow-md"
+          className="flex w-full min-w-0 flex-col items-start gap-3 rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm sm:flex-row sm:gap-4 sm:p-5"
         >
           {/* icon */}
           <div>{config.icons[index]}</div>
@@ -64,7 +64,7 @@ const StatisticsRow = ({
             <h3
               className={cn(
                 "text-xs ",
-                isLoading && "h-4 w-32 bg-popover rounded-md animate-pulse"
+                isLoading && "h-4 w-32 bg-popover rounded-md animate-pulse",
               )}
             >
               {item?.title}
@@ -73,7 +73,8 @@ const StatisticsRow = ({
             <div
               className={cn(
                 "flex gap-3 items-center mt-1",
-                isLoading && "h-6 mt-1 w-24 bg-popover rounded-md animate-pulse"
+                isLoading &&
+                  "h-6 mt-1 w-24 bg-popover rounded-md animate-pulse",
               )}
             >
               {/* total */}

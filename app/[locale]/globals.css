@@ -87,7 +87,7 @@
 
     --list-sub-node-background: #463d5d;
 
-    --background: 251 51% 8%;
+    --background: 258 68% 12%;
 
     --foreground: 0 0% 98%;
 
@@ -95,11 +95,11 @@
 
     --text-hover: 258 22% 67%;
 
-    --card: 252 41% 11%;
+    --card: 255 52% 16%;
 
     --card-foreground: 0 0% 98%;
 
-    --popover: 253 38% 15%;
+    --popover: 254 49% 21%;
 
     --popover-foreground: 0 0% 98%;
 
@@ -109,15 +109,15 @@
 
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 253 38% 15%;
+    --secondary: 254 49% 21%;
 
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 253 38% 15%;
+    --muted: 254 49% 21%;
 
     --muted-foreground: 248 14% 67%;
 
-    --accent: 253 38% 15%;
+    --accent: 254 49% 21%;
 
     --accent-foreground: 0 0% 98%;
 
@@ -125,9 +125,9 @@
 
     --destructive-foreground: 0 0% 98%;
 
-    --border: 253 31% 20%;
+    --border: 253 38% 27%;
 
-    --input: 253 31% 20%;
+    --input: 253 38% 27%;
 
     --ring: 0 0% 83.1%;
 
@@ -141,7 +141,7 @@
 
     --chart-5: 340 75% 55%;
 
-    --sidebar-background: 251 44% 10%;
+    --sidebar-background: 256 60% 14%;
 
     --sidebar-foreground: 0 0% 95.9%;
 
@@ -149,11 +149,11 @@
 
     --sidebar-primary-foreground: 0 0% 100%;
 
-    --sidebar-accent: 253 38% 15%;
+    --sidebar-accent: 254 49% 21%;
 
     --sidebar-accent-foreground: 240 4.8% 95.9%;
 
-    --sidebar-border: 253 31% 20%;
+    --sidebar-border: 253 38% 27%;
 
     --sidebar-ring: 217.2 91.2% 59.8%;
 

@@ -16,10 +16,10 @@ export default function TasksStatisticCard({ tasksData }: Props = {}) {
   const t = useTranslations("UserProfile.header.statisticsCards");
   const { overview } = useUserDashboardCxt();
 
-  const monthName = new Date().toLocaleString(
-    toIntlLocale(locale) === "ar" ? "ar-SA-u-nu-latn" : "en-US",
-    { month: "long" },
-  );
+  // Gregorian month in the UI language (ar-SA would switch to the Hijri calendar).
+  const monthName = new Date().toLocaleString(toIntlLocale(locale), {
+    month: "long",
+  });
 
   if (tasksData) {
     const { total_count, accepted_count, accepted_percentage } = tasksData;
