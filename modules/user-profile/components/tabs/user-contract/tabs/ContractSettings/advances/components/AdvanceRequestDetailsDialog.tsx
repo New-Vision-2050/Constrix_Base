@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAdvanceRequest } from "../hooks";
 import AdvanceStatusChip from "./AdvanceStatusChip";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -38,7 +39,7 @@ export default function AdvanceRequestDetailsDialog({ requestId, onClose }: Prop
   const formatDate = (value?: string | null) => {
     if (!value) return empty;
     const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString(locale);
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString(toIntlLocale(locale));
   };
 
   return (
@@ -63,7 +64,7 @@ export default function AdvanceRequestDetailsDialog({ requestId, onClose }: Prop
             />
             <DetailRow
               label={t("advanceAmount")}
-              value={Number(request.amount ?? 0).toLocaleString(locale)}
+              value={Number(request.amount ?? 0).toLocaleString(toIntlLocale(locale))}
             />
             <DetailRow
               label={t("advanceInstallments")}

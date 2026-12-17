@@ -13,6 +13,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { cn } from "@/lib/utils";
 import useUserLeaveRequests from "../hooks/useUserLeaveRequests";
 import { UserLeaveRequest } from "../types";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -85,7 +86,7 @@ export default function UserLeaveRequestsList({ userId }: Props) {
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime())
       ? value
-      : parsed.toLocaleDateString(locale);
+      : parsed.toLocaleDateString(toIntlLocale(locale));
   };
 
   return (

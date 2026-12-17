@@ -1,4 +1,5 @@
 import { formatDate } from "../utils/format";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 /** Time of day for a message sent today, otherwise the calendar date. */
 export function formatChatTime(
@@ -13,7 +14,7 @@ export function formatChatTime(
   const sameDay = date.toDateString() === now.toDateString();
   if (!sameDay) return formatDate(value, locale);
 
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(toIntlLocale(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     hour: "numeric",
     minute: "2-digit",
     numberingSystem: locale === "ar" ? "arab" : "latn",

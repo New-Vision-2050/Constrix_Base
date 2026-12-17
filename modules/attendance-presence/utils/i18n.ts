@@ -1,4 +1,5 @@
 import { UserAttendanceStatusKey } from "@/services/api/user-attendance";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const STATUS_TRANSLATION_KEYS: Record<UserAttendanceStatusKey, string> = {
   present: "present",
@@ -25,7 +26,7 @@ export function getLocalizedStatusLabel(
 }
 
 export function formatFullDate(date: Date, locale: string) {
-  const formatted = new Intl.DateTimeFormat(locale, {
+  const formatted = new Intl.DateTimeFormat(toIntlLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -48,10 +49,16 @@ const EASTERN_ARABIC_DIGITS = [
   "٩",
 ];
 
-export function localizeWesternDigits(value: string, locale: string) {
-  if (locale !== "ar") return value;
-
-  return value.replace(/\d/g, (digit) => EASTERN_ARABIC_DIGITS[Number(digit)]);
+/**
+ * The app shows Western digits (0-9) in every language, so this converts any
+ * Eastern Arabic digits back to Western ones. Kept under its old name so the
+ * existing call sites stay as they are.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function localizeWesternDigits(value: string, _locale?: string) {
+  return value.replace(/[٠-٩]/g, (digit) =>
+    String(EASTERN_ARABIC_DIGITS.indexOf(digit)),
+  );
 }
 
 export function formatLocalizedNumber(
@@ -59,7 +66,7 @@ export function formatLocalizedNumber(
   locale: string,
   options?: Intl.NumberFormatOptions,
 ) {
-  const formatted = new Intl.NumberFormat(locale, options).format(value);
+  const formatted = new Intl.NumberFormat(toIntlLocale(locale), options).format(value);
 
   return localizeWesternDigits(formatted, locale);
 }

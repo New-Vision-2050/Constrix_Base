@@ -7,7 +7,8 @@ export const DISABLED_BREADCRUMB_SEGMENTS: string[] = [
   "bouquet",
   "bouquetDetails",
   "company-dashboard",
-  "content-management-system"
+  "content-management-system",
+  "unified-contract",
 ];
 
 /**

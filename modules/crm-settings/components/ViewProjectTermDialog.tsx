@@ -79,7 +79,7 @@ export function ViewProjectTermDialog({ open, onClose, item }: ViewProjectTermDi
               تاريخ الإنشاء
             </Typography>
             <Typography variant="body2">
-              {new Date(item.created_at).toLocaleDateString("ar-EG")}
+              {new Date(item.created_at).toLocaleDateString("ar-EG-u-nu-latn")}
             </Typography>
           </Box>
           
@@ -88,7 +88,7 @@ export function ViewProjectTermDialog({ open, onClose, item }: ViewProjectTermDi
               آخر تحديث
             </Typography>
             <Typography variant="body2">
-              {new Date(item.updated_at).toLocaleDateString("ar-EG")}
+              {new Date(item.updated_at).toLocaleDateString("ar-EG-u-nu-latn")}
             </Typography>
           </Box>
         </Box>

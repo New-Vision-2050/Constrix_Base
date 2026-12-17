@@ -112,7 +112,7 @@ export const docsLibraryMessages = new MessagesGroup({
       fileSize: _m("File Size", "حجم الملف"),
       docsCount: _m("Docs Count", "عدد المستندات"),
       fileType: _m("File Type", "سمة الملف"),
-      lastActivity: _m("Last Activity", "اخر نشاط"),
+      lastActivity: _m("Last Activity", "آخر نشاط"),
       status: _m("Status", "الحالة"),
       settings: _m("Settings", "الاعدادات"),
       active: _m("Active", "نشط"),

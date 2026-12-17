@@ -10,13 +10,14 @@ import { useUserAttendanceCalendar } from "../../hooks/useUserAttendanceCalendar
 import { StatusBadge } from "../shared/StatusDot";
 import { useAttendanceDirection } from "../../utils/direction";
 import { getLocalizedStatusLabel } from "../../utils/i18n";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TableLayout = HeadlessTableLayout<UserAttendanceCalendarDay>(
   "attendance-work-log-table",
 );
 
 function formatDateLabel(date: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(toIntlLocale(locale), {
     day: "numeric",
     month: "long",
   }).format(new Date(date));

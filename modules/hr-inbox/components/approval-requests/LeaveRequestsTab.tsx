@@ -14,6 +14,7 @@ import { HR_LEAVE_REQUESTS_INBOX_QUERY_KEY } from "@/modules/hr-inbox/query-keys
 import ApprovalInboxTab, {
   type SummaryColumnsContext,
 } from "./ApprovalInboxTab";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const LeaveInboxTable = HeadlessTableLayout<LeaveRequestInboxRow>(
   "hr-leave-requests-inbox",
@@ -27,7 +28,7 @@ function formatDateOnly(
   if (!value) return dash;
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString(locale);
+  return d.toLocaleDateString(toIntlLocale(locale));
 }
 
 export default function LeaveRequestsTab() {

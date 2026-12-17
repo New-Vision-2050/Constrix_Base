@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { UserAdvancePolicy } from "../types";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -16,7 +17,7 @@ type Props = {
 export default function AdvancePoliciesTable({ rows, loading = false }: Props) {
   const t = useTranslations(TRANSLATION_NAMESPACE);
   const locale = useLocale();
-  const format = (value: number) => Number(value ?? 0).toLocaleString(locale);
+  const format = (value: number) => Number(value ?? 0).toLocaleString(toIntlLocale(locale));
 
   if (loading) {
     return (
@@ -65,7 +66,7 @@ export default function AdvancePoliciesTable({ rows, loading = false }: Props) {
                   <span className="flex items-center gap-2">
                     {row.name}
                     {Number(row.is_default) ? (
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] text-gray-300">
                         {t("defaultBadge")}
                       </span>
                     ) : null}

@@ -37,9 +37,10 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
       sx={{
         display: "flex",
         height: "64px",
-        mx: 3.5,
+        mx: { xs: 1, md: 3.5 },
         mb: 2.5,
         mt: 2,
+        minWidth: 0,
         backgroundColor: "background.paper",
         backdropFilter: "blur(15px)",
         borderRadius: "12px",
@@ -48,7 +49,7 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
         alignItems: "center",
         gap: 2,
         transition: "all 200ms ease-in-out",
-        px: 3,
+        px: { xs: 1.5, md: 3 },
         "&:hover": {
           boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
         },
@@ -58,6 +59,8 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
         direction="row"
         sx={{
           width: "100%",
+          minWidth: 0,
+          gap: 1,
           alignItems: "center",
           justifyContent: "space-between",
         }}
@@ -68,6 +71,8 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
           spacing={1.5}
           sx={{
             alignItems: "center",
+            minWidth: 0,
+            flex: "1 1 auto",
           }}
         >
           <IconButton
@@ -80,7 +85,7 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
           >
             <Menu size={20} />
           </IconButton>
-          <Box className="breadcrumbs-container">
+          <Box className="breadcrumbs-container" sx={{ minWidth: 0 }}>
             <Breadcrumbs
               homeLabel={t("home")}
               className="breadcrumbs-container"
@@ -92,14 +97,17 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
         {/* Right side - Toggle buttons */}
         <Stack
           direction="row"
-          spacing={1}
+          spacing={{ xs: 0.25, md: 1 }}
           sx={{
             alignItems: "center",
+            flexShrink: 0,
           }}
         >
           <ToggleLang />
           <ToggleMode />
-          <ToggleTheme />
+          <Box sx={{ display: { xs: "none", sm: "flex" } }}>
+            <ToggleTheme />
+          </Box>
           <Notification />
           <ProfileDrop />
         </Stack>

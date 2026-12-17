@@ -75,15 +75,16 @@ function TruncatedProjectName({ name }: { name: string }) {
       <Box
         component="span"
         sx={{
-          fontSize: "0.8125rem",
-          fontWeight: 500,
-          display: "inline-block",
-          maxWidth: 180,
+          fontSize: "0.875rem",
+          fontWeight: 600,
+          // The name is what people scan for: give it room and up to two
+          // lines before cutting it.
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
+          maxWidth: 320,
           minWidth: 0,
           overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
-          verticalAlign: "bottom",
         }}
       >
         {name}
@@ -127,6 +128,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
             textDecoration: "none",
             fontWeight: 600,
             cursor: "pointer",
+            whiteSpace: "nowrap",
           }}
         >
           {serial}
@@ -138,7 +140,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
     key: "name",
     name: t("projectName"),
     sortable: false,
-    minWidth: 120,
+    minWidth: 240,
     render: (row: ProjectRow) => <TruncatedProjectName name={row.name} />,
   },
   {
@@ -169,6 +171,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
   },
   {
     key: "sub_sub_project_type_name",
+    defaultHidden: true,
     name: t("columnSubSubClassification"),
     sortable: false,
     render: (row: ProjectRow) => (
@@ -177,6 +180,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
   },
   {
     key: "branch_name",
+    defaultHidden: true,
     name: t("columnBranchAffiliated"),
     sortable: false,
     render: (row: ProjectRow) => (
@@ -185,6 +189,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
   },
   {
     key: "management",
+    defaultHidden: true,
     name: t("management"),
     sortable: false,
     render: (row: ProjectRow) => (
@@ -209,6 +214,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
   },
   {
     key: "contract_number",
+    defaultHidden: true,
     name: t("columnContractNumber"),
     sortable: false,
     render: (row: ProjectRow) => (
@@ -217,6 +223,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
   },
   {
     key: "start_date",
+    defaultHidden: true,
     name: t("columnProjectStart"),
     sortable: false,
     render: (row: ProjectRow) => (
@@ -227,9 +234,7 @@ export const getProjectsColumns = (t: ProjectColumnTranslator) => [
     key: "end_date",
     name: t("columnProjectEnd"),
     sortable: false,
-    render: (row: ProjectRow) => (
-      <span>{row.end_date ?? t("emptyCell")}</span>
-    ),
+    render: (row: ProjectRow) => <span>{row.end_date ?? t("emptyCell")}</span>,
   },
   {
     key: "forward_time",

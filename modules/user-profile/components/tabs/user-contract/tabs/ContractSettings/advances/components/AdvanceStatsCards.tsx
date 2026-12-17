@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { AdvanceTotals } from "../types";
+import { toIntlLocale } from "@/lib/intl-locale";
 
 const TRANSLATION_NAMESPACE =
   "UserProfile.tabs.contractTabs.contractSettings";
@@ -16,7 +17,7 @@ type Props = {
 export default function AdvanceStatsCards({ totals, loading = false }: Props) {
   const t = useTranslations(TRANSLATION_NAMESPACE);
   const locale = useLocale();
-  const format = (value: number) => Number(value).toLocaleString(locale);
+  const format = (value: number) => Number(value).toLocaleString(toIntlLocale(locale));
 
   const cards = [
     {

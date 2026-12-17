@@ -44,7 +44,7 @@ export default function MonthSummaryCard() {
                 <StatusDot dotColor={item.dotColor} className="h-1.5 w-1.5" />
               </span>
               <span
-                className="w-full truncate text-[10px] leading-tight"
+                className="w-full truncate text-[11px] leading-tight"
                 style={{ color }}
               >
                 {statusT(item.labelKey)}

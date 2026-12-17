@@ -1,46 +1,23 @@
 "use client";
 
-import PreviewTextField from "@/modules/user-profile/components/tabs/user-contract/tabs/components/previewTextField";
+import { useTranslations } from "next-intl";
+import { InfoField, InfoFieldGrid } from "@/components/shared/info-field";
 import { useProject } from "@/modules/all-project/context/ProjectContext";
 
 export default function ProjectDetailsPreviewMode() {
+  const t = useTranslations("project");
   const { projectData, isLoading } = useProject();
 
-  const managerName = projectData?.manager?.name || "غير محدد";
-
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="مدير المشروع"
-          value={isLoading ? "..." : managerName}
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="الطاقة السوقية"
-          value=""
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="تاريخ العقد"
-          value=""
-          type="date"
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="تاريخ التسليم"
-          value=""
-          type="date"
-        />
-      </div>
-    </div>
+    <InfoFieldGrid>
+      <InfoField
+        label={t("projectManager")}
+        value={projectData?.manager?.name}
+        loading={isLoading}
+      />
+      <InfoField label={t("marketCapacity")} loading={isLoading} />
+      <InfoField label={t("contractDate")} loading={isLoading} />
+      <InfoField label={t("deliveryDate")} loading={isLoading} />
+    </InfoFieldGrid>
   );
 }
-

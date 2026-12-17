@@ -93,11 +93,11 @@ export default function ForumsListView({
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-center gap-1">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {formatChatTime(forum.last_message?.created_at, locale)}
                     </span>
                     {unread > 0 && (
-                      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white">
+                      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-white">
                         {formatNumber(unread, locale)}
                       </span>
                     )}
