@@ -14,11 +14,11 @@ export const DarkPalette: PaletteOptions = {
     contrastText: "#FFFFFF",
   },
   background: {
-    default: "#0E0A1F",
+    default: "#160A33",
     darkest: "#000000",
-    paper: "#161129",
+    paper: "#1E143E",
     medTransparent: "rgba(30, 41, 59, 0.5)",
-    card: "#1D1733",
+    card: "#281B50",
   },
   success: {
     main: green.A400,
