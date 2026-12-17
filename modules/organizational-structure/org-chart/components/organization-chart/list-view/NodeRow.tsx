@@ -52,7 +52,7 @@ const NodeRow: React.FC<NodeRowProps> = ({
             {node?.user_count ? <div
               className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#512B4F] rounded-2xl text-[12px] text-primary flex justify-center items-center">{node?.user_count} موظف</div> : ''}
             {node?.branch_count ? <div
-              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#211732] rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">{node?.branch_count} فرع</div> : ''}
+              className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-muted rounded-2xl text-[12px] text-[#F19B02] flex justify-center items-center">{node?.branch_count} فرع</div> : ''}
             {node?.management_count ? <div
               className="w-1/2 p-1 flex-1 min-w-[82px] max-w-[130px] bg-[#38484A] rounded-2xl text-[12px] text-[#18CB5F] flex justify-center items-center">{node?.management_count} إدارة</div> : ''}
             {node?.department_count ? <div

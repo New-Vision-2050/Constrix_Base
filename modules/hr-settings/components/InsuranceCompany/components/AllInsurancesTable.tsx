@@ -24,8 +24,8 @@ export default function AllInsurancesTable({ onInsuranceSelect, onTabChange, sel
   const isDarkMode = currentTheme === 'dark';
   
   // Theme specific colors
-  const containerBg = isDarkMode ? 'bg-[#1A103C]' : 'bg-white';
-  const itemHoverBg = isDarkMode ? 'hover:bg-[#2A204C]' : 'hover:bg-gray-50';
+  const containerBg = isDarkMode ? 'bg-card' : 'bg-white';
+  const itemHoverBg = isDarkMode ? 'hover:bg-muted' : 'hover:bg-gray-50';
   const selectedItemBg = isDarkMode ? 'bg-[#1A0F2E]' : 'bg-blue-100';
   const borderColor = isDarkMode ? 'border-gray-600 border-opacity-20' : 'border-gray-200';
   const activeTextTitle = isDarkMode ? 'text-white font-bold' : 'text-gray-900 font-bold';

@@ -60,7 +60,7 @@ const MapSearchFilter: React.FC = () => {
       <div className="flex items-center gap-2">
         <Button
           variant="secondary"
-          className="bg-[#FF3B8B] hover:bg-[#E61B70] text-white h-[36px] min-w-[100px] rounded-md"
+          className="bg-primary-solid hover:bg-primary-solid/90 text-white h-[36px] min-w-[100px] rounded-md"
           size="sm"
           onClick={() => toggleView("table")}
         >
@@ -68,7 +68,7 @@ const MapSearchFilter: React.FC = () => {
         </Button>
         <Button
           variant="secondary"
-          className="bg-[#FF3B8B] hover:bg-[#E61B70] text-white h-[36px] min-w-[100px] rounded-md"
+          className="bg-primary-solid hover:bg-primary-solid/90 text-white h-[36px] min-w-[100px] rounded-md"
           size="sm"
           onClick={() => refetchMapTrackingData()}
         >

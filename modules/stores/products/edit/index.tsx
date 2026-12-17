@@ -444,7 +444,7 @@ export default function EditProductView() {
             className="space-y-6"
           >
             {/* Basic Info Card */}
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <Tabs
                 value={activeTab}
                 onValueChange={setActiveTab}
@@ -476,7 +476,7 @@ export default function EditProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               {t("product.sections.generalSettings") || "الاعداد العام"}
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductInventoryFields form={form} />
             </div>
 
@@ -485,7 +485,7 @@ export default function EditProductView() {
               {t("product.sections.pricingAndOthers") || "التسعير وغيرها"}
             </h3>
 
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductPricingFields form={form} />
             </div>
 
@@ -493,7 +493,7 @@ export default function EditProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               {t("product.sections.productImages") || "صور المنتج"}
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductImageUpload form={form} />
             </div>
 
@@ -501,7 +501,7 @@ export default function EditProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               {t("product.sections.productVideo") || "فيديو المنتج"}
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductVideoUrl form={form} />
             </div>
 
@@ -509,7 +509,7 @@ export default function EditProductView() {
             <h3 className="text-white text-lg font-semibold mb-6">
               {t("product.sections.seoSection") || "قسم تحسين محركات البحث"}
             </h3>
-            <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+            <div className="bg-sidebar border border-border rounded-lg p-8">
               <ProductSeoFields form={form} />
             </div>
 

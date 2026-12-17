@@ -23,7 +23,7 @@ export default function ContractMetricBlock({
       className="flex min-h-[88px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-3 text-center"
       style={{ backgroundColor: REPORTS_COLORS.metricSurface }}
     >
-      <Icon size={16} className="text-[#E91E63]" strokeWidth={1.75} />
+      <Icon size={16} className="text-primary" strokeWidth={1.75} />
       <span className="text-[11px] leading-snug text-muted-foreground">
         {label}
       </span>
@@ -63,7 +63,7 @@ export function ContractSummaryCard({
       style={{ backgroundColor: REPORTS_COLORS.cardSurface }}
     >
       <div className="flex items-center justify-center gap-2">
-        <TitleIcon size={18} className="text-[#E91E63]" strokeWidth={1.75} />
+        <TitleIcon size={18} className="text-primary" strokeWidth={1.75} />
         <h3 className="text-sm font-medium text-foreground">{title}</h3>
       </div>
 

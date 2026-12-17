@@ -117,7 +117,7 @@ export default function DiscountsFormSection({
         <h3 className="text-white text-lg font-semibold">
           {t("sections.header")}
         </h3>
-        <div className="bg-sidebar border border-[#3c345a] rounded-lg p-8">
+        <div className="bg-sidebar border border-border rounded-lg p-8">
           <div className="space-y-6">
             <FormField
               control={form.control}

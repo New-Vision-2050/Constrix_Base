@@ -32,7 +32,7 @@ function CellValue({
       : tone === "info"
         ? "text-[#8B9CFF]"
         : tone === "accent"
-          ? "text-[#E91E63]"
+          ? "text-primary"
           : "text-foreground";
 
   const content =

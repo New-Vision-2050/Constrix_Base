@@ -101,19 +101,19 @@ const AttendanceStatusDialog: React.FC = () => {
                       <span className="text-sm text-card-foreground">الفترة {index === 0 ? '1' : index === 1 ? '2' : `${index + 1}`}</span>
                         <div className="flex items-center justify-center gap-6 text-white">
                             {/* Start Time Box */}
-                            <div className="relative border border-[#3E3A5A] rounded min-w-[100px] flex justify-between items-center">
+                            <div className="relative border border-border rounded min-w-[100px] flex justify-between items-center">
                               {/* Top-right Label */}
                               <span className="absolute -top-2 right-2 bg-background px-1 text-xs font-bold text-card-foreground">
                                 من
                               </span>
                               {/* Hour:Minutes and AM/PM */}
                               <span className="text-lg font-bold mx-3 ">{startTime.hour}:{startTime.minutes}</span>
-                              <span className="bg-[#FF2E9C] text-white font-bold rounded px-2 py-2 mr-2">
+                              <span className="bg-primary-solid text-white font-bold rounded px-2 py-2 mr-2">
                                 {startTime.ampm}
                               </span>
                             </div>
                             {/* End Time Box */}
-                            <div className="relative border border-[#3E3A5A] rounded min-w-[100px] flex justify-between items-center">
+                            <div className="relative border border-border rounded min-w-[100px] flex justify-between items-center">
                               {/* Top-right Label */}
                               <span className="absolute -top-2 right-2 bg-background px-1 text-xs font-bold text-card-foreground">
                                 إلى
@@ -121,7 +121,7 @@ const AttendanceStatusDialog: React.FC = () => {
 
                               {/* Hour:Minutes and AM/PM */}
                               <span className="text-lg font-bold mx-3 ">{endTime.hour}:{endTime.minutes}</span>
-                              <span className="bg-[#FF2E9C] text-white font-bold rounded px-2 py-2 mr-2">
+                              <span className="bg-primary-solid text-white font-bold rounded px-2 py-2 mr-2">
                                 {endTime.ampm}
                               </span>
                             </div>

@@ -292,7 +292,7 @@ export default function AttendanceActionDialogs({
   return (
     <>
       <Button
-        className="h-12 w-full rounded-xl border-0 bg-[#FF2D78] text-base font-medium text-white hover:bg-[#FF2D78]/90"
+        className="h-12 w-full rounded-xl border-0 bg-primary-solid text-base font-medium text-white hover:bg-primary-solid/90/90"
         disabled={disabled || isFetchingLocation}
         loading={isFetchingLocation}
         onClick={startAttendanceFlow}

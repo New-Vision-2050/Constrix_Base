@@ -23,8 +23,8 @@ const DeterminantsList: React.FC<DeterminantsListProps> = ({
   const currentTheme = theme === "system" ? systemTheme : theme;
   const isDarkMode = currentTheme === "dark";
 
-  const containerBg = isDarkMode ? "bg-[#1A103C]" : "bg-white";
-  const itemHoverBg = isDarkMode ? "hover:bg-[#2A204C]" : "hover:bg-gray-50";
+  const containerBg = isDarkMode ? "bg-card" : "bg-white";
+  const itemHoverBg = isDarkMode ? "hover:bg-muted" : "hover:bg-gray-50";
   const activeBorderColor = isDarkMode ? "border-purple-800/30" : "border-gray-200";
   const activeTextColor = isDarkMode ? "text-white" : "text-gray-900";
   const inactiveTextColor = isDarkMode ? "text-gray-400" : "text-gray-500";
