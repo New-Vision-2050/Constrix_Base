@@ -46,6 +46,7 @@ import {
 import { useCanAssignProjectStaffRoles } from "@/modules/projects/project/hooks/useCanAssignProjectStaffRoles";
 import type { Employee } from "../staff/types";
 import AddCadreDialog from "./add-cadre/AddCadreDialog";
+import { resolveApiMessage } from "../staff/utils/resolveApiMessage";
 import StaffRoleSelect from "../staff/StaffRoleSelect";
 import { getProjectEmployeeAttendanceColumns } from "../staff/shared/projectEmployeeAttendanceColumns";
 import dynamic from "next/dynamic";
@@ -133,8 +134,8 @@ export default function CadreTab() {
         });
       }
     },
-    onError: (error: { response?: { data?: { message?: string } } }) => {
-      toast.error(error?.response?.data?.message ?? t("staff.removeError"));
+    onError: (error: unknown) => {
+      toast.error(resolveApiMessage(error, t("staff.removeError")));
     },
   });
 
@@ -252,7 +253,7 @@ export default function CadreTab() {
                 {t("staff.edit")}
               </MenuItem>
             ) : null}
-            {canDelete ? (
+            {canDelete && !row.isMandatory ? (
               <MenuItem
                 onClick={(e) => {
                   e.stopPropagation();

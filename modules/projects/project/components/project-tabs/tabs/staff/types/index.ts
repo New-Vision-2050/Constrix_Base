@@ -40,6 +40,8 @@ export interface Employee {
   createdAt: string;
   /** Embedded role from employees list API (`project_role`) */
   projectRole?: ProjectEmployeeRoleSummary | null;
+  /** Project manager / creator: the API refuses to remove them (`is_mandatory`). */
+  isMandatory?: boolean;
   /** Attendance snapshot from `GET .../employees/project/{id}` */
   attendance?: ProjectEmployeeAttendance | null;
 }
