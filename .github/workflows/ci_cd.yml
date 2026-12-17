@@ -8,6 +8,14 @@ on:
       - dev
       - stage
       - testing
+# One deploy per branch at a time. Every run of a branch uses the same server
+# folder, so a second run used to delete it while the first was still
+# deploying ("getwd: no such file or directory"). A newer push waits, and
+# only the latest waiting push is deployed.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
