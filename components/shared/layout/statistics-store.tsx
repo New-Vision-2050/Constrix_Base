@@ -36,11 +36,11 @@ const StatisticsStoreRow = ({
         : [{}, {}, {}, {}];
 
   return (
-    <div className="w-full grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6 mb-6">
+    <div className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] mb-6">
       {payload.map((item: any, index: number) => (
         <div
           key={index}
-          className="bg-sidebar gap-4 items-start w-full text-foreground py-6 px-5 rounded-lg flex shadow-md"
+          className="flex w-full min-w-0 flex-col items-start gap-3 rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm sm:flex-row sm:gap-4 sm:p-5"
         >
           {/* icon */}
           <div>{config.icons[index]}</div>
