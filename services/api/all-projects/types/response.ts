@@ -293,6 +293,9 @@ export interface ProjectEmployee {
   /** When present, employee’s project role (`GET projects/{id}/roles`). */
   project_role_id?: string | null;
   project_role?: ProjectEmployeeProjectRole | null;
+  /** True for the project manager / creator, who cannot be removed. */
+  is_mandatory?: boolean;
+  mandatory_reason?: "project_manager" | "project_creator" | null;
   attendance?: {
     /** Attendance record id for `/attendance/{id}/applied-attendance` */
     id?: string | null;
