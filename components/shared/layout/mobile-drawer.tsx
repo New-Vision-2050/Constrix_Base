@@ -6,6 +6,8 @@ import { UserRoleType } from "@/app/[locale]/(main)/client-profile/[id]/types";
 import { useLocale } from "next-intl";
 import { SidebarContentWrapper } from "./sidebar-content";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { useUiStyle } from "@/providers/ui-style-provider";
+import { ModernSidebar } from "./modern-sidebar";
 
 interface MobileDrawerProps {
   open: boolean;
@@ -26,6 +28,8 @@ export function MobileDrawer({
 }: MobileDrawerProps) {
   const locale = useLocale();
   const isRtl = locale === "ar";
+  const { uiStyle } = useUiStyle();
+  const isModern = uiStyle === "modern";
 
   return (
     <Drawer
@@ -35,7 +39,7 @@ export function MobileDrawer({
       sx={{
         display: { xs: "block", md: "none" },
         "& .MuiDrawer-paper": {
-          width: 280,
+          width: isModern ? "min(340px, 92vw)" : 280,
           boxSizing: "border-box",
           border: "none",
         },
@@ -54,24 +58,37 @@ export function MobileDrawer({
           sx={{
             position: "absolute",
             top: 8,
-            right: isRtl ? "auto" : 8,
-            left: isRtl ? 8 : "auto",
+            // New design: put the close button over the pages panel, not the logo rail.
+            ...(isModern
+              ? { insetInlineEnd: 8 }
+              : { right: isRtl ? "auto" : 8, left: isRtl ? 8 : "auto" }),
             zIndex: 1300,
             color: "inherit",
           }}
         >
           <X size={20} />
         </IconButton>
-        <SidebarProvider defaultOpen={true}>
-          <SidebarContentWrapper
+        {isModern ? (
+          <ModernSidebar
+            variant="drawer"
+            onNavigate={onClose}
             name={name}
             serialNumber={serialNumber}
             mainLogo={mainLogo}
             userTypes={userTypes}
-            showHeader={true}
-            showFooter={true}
           />
-        </SidebarProvider>
+        ) : (
+          <SidebarProvider defaultOpen={true}>
+            <SidebarContentWrapper
+              name={name}
+              serialNumber={serialNumber}
+              mainLogo={mainLogo}
+              userTypes={userTypes}
+              showHeader={true}
+              showFooter={true}
+            />
+          </SidebarProvider>
+        )}
       </Box>
     </Drawer>
   );

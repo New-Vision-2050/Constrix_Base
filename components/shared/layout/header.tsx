@@ -121,9 +121,7 @@ const Header = ({ onMobileMenuClick }: HeaderProps) => {
         >
           <ToggleLang />
           <ToggleMode />
-          <Box sx={{ display: { xs: "none", sm: "flex" } }}>
-            <ToggleTheme />
-          </Box>
+          <ToggleTheme />
           <Notification />
           <ProfileDrop />
         </Stack>

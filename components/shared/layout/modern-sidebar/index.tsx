@@ -41,6 +41,9 @@ type ModernSidebarProps = {
   serialNumber?: string;
   mainLogo?: string;
   userTypes: UserRoleType[];
+  /** "drawer": rendered inside the phone drawer (always open, closes on navigation). */
+  variant?: "desktop" | "drawer";
+  onNavigate?: () => void;
 };
 
 function subEntityUrl(project: Project, sub: Project["sub_entities"][number]) {
@@ -71,7 +74,10 @@ export function ModernSidebar({
   serialNumber,
   mainLogo,
   userTypes,
+  variant = "desktop",
+  onNavigate,
 }: ModernSidebarProps) {
+  const isDrawer = variant === "drawer";
   const t = useTranslations("Sidebar");
   const locale = useLocale();
   const isRtl = locale === "ar";
@@ -90,8 +96,8 @@ export function ModernSidebar({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setCollapsed(localStorage.getItem(COLLAPSED_KEY) === "true");
-  }, []);
+    if (!isDrawer) setCollapsed(localStorage.getItem(COLLAPSED_KEY) === "true");
+  }, [isDrawer]);
 
   // Follow the page the user is on.
   useEffect(() => {
@@ -157,7 +163,10 @@ export function ModernSidebar({
   return (
     <TooltipProvider delayDuration={200}>
       <aside
-        className="sticky top-0 z-30 hidden h-svh shrink-0 md:flex"
+        className={cn(
+          "shrink-0",
+          isDrawer ? "flex h-full" : "sticky top-0 z-30 hidden h-svh md:flex",
+        )}
         aria-label={t("mainPrograms")}
       >
         {/* Program rail */}
@@ -213,24 +222,26 @@ export function ModernSidebar({
               })}
           </div>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={toggleCollapsed}
-                aria-label={collapsed ? t("expandPanel") : t("collapsePanel")}
-                aria-expanded={!collapsed}
-                className="mt-2 flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <CollapseIcon
-                  className={cn("size-5", !isRtl && "-scale-x-100")}
-                />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side={tooltipSide}>
-              {collapsed ? t("expandPanel") : t("collapsePanel")}
-            </TooltipContent>
-          </Tooltip>
+          {!isDrawer && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={toggleCollapsed}
+                  aria-label={collapsed ? t("expandPanel") : t("collapsePanel")}
+                  aria-expanded={!collapsed}
+                  className="mt-2 flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <CollapseIcon
+                    className={cn("size-5", !isRtl && "-scale-x-100")}
+                  />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side={tooltipSide}>
+                {collapsed ? t("expandPanel") : t("collapsePanel")}
+              </TooltipContent>
+            </Tooltip>
+          )}
         </nav>
 
         {/* Pages panel */}
@@ -323,7 +334,10 @@ export function ModernSidebar({
                         <li key={`${project.slug}-${sub.name}`}>
                           <Link
                             href={url}
-                            onClick={() => setSelectedSlug(project.slug)}
+                            onClick={() => {
+                              setSelectedSlug(project.slug);
+                              onNavigate?.();
+                            }}
                             aria-current={active ? "page" : undefined}
                             className={cn(
                               "relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
