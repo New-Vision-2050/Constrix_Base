@@ -1,9 +1,11 @@
 "use client";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SparklesCore } from "@/modules/auth/components/sparkles-core";
 import { AppSidebar } from "./app-sidebar";
 import { useLocale } from "next-intl";
 import Header from "./header";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { useSidebarStore } from "@/store/useSidebarStore";
 import { UserRoleType } from "@/app/[locale]/(main)/client-profile/[id]/types";
@@ -34,6 +36,12 @@ export default function MainLayout({
   const { uiStyle } = useUiStyle();
   const isModern = uiStyle === "modern";
 
+  const { theme, systemTheme } = useTheme();
+  const currentTheme = theme === "system" ? systemTheme : theme;
+  const isLight = currentTheme === "light" || currentTheme === "green-light";
+  const isGreen =
+    currentTheme === "green-light" || currentTheme === "green-dark";
+
   // handle side effects - clear side-menu when page reload
   useEffect(() => {
     if (typeof window !== "undefined" && "performance" in window) {
@@ -58,10 +66,27 @@ export default function MainLayout({
 
   return (
     <main className="relative" dir={isRtl ? "rtl" : "ltr"}>
-      {/* Static backdrop: the animated stars were distracting and kept the CPU busy on every page. */}
       <div
         aria-hidden
         className="app-backdrop fixed inset-0 -z-20 transition-colors duration-500 ease-linear"
+      />
+      {/* Stars over the page background (transparent canvas, so the theme colours show through). */}
+      <SparklesCore
+        id="tsparticlesfullpage"
+        background="transparent"
+        minSize={0.6}
+        maxSize={1.4}
+        particleDensity={100}
+        className="pointer-events-none fixed inset-0 -z-10 h-screen w-full"
+        particleColor={
+          isGreen
+            ? isLight
+              ? "#25935F"
+              : "#88D8AD"
+            : isLight
+              ? "#18003A"
+              : "#ffffff"
+        }
       />
       <MobileDrawer
         open={mobileDrawerOpen}
