@@ -127,5 +127,17 @@ export const workPanelMessages = new MessagesGroup({
   hrDepartment: _m("Human resources", "الموارد البشرية"),
   technologyDepartment: _m("Technology", "التقنية"),
   financeDepartment: _m("Finance", "المالية"),
+  // Indicators dashboard
+  kpiEmployees: _m("Employees", "الموظفين"),
+  kpiNationalities: _m("Nationalities", "الجنسيات"),
+  kpiJobTypes: _m("Job types", "أنواع الوظائف"),
+  kpiTopNationality: _m("Largest nationality", "أكبر جنسية"),
+  peopleCount: _m("Count", "العدد"),
+  otherCategory: _m("Other", "أخرى"),
+  noChartData: _m("No data yet", "لا توجد بيانات بعد"),
+  chartsLoadError: _m("Couldn't load the indicators", "تعذر تحميل المؤشرات"),
+  retry: _m("Try again", "إعادة المحاولة"),
+  workforceSection: _m("Workforce", "القوى العاملة"),
+  documentsSection: _m("Visas and contracts", "التأشيرات والعقود"),
 });
 
