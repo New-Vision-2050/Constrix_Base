@@ -1,44 +1,29 @@
 "use client";
 
-import PreviewTextField from "@/modules/user-profile/components/tabs/user-contract/tabs/components/previewTextField";
+import { useTranslations } from "next-intl";
+import { InfoField, InfoFieldGrid } from "@/components/shared/info-field";
 import { useProject } from "@/modules/all-project/context/ProjectContext";
 
 export default function ProjectInfoPreviewMode() {
+  const t = useTranslations("project");
   const { projectData, isLoading } = useProject();
 
-  const projectName = projectData?.name || "";
-  const projectType = projectData?.project_type?.name || "";
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="اسم المشروع"
-          value={isLoading ? "..." : projectName}
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="نوع المشروع"
-          value={isLoading ? "..." : projectType}
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="تخصص المشروع"
-          value="برمجة، تصميم، برمجيات"
-        />
-      </div>
-      <div className="p-2">
-        <PreviewTextField
-          valid={true}
-          label="الاستشاري المعتمد"
-          value="شركة المشروعات"
-        />
-      </div>
-    </div>
+    <InfoFieldGrid>
+      <InfoField
+        label={t("projectName")}
+        value={projectData?.name}
+        loading={isLoading}
+      />
+      <InfoField
+        label={t("projectType")}
+        value={projectData?.project_type?.name}
+        loading={isLoading}
+      />
+      {/* The API has no specialization or consultant yet; these used to show
+          made-up sample text, so they stay empty until the backend sends them. */}
+      <InfoField label={t("projectSpecialization")} loading={isLoading} />
+      <InfoField label={t("approvedConsultant")} loading={isLoading} />
+    </InfoFieldGrid>
   );
 }
-
