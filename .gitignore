@@ -46,3 +46,6 @@ next-env.d.ts
 .vscode
 # package-lock.json
 *.lock
+
+# generated before dev/build by scripts/generate-message-scopes.mjs
+/messages/namespaces.generated.json
