@@ -1,21 +1,7 @@
 services:
   nextjs:
-    build:
-      context: ../..
-      dockerfile: devops/Dockerfile
-      args:
-        - DEPLOYMENT_ID=${DEPLOYMENT_ID}
-        - NODE_ENV=${NODE_ENV}
-        - CACHEBUST=${CACHEBUST}
-        - NEXT_PUBLIC_API_BASE_URL=${BE_URL}
-        - NEXT_PUBLIC_API_PATH=api
-        - NEXT_PUBLIC_API_VERSION=v1
-        - NEXT_PUBLIC_CACHE_BUST=${CACHEBUST}
-        - NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}
-        - NEXT_PUBLIC_REVERB_KEY=${NEXT_PUBLIC_REVERB_KEY}
-        - NEXT_PUBLIC_REVERB_PORT=${NEXT_PUBLIC_REVERB_PORT}
-        - NEXT_PUBLIC_REVERB_WSS_PORT=${NEXT_PUBLIC_REVERB_WSS_PORT}
-        - NEXT_PUBLIC_PDFTRON_LICENSE_KEY=${NEXT_PUBLIC_PDFTRON_LICENSE_KEY}
+    # Built and pushed by GitHub Actions (.github/workflows). The server only pulls it.
+    image: ${IMAGE:?IMAGE is not set}
     container_name: nextjs-${DEPLOYMENT_ID}
     restart: always
     environment:
