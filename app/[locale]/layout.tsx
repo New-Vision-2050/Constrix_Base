@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
 import ReactQueryProvider from "@/providers/react-query";
-import { getMessages } from "next-intl/server";
+import { getRootClientMessages } from "@/i18n/scoped-messages";
 import { routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "@i18n/navigation";
@@ -74,7 +74,9 @@ export default async function RootLayout({
   if (!routing.locales.includes(locale as "ar" | "en")) {
     return notFound();
   }
-  const messages = await getMessages();
+  // Only what the shared layout needs; each section adds its own messages
+  // through ScopedIntlProvider in its layout.tsx.
+  const messages = await getRootClientMessages();
   const direction = locale === "ar" ? "rtl" : "ltr";
   return (
     <html
