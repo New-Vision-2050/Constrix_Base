@@ -9,8 +9,9 @@ echo "Validating required environment variables..."
 REQUIRED_VARS=(
     "MAPAPIKEY"
 )
-# Generate a unique cache bust value using the current timestamp and a random string
-CACHEBUST=$(date +%s)-$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c 8)
+# The image is built in GitHub Actions; CACHEBUST comes from that build so the
+# runtime value matches the one baked into the JS. Generate one only for local runs.
+CACHEBUST=${CACHEBUST:-$(date +%s)-$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c 8)}
 echo "Cache bust value: $CACHEBUST"
 
 # Export CACHEBUST as an environment variable so Docker Compose can use it
@@ -37,6 +38,7 @@ PROJECT_NAME=nextjs-$DEPLOYMENT_ID
 
 # Create .env file
 cat <<EOF > .env
+IMAGE=$IMAGE
 NEXT_PUBLIC_API_BASE_URL=$BE_URL
 NEXT_PUBLIC_API_PATH=api
 NEXT_PUBLIC_API_VERSION=v1
@@ -54,12 +56,6 @@ cat .env
 
 # Secure the .env file
 chmod 600 .env
-
-# Clean any previous build artifacts
-echo "Cleaning previous build artifacts..."
-rm -rf .next
-rm -rf node_modules/.cache
-
 
 if [ "$ISLOCAL" = true ]; then
 echo "Deploy On Local Env"
@@ -93,10 +89,40 @@ if [ "$ISLOCAL" != true ]; then
   echo "Got deploy lock"
 fi
 
+if [ -z "$IMAGE" ]; then
+  echo "ERROR: IMAGE is not set (the image is built in GitHub Actions)."
+  exit 1
+fi
+
+# Pull the image built in GitHub Actions (no build on the server any more).
+# The old container keeps serving while this downloads.
+echo "Pulling $IMAGE"
+if [ -n "$GHCR_TOKEN" ]; then
+  # Separate docker config per run, so parallel deploys (backend/frontend)
+  # never log each other out, and the token is not left on the server.
+  PULL_DOCKER_CONFIG=$(mktemp -d)
+  set +x
+  echo "$GHCR_TOKEN" | DOCKER_CONFIG="$PULL_DOCKER_CONFIG" docker login ghcr.io -u "${GHCR_USER:-github-actions}" --password-stdin
+  set -x
+  DOCKER_CONFIG="$PULL_DOCKER_CONFIG" docker pull "$IMAGE" || { rm -rf "$PULL_DOCKER_CONFIG"; exit 1; }
+  rm -rf "$PULL_DOCKER_CONFIG"
+else
+  docker pull "$IMAGE"
+fi
+
 echo "Starting Docker containers with cache bust: $CACHEBUST"
-docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME build
 docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME up --force-recreate --remove-orphans -d
 
 # Verify the container is running
 echo "Verifying container is running..."
 docker ps | grep $PROJECT_NAME
+
+# Remove older images of this deployment (keep the one now running), and the
+# old server-built image from before images came from GitHub Actions.
+IMAGE_REPO="${IMAGE%:*}"
+OLD_IMAGES=$( { docker images "$IMAGE_REPO" --format "{{.Repository}}:{{.Tag}}" | grep ":${DEPLOYMENT_ID}-" | grep -vxF "$IMAGE"; docker images "${PROJECT_NAME}-nextjs" --format "{{.Repository}}:{{.Tag}}"; } || true)
+for img in $OLD_IMAGES; do
+  echo "Removing old image $img"
+  docker rmi "$img" || echo "Image $img is still in use, skipping removal"
+done
+docker image prune -f --filter "until=24h" || true
