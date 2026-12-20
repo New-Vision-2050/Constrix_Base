@@ -63,7 +63,6 @@ export const ActivitiesLogsCxtProvider = ({ children }: PropsT) => {
   const { data: activitiesLogs, isLoading: activitiesLogsLoading } =
     useActivitiesLogs(limit, searchFields);
 
-  const { data: usersList } = useUsersList();
   const { data: userData } = useUserData();
   const currentUserId = useMemo(() => {
     return userData?.payload?.id ?? "";
@@ -71,6 +70,8 @@ export const ActivitiesLogsCxtProvider = ({ children }: PropsT) => {
   const isCurrentUserAdmin = useMemo(() => {
     return userData?.payload?.is_super_admin == 1;
   }, [userData]);
+  // Only admins can pick a user, so others never need the list.
+  const { data: usersList } = useUsersList(isCurrentUserAdmin);
 
   const handleLimitChange = (limit: number) => {
     setLimit(limit);
