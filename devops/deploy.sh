@@ -115,7 +115,16 @@ docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME up --force-recreate 
 
 # Verify the container is running
 echo "Verifying container is running..."
-docker ps | grep $PROJECT_NAME
+# Check by compose project: the prod container is named "default-router" and the
+# image is now ghcr.io/..., so grepping `docker ps` for the project name finds nothing.
+RUNNING=$(docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME ps --status running -q)
+if [ -z "$RUNNING" ]; then
+  echo "ERROR: no running container for $PROJECT_NAME"
+  docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME ps -a || true
+  docker compose --env-file $DEPLOY_DIR/.env -p $PROJECT_NAME logs --tail 100 || true
+  exit 1
+fi
+docker ps --filter "id=$RUNNING"
 
 # Remove older images of this deployment (keep the one now running), and the
 # old server-built image from before images came from GitHub Actions.
