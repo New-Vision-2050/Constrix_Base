@@ -188,6 +188,10 @@ export const AttendanceProvider: React.FC<AttendanceProviderProps> = ({
     setSelectedAttendanceStatus(value);
   }, []);
   
+  // Only the map view reads the legacy team/map/branches/managements/constraints
+  // data (the table has its own queries), so fetch them lazily when it opens.
+  const legacyEnabled = eagerFetch && view === "map";
+
   // Get team attendance data for map display with date and search filtering
   // Create parameters object without search_text initially
   const searchParams: any = {
@@ -214,7 +218,7 @@ export const AttendanceProvider: React.FC<AttendanceProviderProps> = ({
     isLoading: teamAttendanceLoading,
     error: teamAttendanceError,
     refetch: refetchTeamAttendance
-  } = useTeamAttendance({ ...searchParams, enabled: eagerFetch });
+  } = useTeamAttendance({ ...searchParams, enabled: legacyEnabled });
 
 
   // Get team attendance data for map display with date and search filtering
@@ -223,7 +227,7 @@ export const AttendanceProvider: React.FC<AttendanceProviderProps> = ({
     isLoading: mapTrackingDataLoading,
     error: mapTrackingDataError,
     refetch: refetchMapTrackingData
-  } = useMapTrackingData({ ...searchParams, enabled: eagerFetch });
+  } = useMapTrackingData({ ...searchParams, enabled: legacyEnabled });
 
 
   
@@ -247,14 +251,14 @@ export const AttendanceProvider: React.FC<AttendanceProviderProps> = ({
     isLoading: branchesLoading,
     error: branchesError,
     refetch: refetchBranches
-  } = useBranchesHierarchies({ enabled: eagerFetch });
+  } = useBranchesHierarchies({ enabled: legacyEnabled });
 
   const {
     data:managements,
     isLoading: managementsLoading,
     error: managementsError,
     refetch: refetchManagements
-  } = useManagements({ enabled: eagerFetch });
+  } = useManagements({ enabled: legacyEnabled });
 
   // Get constraints (approvers) data from API
   const {
@@ -262,7 +266,7 @@ export const AttendanceProvider: React.FC<AttendanceProviderProps> = ({
     isLoading: constraintsLoading,
     error: constraintsError,
     refetch: refetchConstraints
-  } = useConstraints({ enabled: eagerFetch });
+  } = useConstraints({ enabled: legacyEnabled });
 
   // Attendance history hook
   const {
