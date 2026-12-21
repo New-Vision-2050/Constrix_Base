@@ -16,9 +16,13 @@ interface Config {
 const StatisticsRow = ({
   config,
   toggleRefetch,
+  enabled = true,
 }: {
   config: Config;
   toggleRefetch?: number;
+  // Set to false while the URL's query params are not known yet, so the
+  // widgets call is not sent with empty ids (the API answers 422).
+  enabled?: boolean;
 }) => {
   // Extract locale from pathname to ensure reactivity when URL changes
   const pathname = usePathname();
@@ -33,19 +37,16 @@ const StatisticsRow = ({
     setCookie("NEXT_LOCALE", locale);
   }, [locale]);
 
-  const { data, isLoading, isSuccess, refetch } = useQuery({
+  // isPending (not isLoading) so the skeleton also shows while the query waits to be enabled.
+  const { data, isPending: isLoading, isSuccess } = useQuery({
     queryKey: [`widgets-${locale}`, config.url, toggleRefetch],
     queryFn: async () => {
       // Axios interceptor will automatically add Lang headers from NEXT_LOCALE cookie
       const response = await apiClient.get(config.url);
       return response.data;
     },
+    enabled,
   });
-
-  useEffect(() => {
-    console.log("refetch()", toggleRefetch);
-    refetch();
-  }, [toggleRefetch, refetch]);
 
   const payload = useMemo(() => data?.payload || [{}, {}, {}, {}], [data]);
 
