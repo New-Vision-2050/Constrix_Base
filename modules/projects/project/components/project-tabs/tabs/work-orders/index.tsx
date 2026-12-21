@@ -34,6 +34,7 @@ import { useProject } from "@/modules/all-project/context/ProjectContext";
 
 import {
   projectOrderPermitsQueryKey,
+  useProjectOrderPermitFilterOptions,
   useProjectOrderPermits,
 } from "@/modules/projects/project/query/useProjectOrderPermits";
 import { useUpdateOrderPermit } from "@/modules/projects/project/query/useUpdateOrderPermit";
@@ -100,58 +101,6 @@ function formatPrice(value: number): string {
     minimumFractionDigits: 2,
 
     maximumFractionDigits: 2,
-  });
-}
-
-function filterWorkOrders(
-  rows: WorkOrderRow[],
-
-  filters: WorkOrderFilters,
-): WorkOrderRow[] {
-  return rows.filter((row) => {
-    if (
-      filters.workOrderId &&
-      !row.workOrderId
-
-        .toLowerCase()
-
-        .includes(filters.workOrderId.trim().toLowerCase())
-    ) {
-      return false;
-    }
-
-    if (filters.workOrderType && row.workOrderType !== filters.workOrderType) {
-      return false;
-    }
-
-    if (
-      filters.location &&
-      !row.location
-        .toLowerCase()
-        .includes(filters.location.trim().toLowerCase())
-    ) {
-      return false;
-    }
-
-    if (filters.contractor && row.contractor !== filters.contractor) {
-      return false;
-    }
-
-    if (
-      filters.assignmentStartDate &&
-      row.assignmentDate < filters.assignmentStartDate
-    ) {
-      return false;
-    }
-
-    if (
-      filters.assignmentEndDate &&
-      row.assignmentDate > filters.assignmentEndDate
-    ) {
-      return false;
-    }
-
-    return true;
   });
 }
 
@@ -325,7 +274,39 @@ export default function WorkOrdersTab({
     initialLimit: 10,
   });
 
-  const workOrdersQuery = useProjectOrderPermits(projectId, departmentId);
+  // Text filters are debounced so we don't hit the API on every keystroke.
+  const [debouncedText, setDebouncedText] = useState({
+    workOrderId: "",
+    location: "",
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(
+      () =>
+        setDebouncedText({
+          workOrderId: filters.workOrderId.trim(),
+          location: filters.location.trim(),
+        }),
+      400,
+    );
+    return () => clearTimeout(timer);
+  }, [filters.workOrderId, filters.location]);
+
+  const workOrdersQuery = useProjectOrderPermits(projectId, departmentId, {
+    page: params.page,
+    per_page: params.limit,
+    search: debouncedText.workOrderId,
+    location: debouncedText.location,
+    work_order_type: filters.workOrderType,
+    contractor: filters.contractor,
+    assigned_from: filters.assignmentStartDate,
+    assigned_to: filters.assignmentEndDate,
+  });
+
+  const filterOptionsQuery = useProjectOrderPermitFilterOptions(
+    projectId,
+    departmentId,
+  );
 
   const validateDrillingField = useCallback(
     (field: EditablePermitField, value: string, row: WorkOrderRow) => {
@@ -334,11 +315,6 @@ export default function WorkOrdersTab({
       return errorKey ? tValidation(errorKey) : null;
     },
     [isProjectEditable, tValidation],
-  );
-
-  const allRows = useMemo(
-    () => workOrdersQuery.data ?? [],
-    [workOrdersQuery.data],
   );
 
   const updatePermitMutation = useUpdateOrderPermit(projectId);
@@ -362,33 +338,18 @@ export default function WorkOrdersTab({
     [projectId, updatePermitMutation, t],
   );
 
-  const workOrderTypeOptions = useMemo(
-    () => [...new Set(allRows.map((row) => row.workOrderType).filter(Boolean))],
+  const workOrderTypeOptions = filterOptionsQuery.data?.workOrderTypes ?? [];
 
-    [allRows],
+  const contractorOptions = filterOptionsQuery.data?.contractors ?? [];
+
+  const pageData = useMemo(
+    () => workOrdersQuery.data?.rows ?? [],
+    [workOrdersQuery.data],
   );
 
-  const contractorOptions = useMemo(
-    () => [...new Set(allRows.map((row) => row.contractor).filter(Boolean))],
-
-    [allRows],
-  );
-
-  const filteredRows = useMemo(
-    () => filterWorkOrders(allRows, filters),
-
-    [allRows, filters],
-  );
-
-  const totalItems = filteredRows.length;
+  const totalItems = workOrdersQuery.data?.total ?? 0;
 
   const totalPages = Math.max(1, Math.ceil(totalItems / params.limit));
-
-  const pageData = useMemo(() => {
-    const start = (params.page - 1) * params.limit;
-
-    return filteredRows.slice(start, start + params.limit);
-  }, [filteredRows, params.page, params.limit]);
 
   const updateFilter = <K extends keyof WorkOrderFilters>(
     key: K,
@@ -691,7 +652,7 @@ export default function WorkOrdersTab({
 
     getRowId: (row: WorkOrderRow) => row.id,
 
-    loading: workOrdersQuery.isLoading,
+    loading: workOrdersQuery.isFetching,
   });
 
   const handleWorkOrdersCreated = async () => {

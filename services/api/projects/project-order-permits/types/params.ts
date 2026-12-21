@@ -20,6 +20,14 @@ export interface CreateProjectOrderPermitsArgs {
 
 export interface ListProjectOrderPermitsParams {
   order_permit_department_id?: number;
+  page?: number;
+  per_page?: number;
+  search?: string;
+  work_order_type?: string;
+  location?: string;
+  contractor?: string;
+  assigned_from?: string;
+  assigned_to?: string;
 }
 
 export interface ListOrderPermitTypesParams {
