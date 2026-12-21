@@ -294,6 +294,7 @@ const UsersSubEntityTable = ({
     <div className="px-8 space-y-7">
       <StatisticsRow
         toggleRefetch={toggleRefetch}
+        enabled={!!sub_entity_id && !!registration_form_id}
         config={subEntityStatisticsConfig(
           sub_entity_id ?? "",
           registration_form_id ?? "",
