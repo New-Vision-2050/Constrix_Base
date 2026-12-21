@@ -204,6 +204,21 @@ export interface ListProjectOrderPermitsResponse {
   code: string;
   message: string | null;
   payload: ProjectOrderPermitWorkOrderDto[];
+  pagination?: {
+    page: number;
+    next_page: number | null;
+    last_page: number;
+    result_count: number;
+  };
+}
+
+export interface ProjectOrderPermitFilterOptionsResponse {
+  code: string;
+  message: string | null;
+  payload: {
+    work_order_types: string[];
+    contractors: string[];
+  };
 }
 
 export interface CreateProjectOrderPermitsResponse {

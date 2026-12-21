@@ -14,6 +14,7 @@ import type {
   ListProjectOrderPermitDepartmentsResponse,
   ListProjectOrderPermitTypesResponse,
   ListProjectOrderPermitsResponse,
+  ProjectOrderPermitFilterOptionsResponse,
   NoteLogsResponse,
   UdsWorkOrderResponse,
   UpdateProjectOrderPermitResponse,
@@ -31,15 +32,26 @@ export const ProjectOrderPermitsApi = {
   listForProject: (
     projectId: string | number,
     params?: ListProjectOrderPermitsParams,
-  ) =>
-    baseApi.get<ListProjectOrderPermitsResponse>(
+  ) => {
+    const query = Object.fromEntries(
+      Object.entries(params ?? {}).filter(
+        ([, value]) => value !== undefined && value !== null && value !== "",
+      ),
+    );
+    return baseApi.get<ListProjectOrderPermitsResponse>(
       `projects/${projectId}/order-permits`,
+      Object.keys(query).length > 0 ? { params: query } : undefined,
+    );
+  },
+
+  filterOptions: (
+    projectId: string | number,
+    params?: { order_permit_department_id?: number },
+  ) =>
+    baseApi.get<ProjectOrderPermitFilterOptionsResponse>(
+      `projects/${projectId}/order-permits/filter-options`,
       params?.order_permit_department_id != null
-        ? {
-            params: {
-              order_permit_department_id: params.order_permit_department_id,
-            },
-          }
+        ? { params: { order_permit_department_id: params.order_permit_department_id } }
         : undefined,
     ),
 
