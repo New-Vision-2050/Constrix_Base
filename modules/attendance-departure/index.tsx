@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import AttendanceDateSelector from "./components/AttendanceDateSelector";
 import AttendanceDepartureTable from "./components/AttendanceDepartureTable/AttendanceDepartureTable";
 import AttendanceDepartureSearchFilter from "./components/AttendanceDepartureSearchFilter";
-import AttendanceMap from "./components/map/AttendanceMap";
 import MapSearchFilter from "./components/map/MapSearchFilter";
 import EmployeeDetailsSheet from "./components/map/EmployeeDetails";
 import AttendanceStatusDialog from "./components/AttendanceDepartureTable/AttendanceStatusDialog";
@@ -13,6 +13,12 @@ import AttendanceDepartureStatisticsCards from "./components/StatisticsCards/Att
 import Can from "@/lib/permissions/client/Can";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { AttendanceTableV2 } from "./components/AttendanceDepartureTable/table-v2";
+
+// leaflet touches `window` when imported, which crashed server rendering (HTTP 500
+// on every page load). The map is only shown in map view, so load it on the client.
+const AttendanceMap = dynamic(() => import("./components/map/AttendanceMap"), {
+  ssr: false,
+});
 
 // Internal component that uses the context
 function AttendanceContent() {
