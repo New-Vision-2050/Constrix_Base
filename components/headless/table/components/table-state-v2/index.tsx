@@ -48,6 +48,7 @@ export function createTableStateV2Hook<TRow>(prefix?: string) {
       error,
       onRetry,
       onExport,
+      exportWithoutSelection = false,
       onDelete,
       columnVisibility: externalColumnVisibility,
       columnPinning: externalColumnPinning,
@@ -267,7 +268,7 @@ export function createTableStateV2Hook<TRow>(prefix?: string) {
       actions: {
         onExport: onExport ? handleExport : undefined,
         onDelete: onDelete ? handleDelete : undefined,
-        canExport: selectedRows.length > 0 && !!onExport,
+        canExport: (exportWithoutSelection || selectedRows.length > 0) && !!onExport,
         canDelete: selectedRows.length > 0 && !!onDelete,
       },
     };

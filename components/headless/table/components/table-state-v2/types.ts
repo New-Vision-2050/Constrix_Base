@@ -106,6 +106,8 @@ export type TableStateV2Options<TRow> = {
 
   // Actions
   onExport?: (selectedRows: TRow[]) => void | Promise<void>;
+  /** Keep the export button enabled even when no rows are selected. */
+  exportWithoutSelection?: boolean;
   onDelete?: (selectedRows: TRow[]) => void | Promise<void>;
 };
 
