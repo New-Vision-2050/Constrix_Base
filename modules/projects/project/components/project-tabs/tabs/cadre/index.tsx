@@ -46,6 +46,7 @@ import {
 import { useCanAssignProjectStaffRoles } from "@/modules/projects/project/hooks/useCanAssignProjectStaffRoles";
 import type { Employee } from "../staff/types";
 import AddCadreDialog from "./add-cadre/AddCadreDialog";
+import ExportCadreAttendanceDialog from "./ExportCadreAttendanceDialog";
 import { resolveApiMessage } from "../staff/utils/resolveApiMessage";
 import StaffRoleSelect from "../staff/StaffRoleSelect";
 import { getProjectEmployeeAttendanceColumns } from "../staff/shared/projectEmployeeAttendanceColumns";
@@ -82,6 +83,7 @@ export default function CadreTab() {
   const companyId = authCompanyData?.payload?.id;
 
   const [openAddCadre, setOpenAddCadre] = useState(false);
+  const [openExport, setOpenExport] = useState(false);
   const [view, setView] = useState<"table" | "map">("table");
   const [employeeToRemove, setEmployeeToRemove] = useState<Employee | null>(
     null,
@@ -335,6 +337,14 @@ export default function CadreTab() {
                         {t("staff.mapView")}
                       </Button>
                     ) : null}
+                    {!engagement ? (
+                      <Button
+                        variant="contained"
+                        onClick={() => setOpenExport(true)}
+                      >
+                        {t("cadre.exportAttendance")}
+                      </Button>
+                    ) : null}
                     {canCreate ? (
                       <Button
                         variant="contained"
@@ -359,6 +369,13 @@ export default function CadreTab() {
       </Box>
       {!engagement && (
         <AddCadreDialog open={openAddCadre} setOpen={setOpenAddCadre} />
+      )}
+      {!engagement && (
+        <ExportCadreAttendanceDialog
+          open={openExport}
+          onClose={() => setOpenExport(false)}
+          employees={allRows}
+        />
       )}
 
       <Dialog
