@@ -74,11 +74,11 @@ export function createTopActionsComponent<TRow>(
             {actions.onExport && (
               <div>
                 <Button
-                  variant="outlined"
+                  variant={actions.exportAlwaysEnabled ? "contained" : "outlined"}
                   startIcon={<FileDownload />}
                   onClick={actions.onExport}
                   disabled={!actions.canExport}
-                  color="info"
+                  color={actions.exportAlwaysEnabled ? "primary" : "info"}
                 >
                   {t("Export")}
                 </Button>
