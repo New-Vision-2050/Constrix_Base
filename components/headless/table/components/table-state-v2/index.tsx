@@ -268,6 +268,7 @@ export function createTableStateV2Hook<TRow>(prefix?: string) {
       actions: {
         onExport: onExport ? handleExport : undefined,
         onDelete: onDelete ? handleDelete : undefined,
+        exportAlwaysEnabled: exportWithoutSelection,
         canExport: (exportWithoutSelection || selectedRows.length > 0) && !!onExport,
         canDelete: selectedRows.length > 0 && !!onDelete,
       },
