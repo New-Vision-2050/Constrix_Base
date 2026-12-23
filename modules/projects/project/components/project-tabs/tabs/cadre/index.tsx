@@ -84,6 +84,7 @@ export default function CadreTab() {
 
   const [openAddCadre, setOpenAddCadre] = useState(false);
   const [openExport, setOpenExport] = useState(false);
+  const [exportPreselected, setExportPreselected] = useState<Employee[]>([]);
   const [view, setView] = useState<"table" | "map">("table");
   const [employeeToRemove, setEmployeeToRemove] = useState<Employee | null>(
     null,
@@ -286,8 +287,10 @@ export default function CadreTab() {
     loading: isLoadingEmployeesResolved,
     searchable: true,
     filtered: debouncedSearch.length > 0,
-    onExport: async () => {
-      // TODO: implement export
+    exportWithoutSelection: true,
+    onExport: async (selectedRows: Employee[]) => {
+      setExportPreselected(selectedRows);
+      setOpenExport(true);
     },
   });
 
@@ -337,14 +340,6 @@ export default function CadreTab() {
                         {t("staff.mapView")}
                       </Button>
                     ) : null}
-                    {!engagement ? (
-                      <Button
-                        variant="contained"
-                        onClick={() => setOpenExport(true)}
-                      >
-                        {t("cadre.exportAttendance")}
-                      </Button>
-                    ) : null}
                     {canCreate ? (
                       <Button
                         variant="contained"
@@ -375,6 +370,7 @@ export default function CadreTab() {
           open={openExport}
           onClose={() => setOpenExport(false)}
           employees={allRows}
+          preselected={exportPreselected}
         />
       )}
 
