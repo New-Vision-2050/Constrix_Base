@@ -182,6 +182,8 @@ export type TableStateV2<TRow> = {
     onExport?: () => void | Promise<void>;
     onDelete?: () => void | Promise<void>;
     canExport: boolean;
+    /** True when export is enabled without a selection (rendered as a primary button). */
+    exportAlwaysEnabled?: boolean;
     canDelete: boolean;
   };
 };
