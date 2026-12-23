@@ -40,7 +40,6 @@ export default function AnnouncementsTab() {
   const locale = useLocale();
   const router = useRouter();
   const company = useCurrentCompany();
-  const canCreate = Boolean(data?.can_create);
 
   const [searchInput, setSearchInput] = useState("");
   const [status, setStatus] = useState<AnnouncementStatus | "">("");
@@ -61,6 +60,7 @@ export default function AnnouncementsTab() {
   );
 
   const { data, isLoading, isError } = useAnnouncementsList(params);
+  const canCreate = Boolean(data?.can_create);
   const remove = useDeleteAnnouncement();
 
   const [pendingDelete, setPendingDelete] = useState<Announcement | null>(null);
