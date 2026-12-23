@@ -30,12 +30,15 @@ type Props = {
   open: boolean;
   onClose: () => void;
   employees: Employee[];
+  /** Rows ticked in the table when export was pressed. */
+  preselected?: Employee[];
 };
 
 export default function ExportCadreAttendanceDialog({
   open,
   onClose,
   employees,
+  preselected = [],
 }: Props) {
   const t = useTranslations("project");
   const today = new Date().toISOString().slice(0, 10);
@@ -50,7 +53,11 @@ export default function ExportCadreAttendanceDialog({
   const managements = useAttendanceWizardManagements(branchId || undefined);
 
   useEffect(() => {
-    if (open) setDownloadUrl(null);
+    if (open) {
+      setDownloadUrl(null);
+      setSelected(preselected);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // unique users (a user can appear once per assignment)
