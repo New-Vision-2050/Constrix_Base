@@ -22,6 +22,18 @@ export const AttendanceReportsApi = {
   create: (body: CreateReportApiBody) =>
     baseApi.post<AttendanceReportMutationRaw>("reports", body),
 
+  createEmployeesReport: (body: {
+    user_ids: string[];
+    date_from: string;
+    date_to: string;
+    branch_id?: string | null;
+    management_id?: string | null;
+    report_language?: string;
+  }) =>
+    baseApi.post<{
+      payload?: { id?: string; download_url?: string | null };
+    }>("reports/employees-report", body),
+
   saveTemplate: (body: CreateReportApiBody) =>
     baseApi.post<AttendanceReportMutationRaw>("reports/templates", body),
 
