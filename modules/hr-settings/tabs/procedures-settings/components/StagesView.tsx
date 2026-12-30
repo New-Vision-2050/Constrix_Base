@@ -26,6 +26,22 @@ import {
   useCallback,
 } from "react";
 import { useTranslations } from "next-intl";
+import {
+  DndContext,
+  PointerSensor,
+  KeyboardSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import SortableRow from "./SortableRow";
 import { useProceduresSettingsTranslations } from "../hooks/useProceduresSettingsTranslations";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/modules/table/hooks/use-toast";
@@ -175,6 +191,73 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
     const serverSteps: ProcedureStep[] = Array.isArray(stepsResponse?.payload)
       ? stepsResponse.payload
       : [];
+
+    const sensors = useSensors(
+      useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+      useSensor(KeyboardSensor, {
+        coordinateGetter: sortableKeyboardCoordinates,
+      }),
+    );
+
+    const handleReorderProcedures = async ({ active, over }: DragEndEvent) => {
+      if (!over || active.id === over.id) return;
+      const from = procedures.findIndex((p) => p.id === active.id);
+      const to = procedures.findIndex((p) => p.id === over.id);
+      if (from < 0 || to < 0) return;
+      const reordered = arrayMove(procedures, from, to);
+      const key = ["procedure-settings", "stages", parentId, branchId];
+      queryClient.setQueryData<GetStagesResponse>(key, (old) =>
+        old
+          ? ({
+              ...old,
+              payload: {
+                ...old.payload,
+                "procedure-settings": reordered,
+              },
+            } as GetStagesResponse)
+          : old,
+      );
+      try {
+        await ProcedureSettingsApi.reorderStages(reordered.map((p) => p.id));
+        await queryClient.invalidateQueries({ queryKey: key });
+      } catch (error) {
+        console.error("Error reordering procedures:", error);
+        await refetch();
+        toast({
+          title: t("actions.edit"),
+          description: t("messages.error"),
+          variant: "destructive",
+        });
+      }
+    };
+
+    const handleReorderSteps = async ({ active, over }: DragEndEvent) => {
+      if (!over || active.id === over.id || !selectedProcedureId) return;
+      const procedureId = selectedProcedureId;
+      const from = serverSteps.findIndex((s) => `step-${s.id}` === active.id);
+      const to = serverSteps.findIndex((s) => `step-${s.id}` === over.id);
+      if (from < 0 || to < 0) return;
+      const reordered = arrayMove(serverSteps, from, to);
+      const key = ["procedure-steps", procedureId];
+      queryClient.setQueryData<GetStepsResponse>(key, (old) =>
+        old ? ({ ...old, payload: reordered } as GetStepsResponse) : old,
+      );
+      try {
+        await ProcedureSettingsApi.reorderSteps(
+          procedureId,
+          reordered.map((s) => s.id),
+        );
+        await queryClient.invalidateQueries({ queryKey: key });
+      } catch (error) {
+        console.error("Error reordering steps:", error);
+        await queryClient.invalidateQueries({ queryKey: key });
+        toast({
+          title: t("actions.edit"),
+          description: t("messages.error"),
+          variant: "destructive",
+        });
+      }
+    };
 
     const handleCreateProcedure = async (payload: {
       name: string;
@@ -406,18 +489,33 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
             }
           />
         ))}
-        {serverSteps.map((step, index) => (
-          <StepCard
-            key={`server-${step.id}`}
-            procedureSettingId={selectedProcedureId!}
-            serverStep={step}
-            stepIndex={pendingDraftKeys.length + index + 1}
-            onSaved={() => handleStepSaved(selectedProcedureId!)}
-            onDelete={() =>
-              handleDeleteServerStep(selectedProcedureId!, step.id)
-            }
-          />
-        ))}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleReorderSteps}
+        >
+          <SortableContext
+            items={serverSteps.map((step) => `step-${step.id}`)}
+            strategy={verticalListSortingStrategy}
+          >
+            {serverSteps.map((step, index) => (
+              <SortableRow key={`server-${step.id}`} id={`step-${step.id}`}>
+                {(handle) => (
+                  <StepCard
+                    procedureSettingId={selectedProcedureId!}
+                    serverStep={step}
+                    stepIndex={pendingDraftKeys.length + index + 1}
+                    onSaved={() => handleStepSaved(selectedProcedureId!)}
+                    onDelete={() =>
+                      handleDeleteServerStep(selectedProcedureId!, step.id)
+                    }
+                    dragHandle={handle}
+                  />
+                )}
+              </SortableRow>
+            ))}
+          </SortableContext>
+        </DndContext>
         {currentDraftKeys.map((draftKey, index) => (
           <StepCard
             key={`draft-${draftKey}`}
@@ -455,80 +553,95 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                     `0 4px 20px ${alpha(theme.palette.common.black, 0.2)}`,
                 }}
               >
-                {procedures.map((procedure: Stage) => (
-                  <Box
-                    key={procedure.id}
-                    onClick={() => setSelectedProcedureId(procedure.id)}
-                    sx={{
-                      px: 1.5,
-                      py: 1.25,
-                      mb: 1,
-                      cursor: "pointer",
-                      borderRadius: 1.5,
-                      bgcolor:
-                        selectedProcedureId === procedure.id
-                          ? "action.selected"
-                          : "action.hover",
-                      border: "1px solid",
-                      borderColor:
-                        selectedProcedureId === procedure.id
-                          ? "primary.main"
-                          : "transparent",
-                    }}
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleReorderProcedures}
+                >
+                  <SortableContext
+                    items={procedures.map((p) => p.id)}
+                    strategy={verticalListSortingStrategy}
                   >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
-                    >
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight={600}
-                        sx={{ flex: 1 }}
-                      >
-                        {procedure.name}
-                      </Typography>
-                      <CustomMenu
-                        renderAnchor={({ onClick }) => (
-                          <IconButton
-                            size="small"
-                            aria-label={t("stages.editStage")}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onClick(e);
+                    {procedures.map((procedure: Stage) => (
+                      <SortableRow key={procedure.id} id={procedure.id}>
+                        {(handle) => (
+                          <Box
+                            onClick={() => setSelectedProcedureId(procedure.id)}
+                            sx={{
+                              px: 1.5,
+                              py: 1.25,
+                              mb: 1,
+                              cursor: "pointer",
+                              borderRadius: 1.5,
+                              bgcolor:
+                                selectedProcedureId === procedure.id
+                                  ? "action.selected"
+                                  : "action.hover",
+                              border: "1px solid",
+                              borderColor:
+                                selectedProcedureId === procedure.id
+                                  ? "primary.main"
+                                  : "transparent",
                             }}
                           >
-                            <Settings sx={{ fontSize: 18 }} />
-                          </IconButton>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              {handle}
+                              <Typography
+                                variant="subtitle2"
+                                fontWeight={600}
+                                sx={{ flex: 1 }}
+                              >
+                                {procedure.name}
+                              </Typography>
+                              <CustomMenu
+                                renderAnchor={({ onClick }) => (
+                                  <IconButton
+                                    size="small"
+                                    aria-label={t("stages.editStage")}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onClick(e);
+                                    }}
+                                  >
+                                    <Settings sx={{ fontSize: 18 }} />
+                                  </IconButton>
+                                )}
+                              >
+                                <MenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setProcedureToEdit(procedure);
+                                    setEditDialogOpen(true);
+                                  }}
+                                >
+                                  <Edit fontSize="small" sx={{ mr: 1 }} />
+                                  {t("actions.edit")}
+                                </MenuItem>
+                                <MenuItem
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setProcedureToDelete(procedure);
+                                    setDeleteConfirmOpen(true);
+                                  }}
+                                  sx={{ color: "error.main" }}
+                                >
+                                  <Delete fontSize="small" sx={{ mr: 1 }} />
+                                  {t("actions.delete")}
+                                </MenuItem>
+                              </CustomMenu>
+                            </Box>
+                          </Box>
                         )}
-                      >
-                        <MenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setProcedureToEdit(procedure);
-                            setEditDialogOpen(true);
-                          }}
-                        >
-                          <Edit fontSize="small" sx={{ mr: 1 }} />
-                          {t("actions.edit")}
-                        </MenuItem>
-                        <MenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setProcedureToDelete(procedure);
-                            setDeleteConfirmOpen(true);
-                          }}
-                          sx={{ color: "error.main" }}
-                        >
-                          <Delete fontSize="small" sx={{ mr: 1 }} />
-                          {t("actions.delete")}
-                        </MenuItem>
-                      </CustomMenu>
-                    </Box>
-                  </Box>
-                ))}
+                      </SortableRow>
+                    ))}
+                  </SortableContext>
+                </DndContext>
 
                 <Tooltip
                   title={
