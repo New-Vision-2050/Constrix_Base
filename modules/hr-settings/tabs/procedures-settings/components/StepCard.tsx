@@ -16,7 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Add, Delete, Edit, KeyboardArrowDown } from "@mui/icons-material";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useProceduresSettingsTranslations } from "../hooks/useProceduresSettingsTranslations";
 import { useProceduresSettings } from "../context/ProceduresSettingsContext";
@@ -124,6 +124,8 @@ interface StepCardProps {
   stepIndex?: number;
   onSaved: () => void;
   onDelete: () => void;
+  /** Drag handle rendered in the header when the card sits in a sortable list. */
+  dragHandle?: ReactNode;
 }
 
 interface SpecificProcedureRow {
@@ -479,6 +481,7 @@ export default function StepCard({
   stepIndex = 1,
   onSaved,
   onDelete,
+  dragHandle,
 }: StepCardProps) {
   const { t, tStepCard: ts, tc } = useProceduresSettingsTranslations();
   const { projectId } = useProceduresSettings();
@@ -1019,6 +1022,13 @@ export default function StepCard({
             gap: 1,
           }}
         >
+          <Box
+            component="span"
+            sx={{ display: "inline-flex" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {dragHandle}
+          </Box>
           <KeyboardArrowDown
             sx={{
               transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
