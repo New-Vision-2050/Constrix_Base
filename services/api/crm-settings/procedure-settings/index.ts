@@ -27,8 +27,7 @@ export const ProcedureSettingsApi = {
   },
   getStages: (
     typeOrOptions:
-      | string
-      | { type?: string; parentId?: string; branchId?: number },
+      string | { type?: string; parentId?: string; branchId?: number },
     branchId?: number,
   ) => {
     let type: string | undefined;
@@ -62,6 +61,9 @@ export const ProcedureSettingsApi = {
     baseApi.put<GetStagesResponse>(`procedure-settings/${stageId}`, args),
   deleteStage: (stageId: string) =>
     baseApi.delete(`procedure-settings/${stageId}`),
+  /** Persists the order of procedures (sidebar) — ids in their new order. */
+  reorderStages: (ids: string[]) =>
+    baseApi.post("procedure-settings/reorder", { ids }),
 
   // Work flows API
   getWorkFlows: () => baseApi.get("procedure-settings/work_flows"),
@@ -90,6 +92,11 @@ export const ProcedureSettingsApi = {
       `procedure-settings/${procedureSettingId}/steps/${stepId}`,
       args,
     ),
+  /** Persists the order of the steps inside a procedure — ids in their new order. */
+  reorderSteps: (procedureSettingId: string, ids: number[]) =>
+    baseApi.post(`procedure-settings/${procedureSettingId}/steps/reorder`, {
+      ids,
+    }),
   deleteStep: (procedureSettingId: string, stepId: number) =>
     baseApi.delete(`procedure-settings/${procedureSettingId}/steps/${stepId}`),
 };
