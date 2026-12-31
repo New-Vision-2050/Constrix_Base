@@ -11,6 +11,7 @@ import { useSidebarStore } from "@/store/useSidebarStore";
 import { UserRoleType } from "@/app/[locale]/(main)/client-profile/[id]/types";
 import { MobileDrawer } from "./mobile-drawer";
 import AppFooter from "./app-footer";
+import AssistantWidget from "@/modules/assistant/AssistantWidget";
 import ForumChatWidget from "@/modules/forums/chat/ForumChatWidget";
 import ForumNotificationListener from "@/modules/forums/chat/ForumNotificationListener";
 import { ModernSidebar } from "./modern-sidebar";
@@ -132,6 +133,7 @@ export default function MainLayout({
         )}
       </SidebarProvider>
       <ForumNotificationListener />
+      <AssistantWidget />
       <ForumChatWidget />
     </main>
   );
