@@ -18,7 +18,7 @@ const TOOL_LABELS: Record<string, "toolEmployees" | "toolAttendance"> = {
   get_attendance: "toolAttendance",
 };
 
-const EXAMPLES = ["exampleAbsent", "exampleLate", "exampleCount"] as const;
+const EXAMPLES = ["exampleAbsent", "exampleLate", "exampleLeaves"] as const;
 
 const ICON_BUTTON =
   "flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground";
