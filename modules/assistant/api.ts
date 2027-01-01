@@ -1,7 +1,22 @@
 import { isAxiosError } from "axios";
 import { apiClient, baseURL } from "@/config/axios-config";
 
-export type ChatMessage = { id: string; role: "user" | "assistant"; text: string };
+/** A change that waits for the user, or what became of it. */
+export type ActionCard = {
+  id: string;
+  status: "pending" | "running" | "done" | "cancelled" | "failed" | "expired";
+  title: string;
+  lines: { label: string; value: string; before?: string }[];
+  warning: string | null;
+  message: string | null;
+};
+
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  card?: ActionCard | null;
+};
 
 export type Conversation = { id: string; title: string; updated_at: string | null };
 
@@ -12,6 +27,7 @@ type StartedTurn = { conversation_id: string; turn_id: string; stream_token: str
 type StreamEvent =
   | { type: "text"; delta: string }
   | { type: "tool"; name: string }
+  | { type: "card"; card: ActionCard }
   | { type: "done" }
   | { type: "error" };
 
@@ -32,6 +48,11 @@ export async function fetchMessages(id: string): Promise<ChatMessage[]> {
 
 export async function deleteConversation(id: string): Promise<void> {
   await apiClient.delete(`/assistant/conversations/${id}`);
+}
+
+export async function decideAction(id: string, decision: "confirm" | "cancel"): Promise<ActionCard> {
+  const response = await apiClient.post(`/assistant/actions/${id}/${decision}`);
+  return response.data.payload;
 }
 
 export async function startTurn(
