@@ -435,14 +435,7 @@ function ProjectTermsView({ projectTypeId }: ProjectTermsViewProps) {
       />
 
       {/* Item Actions Dialog */}
-      <Can
-        check={[
-          PERMISSIONS.crm.termSettings.view,
-          PERMISSIONS.crm.termSettings.update,
-          PERMISSIONS.crm.termSettings.delete,
-          PERMISSIONS.crm.termSettings.create,
-        ]}
-      >
+      <Can check={[PERMISSIONS.crm.termSettings.view]}>
         <ItemActionsDialog
         open={itemActionsDialogOpen}
         onClose={() => {

@@ -7,6 +7,8 @@ function CompanyDashboardProjectsPage() {
 }
 
 export default withServerPermissionsPage(CompanyDashboardProjectsPage, [
-    Object.values(PERMISSIONS.CMS.projects),
-    Object.values(PERMISSIONS.CMS.projectsTypes),
+    [
+        ...Object.values(PERMISSIONS.CMS.projects),
+        ...Object.values(PERMISSIONS.CMS.projectsTypes),
+    ],
 ]);

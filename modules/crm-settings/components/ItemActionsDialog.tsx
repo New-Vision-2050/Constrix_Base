@@ -27,6 +27,9 @@ import {
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import Can from "@/lib/permissions/client/Can";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 interface ItemActionsDialogProps {
   open: boolean;
@@ -52,6 +55,12 @@ interface RowActionsPropsWithT extends RowActionsProps {
 }
 
 function RowActions({ row, onEdit, onDelete, t }: RowActionsPropsWithT) {
+  const { can } = usePermissions();
+  const canEdit = can(PERMISSIONS.crm.termSettings.update);
+  const canDelete = can(PERMISSIONS.crm.termSettings.delete);
+
+  if (!canEdit && !canDelete) return null;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -61,12 +70,16 @@ function RowActions({ row, onEdit, onDelete, t }: RowActionsPropsWithT) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => onEdit(row.id)}>
-          {t('actions.edit')}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onDelete(row.id)} className="text-destructive">
-          {t('actions.delete')}
-        </DropdownMenuItem>
+        {canEdit && (
+          <DropdownMenuItem onClick={() => onEdit(row.id)}>
+            {t('actions.edit')}
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <DropdownMenuItem onClick={() => onDelete(row.id)} className="text-destructive">
+            {t('actions.delete')}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -80,6 +93,8 @@ interface ServicesDropdownProps {
 }
 
 function ServicesDropdown({ termSetting, allServices, onUpdate, t }: ServicesDropdownProps) {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.crm.termSettings.update);
   const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>(
     termSetting.services?.map(s => s.id) || []
   );
@@ -126,7 +141,7 @@ function ServicesDropdown({ termSetting, allServices, onUpdate, t }: ServicesDro
             key={service.id}
             checked={selectedServiceIds.includes(service.id)}
             onCheckedChange={(checked) => handleToggleService(service.id, checked)}
-            disabled={isUpdating}
+            disabled={isUpdating || !canUpdate}
             className="cursor-pointer flex-row-reverse justify-between [&>span]:data-[state=checked]:bg-pink-500 [&>span]:data-[state=checked]:border-pink-500"
           >
             {service.name}
@@ -139,6 +154,8 @@ function ServicesDropdown({ termSetting, allServices, onUpdate, t }: ServicesDro
 
 
 export function ItemActionsDialog({ open, onClose, item, onUpdate, onDelete, onCreate, tableData, onAction }: ItemActionsDialogProps) {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.crm.termSettings.update);
   const t = useTranslations('CRMSettingsModule.terms');
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editingTermId, setEditingTermId] = useState<number | null>(null);
@@ -282,6 +299,7 @@ export function ItemActionsDialog({ open, onClose, item, onUpdate, onDelete, onC
           <SwitchUI
             checked={row.is_active === 1}
             onCheckedChange={() => handleToggleActive(row.id, row.is_active)}
+            disabled={!canUpdate}
           />
           <span className="text-sm">
             {row.is_active === 1 ? t('table.active') : t('table.inactive')}
@@ -335,10 +353,12 @@ export function ItemActionsDialog({ open, onClose, item, onUpdate, onDelete, onC
         <div className="space-y-4" dir="rtl">
           {/* Add Button Above Table */}
           <div className="flex justify-end">
-            <Button onClick={() => setAddDialogOpen(true)}>
-              <Plus className="h-4 w-4 ml-2" />
-              {t('actions.add')}
-            </Button>
+            <Can check={[PERMISSIONS.crm.termSettings.create]}>
+              <Button onClick={() => setAddDialogOpen(true)}>
+                <Plus className="h-4 w-4 ml-2" />
+                {t('actions.add')}
+              </Button>
+            </Can>
           </div>
 
           {/* Table */}

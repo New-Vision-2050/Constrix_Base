@@ -2,7 +2,7 @@
 
 import { createContext, PropsWithChildren, useContext } from "react";
 import { Permission } from "../types/permission";
-import { createCan } from "../can";
+import { createCan, createPermissionCheckers } from "../can";
 
 export const PermissionsContext = createContext<{
   permissions: Permission[];
@@ -30,10 +30,11 @@ function PermissionsProvider({
   isSuperAdmin?: boolean;
   isCentralCompany?: boolean;
 }>) {
-  const can = createCan(
-    isSuperAdmin && isCentralCompany ? "bypass" : permissions || []
-  );
-  const strictCan = createCan(permissions || []);
+  const { can, strictCan } = createPermissionCheckers({
+    permissions,
+    isSuperAdmin,
+    isCentralCompany,
+  });
   return (
     <PermissionsContext.Provider
       value={{
