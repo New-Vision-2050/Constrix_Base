@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, History, SendHorizontal, Square, SquarePen, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import AssistantCard from "./AssistantCard";
 import AssistantHistory from "./AssistantHistory";
 import type { useAssistantChat } from "./use-assistant-chat";
 
@@ -20,6 +21,9 @@ const TOOL_LABELS = {
   search_projects: "toolProjects",
   search_tasks: "toolTasks",
   search_client_requests: "toolClientRequests",
+  request_leave: "toolPrepare",
+  add_employee: "toolPrepare",
+  update_employee: "toolPrepare",
 } as const;
 
 const EXAMPLES = ["exampleAbsent", "exampleLate", "exampleLeaves"] as const;
@@ -144,6 +148,11 @@ export default function AssistantPanel({ chat, remainingToday, onClose }: Props)
                     >
                       {message.text}
                     </p>
+                    {message.card && (
+                      <div className="mt-3">
+                        <AssistantCard card={message.card} onChange={chat.updateCard} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ol>

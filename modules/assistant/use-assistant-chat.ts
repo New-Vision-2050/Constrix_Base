@@ -4,6 +4,7 @@ import {
   limitMessage,
   startTurn,
   streamTurn,
+  type ActionCard,
   type ChatMessage,
 } from "./api";
 
@@ -42,15 +43,17 @@ export function useAssistantChat(onTurnEnd: () => void) {
         setConversationId(turn.conversation_id);
 
         let answer = "";
+        let card: ActionCard | null = null;
         let finished = false;
         for await (const event of streamTurn(turn.stream_token, controller.signal)) {
-          if (event.type === "text") {
-            answer += event.delta;
-            const written = answer;
+          if (event.type === "text" || event.type === "card") {
+            if (event.type === "text") answer += event.delta;
+            else card = event.card;
+            const written: ChatMessage = { id: answerId, role: "assistant", text: answer, card };
             setTool(null);
             setMessages((current) => [
               ...current.filter((message) => message.id !== answerId),
-              { id: answerId, role: "assistant", text: written },
+              written,
             ]);
           } else if (event.type === "tool") {
             setTool(event.name);
@@ -82,6 +85,12 @@ export function useAssistantChat(onTurnEnd: () => void) {
     [conversationId, onTurnEnd],
   );
 
+  const updateCard = useCallback((card: ActionCard) => {
+    setMessages((current) =>
+      current.map((message) => (message.card?.id === card.id ? { ...message, card } : message)),
+    );
+  }, []);
+
   const stop = useCallback(() => abort.current?.abort(), []);
 
   const reset = useCallback(() => {
@@ -105,5 +114,5 @@ export function useAssistantChat(onTurnEnd: () => void) {
     [reset],
   );
 
-  return { conversationId, messages, busy, tool, problem, send, stop, reset, openConversation };
+  return { conversationId, messages, busy, tool, problem, send, updateCard, stop, reset, openConversation };
 }
