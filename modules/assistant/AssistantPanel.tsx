@@ -22,8 +22,7 @@ const TOOL_LABELS = {
   search_tasks: "toolTasks",
   search_client_requests: "toolClientRequests",
   request_leave: "toolPrepare",
-  add_employee: "toolPrepare",
-  update_employee: "toolPrepare",
+  change_record: "toolPrepare",
 } as const;
 
 const EXAMPLES = ["exampleAbsent", "exampleLate", "exampleLeaves"] as const;
