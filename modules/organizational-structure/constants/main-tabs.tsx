@@ -21,7 +21,12 @@ export const OrganizationalStructureMainTabs = (t: (key: string) => string): Sys
     title: t("organizational-structure-main-tab-2.title"),
     icon: <BackpackIcon />,
     content: <OrganizationalStructureSettingsTab />,
-    show: can(PERMISSIONS.organization.jobTitle.view)||can(PERMISSIONS.organization.jobType.view)||can(PERMISSIONS.organization.management.view)||can(PERMISSIONS.organization.department.view),
+    show: can([
+      PERMISSIONS.organization.jobTitle.list,
+      PERMISSIONS.organization.jobType.list,
+      PERMISSIONS.organization.management.view,
+      PERMISSIONS.organization.department.view,
+    ]),
   },
 
 ];

@@ -1,4 +1,5 @@
 import { SUPER_ENTITY_SLUG } from "@/constants/super-entity-slug";
+import { enoughFor } from "@/lib/permissions/can";
 import { createPermissions } from "@/lib/permissions/permission-names/default-permissions";
 import { ROUTER } from "@/router";
 import { Entity, Menu, Project } from "@/types/sidebar-menu";
@@ -72,14 +73,12 @@ export function mergeProjects(
           slug: menuSubEntity.slug,
           origin_super_entity: menuSubEntity.origin_super_entity,
           url: `/${project.slug}/${menuSubEntity.slug}`,
-          show: can((permissions) =>
-            permissions.some(
-              (permission) =>
-                permission.key ===
-                createPermissions(`DYNAMIC.${menuSubEntity.slug}`, ["LIST"])
-                  .list,
-            ),
-          ),
+          show: can((permissions) => {
+            const enough = enoughFor(
+              createPermissions(`DYNAMIC.${menuSubEntity.slug}`, ["LIST"]).list,
+            );
+            return permissions.some(({ key }) => enough.includes(key));
+          }),
         }),
       ) || [];
 

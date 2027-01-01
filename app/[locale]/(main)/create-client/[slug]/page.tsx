@@ -2,7 +2,6 @@
 
 import {useParams, useSearchParams} from "next/navigation";
 import { CreateClientCxtProvider, useCreateClientCxt } from "@/modules/clients/context/CreateClientCxt";
-import { ClientsDataCxtProvider } from "@/modules/clients/context/ClientsDataCxt";
 import { useEffect, useState } from "react";
 import UsersSubEntityTable from "@/modules/users/components/users-sub-entity-table";
 import { SUPER_ENTITY_SLUG } from "@/constants/super-entity-slug";
@@ -42,8 +41,6 @@ function CreateClientPageContent() {
 
 export default function CreateClientPage() {
   return (
-    <ClientsDataCxtProvider>
       <CreateClientPageContent />
-    </ClientsDataCxtProvider>
   );
 }

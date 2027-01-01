@@ -150,7 +150,7 @@ export const CompaniesConfig = (options?: { onStatusChange?: () => void }) => {
             }
           });
         },
-        disabled: !can(PERMISSIONS.company.view),
+        disabled: !can(PERMISSIONS.company.update),
       },
       {
         label: "اكمال ملف الشركة",

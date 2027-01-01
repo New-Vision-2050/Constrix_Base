@@ -33,6 +33,22 @@ describe("createCan", () => {
     assert.equal(createCan(have("USER"))("USER_VIEW"), false);
   });
 
+  it("lets whoever may change a thing see it", () => {
+    for (const action of ["UPDATE", "DELETE", "EXPORT", "ACTIVATE"]) {
+      assert.equal(createCan(have(`BRANCH_${action}`))("BRANCH_LIST"), true);
+      assert.equal(createCan(have(`BRANCH_${action}`))("BRANCH_VIEW"), true);
+    }
+    assert.equal(createCan(have("BRANCH_VIEW"))("BRANCH_LIST"), true);
+  });
+
+  it("does not turn adding or seeing into more", () => {
+    assert.equal(createCan(have("BRANCH_CREATE"))("BRANCH_LIST"), false);
+    assert.equal(createCan(have("BRANCH_LIST"))("BRANCH_VIEW"), false);
+    assert.equal(createCan(have("BRANCH_LIST", "BRANCH_VIEW"))("BRANCH_UPDATE"), false);
+    assert.equal(createCan(have("BRANCH_UPDATE"))("BRANCH_DELETE"), false);
+    assert.equal(createCan(have("BRANCH_UPDATE"))("BRANCH_TYPE_LIST"), false);
+  });
+
   it("hands the list to a custom check", () => {
     assert.equal(can((list) => list.length === 2), true);
   });
