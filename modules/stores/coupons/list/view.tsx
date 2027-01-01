@@ -39,11 +39,13 @@ function CouponsView() {
       show: can(PERMISSIONS.ecommerce.featureDeal.list),
     },
   ];
+  const visibleTabs = tabs.filter((tab) => tab.show);
+
   return (
     <div className="space-y-1">
       <TabsGroup
-        tabs={tabs.filter((tab) => tab.show)}
-        defaultValue="coupon"
+        tabs={visibleTabs}
+        defaultValue={visibleTabs[0]?.value ?? "coupon"}
         variant="primary"
       />
     </div>

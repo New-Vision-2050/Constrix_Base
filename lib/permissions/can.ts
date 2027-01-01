@@ -1,5 +1,5 @@
 import { isDevelopment } from "@/utils/is-development";
-import { Permission } from "./types/permission";
+import type { Permission } from "./types/permission";
 
 type CheckForType = string | ((permissions: Permission[]) => boolean);
 
@@ -73,3 +73,25 @@ export const createCan =
       }
     });
   };
+
+/**
+ * The two checkers every screen uses, in the browser and on the server.
+ *
+ * - `can`: a super admin inside the central company passes every check.
+ *   Everyone else needs the permission itself.
+ * - `strictCan`: the real permission list for everyone, super admins included.
+ */
+export const createPermissionCheckers = ({
+  permissions,
+  isSuperAdmin = false,
+  isCentralCompany = false,
+}: {
+  permissions?: Permission[] | null;
+  isSuperAdmin?: boolean;
+  isCentralCompany?: boolean;
+}) => ({
+  can: createCan(
+    isSuperAdmin && isCentralCompany ? "bypass" : permissions || []
+  ),
+  strictCan: createCan(permissions || []),
+});
