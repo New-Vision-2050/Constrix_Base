@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { getPermissions } from "./get-permissions";
-import { createCan, CanCheckArguments } from "../can";
+import { createPermissionCheckers, CanCheckArguments } from "../can";
 
 interface ServerCanProps {
   check: CanCheckArguments;
@@ -65,10 +65,11 @@ export const ServerCan = async ({
     await getPermissions();
 
   // Create permission checker functions
-  const can = createCan(permissions);
-  const strictCan = createCan(
-    isSuperAdmin || isCentralCompany ? permissions : "bypass"
-  );
+  const { can, strictCan } = createPermissionCheckers({
+    permissions,
+    isSuperAdmin,
+    isCentralCompany,
+  });
 
   // Handle the different check formats to match the can function signature
   const hasPermission = strict ? strictCan(...check) : can(...check);
