@@ -34,6 +34,7 @@ export default function AssistantWidget() {
       <AssistantPanel
         chat={chat}
         remainingToday={status.data.remaining_today}
+        fileRules={status.data.files ?? null}
         onClose={() => setOpen(false)}
       />
     );

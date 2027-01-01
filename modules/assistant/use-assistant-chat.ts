@@ -20,12 +20,14 @@ export function useAssistantChat(onTurnEnd: () => void) {
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<string | null>(null);
   const [problem, setProblem] = useState<ChatProblem | null>(null);
+  const lastFiles = useRef<File[]>([]);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, files: File[] = []) => {
+      lastFiles.current = files;
       const controller = new AbortController();
       abort.current = controller;
       const answerId = crypto.randomUUID();
@@ -34,11 +36,11 @@ export function useAssistantChat(onTurnEnd: () => void) {
       setProblem(null);
       setMessages((current) => [
         ...current,
-        { id: crypto.randomUUID(), role: "user", text },
+        { id: crypto.randomUUID(), role: "user", text, files: files.map((file) => file.name) },
       ]);
 
       try {
-        const turn = await startTurn(text, conversationId);
+        const turn = await startTurn(text, conversationId, files);
         if (controller.signal.aborted) return;
         setConversationId(turn.conversation_id);
 
@@ -91,11 +93,18 @@ export function useAssistantChat(onTurnEnd: () => void) {
     );
   }, []);
 
+  /** The files are only here: an old chat keeps their names. */
+  const retry = useCallback(() => {
+    const question = messages.findLast((message) => message.role === "user");
+    if (question) void send(question.text, lastFiles.current);
+  }, [messages, send]);
+
   const stop = useCallback(() => abort.current?.abort(), []);
 
   const reset = useCallback(() => {
     const running = abort.current;
     abort.current = null;
+    lastFiles.current = [];
     running?.abort();
     setConversationId(null);
     setMessages([]);
@@ -114,5 +123,5 @@ export function useAssistantChat(onTurnEnd: () => void) {
     [reset],
   );
 
-  return { conversationId, messages, busy, tool, problem, send, updateCard, stop, reset, openConversation };
+  return { conversationId, messages, busy, tool, problem, send, retry, updateCard, stop, reset, openConversation };
 }
