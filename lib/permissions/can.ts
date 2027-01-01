@@ -5,6 +5,35 @@ type CheckForType = string | ((permissions: Permission[]) => boolean);
 
 export type CanCheckArguments = (CheckForType | CheckForType[])[];
 
+const CHANGES = [
+  "UPDATE",
+  "UPDATE_STATUS",
+  "DELETE",
+  "ACTIVATE",
+  "EXPORT",
+  "APPROVE",
+  "REJECT",
+  "ARCHIVE",
+  "RESTORE",
+  "ASSIGN",
+  "SHARE",
+  "CANCEL",
+  "DOWNLOAD",
+  "REGENERATE",
+];
+
+/**
+ * Whoever may change a thing may see it: where a screen asks for LIST or VIEW, the other actions on the same feature
+ * are enough too. CREATE is not one of them. The backend follows the same rule in
+ * `modules/RoleAndPermission/Access/SeesWhatItChanges.php`; change both together.
+ */
+export const enoughFor = (key: string): string[] => {
+  const [, feature, action] = key.match(/^(.+)_(LIST|VIEW)$/) ?? [];
+  if (!action) return [key];
+  const others = action === "LIST" ? ["VIEW", ...CHANGES] : CHANGES;
+  return [key, ...others.map((other) => `${feature}_${other}`)];
+};
+
 /**
  * Creates a permission checking function that supports AND/OR logic.
  *
@@ -55,8 +84,10 @@ export const createCan =
       }
       
       switch (typeof check) {
-        case "string":
-          return permissions.some((p) => p.key === check);
+        case "string": {
+          const enough = enoughFor(check);
+          return permissions.some((p) => enough.includes(p.key));
+        }
         case "function":
           return check(permissions);
         default:

@@ -11,7 +11,6 @@ import { UsersConfigV2 } from "@/modules/table/utils/configs/usersTableConfigV2"
 import { useSidebarStore } from "@/store/useSidebarStore";
 import { useParams } from "@i18n/navigation";
 import UsersSubEntityForm from "./users-sub-entity-form";
-import { ClientsDataCxtProvider } from "@/modules/clients/context/ClientsDataCxt";
 import {
   CreateClientCxtProvider,
   useCreateClientCxt,
@@ -225,7 +224,6 @@ const UsersSubEntityTable = ({
       {hasHydrated && !!subEntity && (
         <BrokersDataCxtProvider>
           <CreateBrokerCxtProvider tableId={TABLE_ID}>
-            <ClientsDataCxtProvider>
               <CreateClientCxtProvider tableId={TABLE_ID}>
                 <TableBuilder
                   config={tableConfig}
@@ -249,7 +247,6 @@ const UsersSubEntityTable = ({
                   }
                 />
               </CreateClientCxtProvider>
-            </ClientsDataCxtProvider>
           </CreateBrokerCxtProvider>
         </BrokersDataCxtProvider>
       )}
