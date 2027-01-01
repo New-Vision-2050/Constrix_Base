@@ -13,12 +13,19 @@ type Props = {
   onClose: () => void;
 };
 
-const TOOL_LABELS: Record<string, "toolEmployees" | "toolAttendance"> = {
+const TOOL_LABELS = {
   search_employees: "toolEmployees",
   get_attendance: "toolAttendance",
-};
+  get_leaves: "toolLeaves",
+  search_projects: "toolProjects",
+  search_tasks: "toolTasks",
+  search_client_requests: "toolClientRequests",
+} as const;
 
 const EXAMPLES = ["exampleAbsent", "exampleLate", "exampleLeaves"] as const;
+
+/** The model answers one question at a time, so a busy minute can make anyone wait. */
+const SLOW_AFTER_MS = 12_000;
 
 const ICON_BUTTON =
   "flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground";
@@ -27,11 +34,21 @@ export default function AssistantPanel({ chat, remainingToday, onClose }: Props)
   const t = useTranslations("Assistant");
   const [text, setText] = useState("");
   const [showHistory, setShowHistory] = useState(false);
+  const [slow, setSlow] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const { messages, busy, tool, problem } = chat;
   const lastText = messages.at(-1)?.text;
   const waiting = busy && (tool !== null || messages.at(-1)?.role === "user");
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting]);
 
   useEffect(() => {
     if (!showHistory) input.current?.focus();
@@ -133,7 +150,7 @@ export default function AssistantPanel({ chat, remainingToday, onClose }: Props)
             )}
             {waiting && (
               <p className="mt-5 animate-pulse text-sm text-muted-foreground motion-reduce:animate-none">
-                {tool ? t(TOOL_LABELS[tool] ?? "toolOther") : t("thinking")}
+                {tool ? t(TOOL_LABELS[tool as keyof typeof TOOL_LABELS] ?? "toolOther") : slow ? t("stillThinking") : t("thinking")}
               </p>
             )}
             {problem && (
