@@ -27,38 +27,28 @@ export default function ContractSettingsTab({ userId }: { userId: string }) {
       title: t("leaves"),
       icon: <CalendarDays />,
       content: <LeavesTab userId={userId} />,
-      // Spec: hide without `leave-policy.assign`. Fallback to LEAVE_POLICY_VIEW
-      // until the backend registers the assign key (OR logic).
-      show: can([
-        PERMISSIONS.vacations.settings.leavePolicy.assign,
-        PERMISSIONS.vacations.settings.leavePolicy.view,
-      ]),
+      show: can(PERMISSIONS.vacations.settings.leavePolicy.assign),
     },
     {
       id: LEAVE_REQUESTS_TAB_ID,
       title: t("leaveRequests"),
       icon: <ClipboardList />,
       content: <UserLeaveRequestsList userId={userId} />,
-      // `leave-request.list` is not in the backend catalog yet either —
-      // fall back to LEAVE_POLICY_VIEW until it ships.
-      show: can([
-        PERMISSIONS.vacations.leaveRequests.list,
-        PERMISSIONS.vacations.settings.leavePolicy.view,
-      ]),
+      show: can(PERMISSIONS.vacations.leaveRequests.list),
     },
     {
       id: ADVANCES_TAB_ID,
       title: t("advances"),
       icon: <Banknote />,
       content: <AdvancesTab userId={userId} />,
-      show: true,
+      show: can(PERMISSIONS.advancePolicy.assign),
     },
     {
       id: ADVANCE_REQUESTS_TAB_ID,
       title: t("advanceRequests"),
       icon: <ClipboardList />,
       content: <UserAdvanceRequestsList userId={userId} />,
-      show: true,
+      show: can(PERMISSIONS.vacations.advanceRequests.list),
     },
   ].filter((tab) => tab.show);
 

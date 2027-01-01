@@ -3,6 +3,7 @@ import CountriesAndLanguagesSettingsTab from "../components/tabs/CountriesAndLan
 import IdentifierSettingTab from "../components/tabs/IdentifierSetting";
 import SystemRoles from "../components/tabs/system-roles";
 import { SystemTab } from "../types/SystemTab";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export const SystemSettingTabs: SystemTab[] = [
   // {
@@ -13,11 +14,13 @@ export const SystemSettingTabs: SystemTab[] = [
   {
     id: "SystemRoles",
     title: "ادوار النظام",
+    permission: [Object.values(PERMISSIONS.role)],
     content: <SystemRoles />,
   },
   {
     id: "IdentifierSetting",
     title: "اعدادات المعرف",
+    permission: [[PERMISSIONS.identifier.list, PERMISSIONS.loginWay.list]],
     content: (
       <>
         <IdentifierSettingTab />
@@ -27,6 +30,9 @@ export const SystemSettingTabs: SystemTab[] = [
   {
     id: "LanguagesAndCountries",
     title: "الدول واللغات",
+    permission: [
+      [PERMISSIONS.country.list, ...Object.values(PERMISSIONS.academicData)],
+    ],
     content: (
       <>
         <CountriesAndLanguagesSettingsTab />
@@ -36,6 +42,7 @@ export const SystemSettingTabs: SystemTab[] = [
   {
     id: "ChatSettings",
     title: "اعدادات المراسلات",
+    permission: [PERMISSIONS.driver.view],
     content: (
       <>
         <ChatSettingsTab />

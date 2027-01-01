@@ -35,6 +35,8 @@ export const LanguagesSettingTableConfig = () => {
     enablePagination: true,
     defaultItemsPerPage: 5,
     enableSearch: true,
+    // No export endpoint for this list
+    enableExport: false,
     enableColumnSearch: true,
     searchFields: ["name"],
     searchParamName: "q",

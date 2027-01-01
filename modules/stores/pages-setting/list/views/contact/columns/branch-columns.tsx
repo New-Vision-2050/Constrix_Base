@@ -48,7 +48,7 @@ export const getBranchColumns = (
     sortable: false,
     render: (row: BranchRow) => (
       <TheStatus
-        disabled={!can(PERMISSIONS.ecommerce.banner.activate)}
+        disabled={!can(PERMISSIONS.ecommerce.storeBranch.activate)}
         theStatus={row.is_active ? "active" : "inActive"}
         id={row.id}
         type="contact"

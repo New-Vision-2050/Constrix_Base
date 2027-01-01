@@ -7,6 +7,9 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useOptionalProject } from "@/modules/all-project/context/ProjectContext";
 import { useDocumentSequenceOuterTabs } from "./useDocumentSequenceOuterTabs";
+import { useProjectMyPermissionsFlat } from "@/modules/projects/project/query/useProjectMyPermissionsFlat";
+import { hasProjectPermissionKey } from "@/modules/projects/project/utils/projectMyPermissions";
+import { PROJECT_ARCHIVE_CYCLE_UPDATE } from "@/modules/projects/project/constants/projectPermissionKeys";
 
 /**
  * Document Management → Sequence of procedures.
@@ -23,6 +26,8 @@ export default function SequenceOfProceduresTab() {
 
   const { outerTabs, isLoading, isError } =
     useDocumentSequenceOuterTabs(projectId);
+
+  const { data: projectPermissions } = useProjectMyPermissionsFlat(projectId);
 
   if (!projectId) {
     return (
@@ -55,6 +60,10 @@ export default function SequenceOfProceduresTab() {
         outerTabs,
         hideWorkPlanTabs: true,
         addProcedureVariant: "document-classification",
+        canManage: hasProjectPermissionKey(
+          projectPermissions,
+          PROJECT_ARCHIVE_CYCLE_UPDATE,
+        ),
         projectId,
       }}
     >

@@ -7,5 +7,5 @@ function ClientRequestDetailsPage() {
 }
 
 export default withServerPermissionsPage(ClientRequestDetailsPage, [
-  PERMISSIONS.clientRequest.list,
+  PERMISSIONS.clientRequest.view,
 ]);

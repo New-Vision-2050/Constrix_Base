@@ -270,7 +270,6 @@ export default function PricesOffersIndex() {
             >
               {tTable("view")}
             </MenuItem>
-            <MenuItem onClick={() => {}}>{tTable("edit")}</MenuItem>
           </CustomMenu>
         ),
       },
@@ -297,9 +296,6 @@ export default function PricesOffersIndex() {
       !!offerStatus ||
       !!endDate ||
       !!responsiblePerson,
-    onExport: async () => {
-      // TODO: implement export
-    },
   });
 
   return (
@@ -399,9 +395,11 @@ export default function PricesOffersIndex() {
               }
               customActions={
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Button variant="contained" color="primary" sx={{ px: 3 }}>
-                    {tTable("createOffer")}
-                  </Button>
+                  <Can check={[PERMISSIONS.clientRequest.create]}>
+                    <Button variant="contained" color="primary" sx={{ px: 3 }}>
+                      {tTable("createOffer")}
+                    </Button>
+                  </Can>
 
                   <IconButton
                     color={selectedFilters.length > 0 ? "primary" : "default"}

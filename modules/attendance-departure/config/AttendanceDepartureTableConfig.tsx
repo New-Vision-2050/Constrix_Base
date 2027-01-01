@@ -17,6 +17,7 @@ export const getAttendanceDepartureTableConfig = (
 ) => {
   return {
     url: `${baseURL}/attendance/team`,
+    enableExport: can(PERMISSIONS.attendance.attendance_departure.export),
     tableId: "attendance-departure-table",
     columns: [
       {

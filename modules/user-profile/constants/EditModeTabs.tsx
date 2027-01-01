@@ -7,6 +7,7 @@ import BackpackIcon from "@/public/icons/backpack";
 import ContractSettingsTab from "../components/tabs/user-contract/tabs/ContractSettings";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { CONTRACT_SETTINGS_PERMISSIONS } from "../components/tabs/user-contract/tabs/ContractSettings/permissions";
 
 export const useGetEditModeTabsList = (
   t: (key: string) => string,
@@ -60,7 +61,7 @@ export const useGetEditModeTabsList = (
       title: t("contractTabs.contractSettings.title"),
       icon: <Settings />,
       content: <ContractSettingsTab userId={userId} />,
-      show: true,
+      show: can(CONTRACT_SETTINGS_PERMISSIONS),
     },
     {
       id: "edit-mode-tabs-attendance",

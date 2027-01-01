@@ -190,7 +190,9 @@ function ClientRequestsList() {
   const columns = useMemo(
     () => [
       ...getClientRequestsColumns(t, {
-        detailsHref: (row) => ROUTER.CRM.clientRequestDetails(row.id),
+        detailsHref: can(PERMISSIONS.clientRequest.view)
+          ? (row) => ROUTER.CRM.clientRequestDetails(row.id)
+          : undefined,
       }),
       {
         key: "actions",
@@ -226,7 +228,7 @@ function ClientRequestsList() {
         ),
       },
     ],
-    [openDetails, pendingStatusAction, t],
+    [openDetails, pendingStatusAction, t, can],
   );
 
   const state = ClientRequestsTableLayout.useTableState({

@@ -2,6 +2,7 @@ import AutoHeight from "@/components/animation/auto-height";
 import { useTranslations } from "next-intl";
 import React from "react";
 import { PermissionsGroup } from "../type";
+import { isOtherPermissionType } from "../constant";
 import { Checkbox } from "@/modules/table/components/ui/checkbox";
 import { Label } from "@/modules/table/components/ui/label";
 
@@ -67,7 +68,7 @@ const PermissionMatrix = ({
                   className="text-right font-medium text-base w-full whitespace-nowrap"
                   style={{ width: "100%" }}
                 >
-                  الصلاحيات
+                  {t("RoleTypes.permission")}
                 </th>
                 {allStaticPermissionTypes.map((role, idx) => (
                   <th
@@ -77,6 +78,9 @@ const PermissionMatrix = ({
                     {t(`RoleTypes.${role}`)}
                   </th>
                 ))}
+                <th className="px-2 py-1 text-start font-medium text-base whitespace-nowrap">
+                  {t("RoleTypes.others")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -108,6 +112,24 @@ const PermissionMatrix = ({
                     );
                   }
                 })}
+                  <td className="px-2 py-1">
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                      {permission
+                        .filter((item) => isOtherPermissionType(item.type))
+                        .map((item) => (
+                          <div key={item.key} className="flex items-center gap-2">
+                            <Checkbox
+                              id={item.key}
+                              checked={isPermissionSelected(item.key)}
+                              onCheckedChange={() => handlePermissionChange(item.key)}
+                            />
+                            <Label htmlFor={item.key} className="whitespace-nowrap">
+                              {item.type_name ?? item.name}
+                            </Label>
+                          </div>
+                        ))}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

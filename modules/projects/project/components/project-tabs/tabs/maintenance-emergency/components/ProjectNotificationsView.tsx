@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -201,6 +203,7 @@ export default function ProjectNotificationsView() {
   const [editTargetId, setEditTargetId] = useState<string | null>(null);
   const [view, setView] = useState<"table" | "map">("table");
 
+  const { can } = usePermissions();
   const { data: flatPerms, isLoading: isLoadingPerms } =
     useProjectMyPermissionsFlat(projectId);
   const notificationTypesQuery = useProjectNotificationTypes();
@@ -234,12 +237,11 @@ export default function ProjectNotificationsView() {
       hasProjectPermissionKey(flatPerms, PROJECT_NOTIFICATION_DELETE),
     [isEngagement, flatPerms],
   );
-  const canExport = useMemo( 
-    () =>
-      isEngagement ||
-      hasProjectPermissionKey(flatPerms, PROJECT_NOTIFICATION_EXPORT),
-    [isEngagement, flatPerms],
-  );
+  // The export route also asks for the company permission.
+  const canExport =
+    can(PERMISSIONS.projectNotification.export) &&
+    (isEngagement ||
+      hasProjectPermissionKey(flatPerms, PROJECT_NOTIFICATION_EXPORT));
   const canApprove = useMemo(
     () =>
       isEngagement ||
@@ -797,7 +799,7 @@ export default function ProjectNotificationsView() {
                         {t("addNotification")}
                       </Button>
                     ) : null}
-                    {canView ? (
+                    {canExport ? (
                       <Button
                         variant="outlined"
                         startIcon={<FileDown />}

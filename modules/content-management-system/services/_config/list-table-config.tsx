@@ -18,6 +18,7 @@ export const useServiceListTableConfig: (
   return {
     tableId: "service-list-table",
     url: `${baseURL}/website-services`,
+    enableExport: false,
     columns: [
       {
         key: "name",

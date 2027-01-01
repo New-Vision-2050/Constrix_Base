@@ -8,9 +8,7 @@ export default withServerPermissionsPage(
   },
   [
     [
-      PERMISSIONS.humanResources.charts.view,
-      PERMISSIONS.humanResources.procedures.view,
-      PERMISSIONS.humanResources.services.view,
+      PERMISSIONS.hrReports.report.list,
     ],
   ],
 );

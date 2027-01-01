@@ -14,9 +14,9 @@ import DeleteConfirmationDialog from "@/components/shared/DeleteConfirmationDial
 import CustomMenu from "@/components/headless/custom-menu";
 import { baseURL } from "@/config/axios-config";
 import { EditIcon, Trash2 } from "lucide-react";
-import { downloadFromResponse } from "@/utils/downloadFromResponse";
 import Can from "@/lib/permissions/client/Can";
 import DialogTrigger from "@/components/headless/dialog-trigger";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const SOCIAL_LINKS_QUERY_KEY = "communication-settings-social-links";
 
@@ -29,6 +29,9 @@ function SocialLinksTable() {
     "content-management-system.communicationSetting.socialLinksTable",
   );
   const queryClient = useQueryClient();
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.CMS.communicationSettings.socialLinks.update);
+  const canDelete = can(PERMISSIONS.CMS.communicationSettings.socialLinks.delete);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingSocialLinkId, setEditingSocialLinkId] = useState<
     string | undefined
@@ -84,37 +87,46 @@ function SocialLinksTable() {
   // Define columns
   const columns = [
     ...getSocialLinksColumns(t),
-    {
-      key: "actions",
-      name: t("actions"),
-      sortable: false,
-      render: (row: SocialLink) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("actions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              setEditingSocialLinkId(row.id);
-              setEditDialogOpen(true);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingSocialLinkId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("actions"),
+            sortable: false,
+            render: (row: SocialLink) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      setEditingSocialLinkId(row.id);
+                      setEditDialogOpen(true);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingSocialLinkId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
+
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)
@@ -130,9 +142,6 @@ function SocialLinksTable() {
     error: tableLoadError,
     onRetry: () => refetch(),
     searchable: true,
-    onExport: async () => {
-      downloadFromResponse(await CommunicationSettingsSocialLinksApi.export());
-    },
   });
 
   return (

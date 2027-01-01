@@ -26,6 +26,8 @@ function AboutUsTable() {
   const tCommon = useTranslations("labels");
   const queryClient = useQueryClient();
   const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.banner.update);
+  const canDelete = can(PERMISSIONS.ecommerce.banner.delete);
 
   // Edit dialog state
   const [editingPageId, setEditingPageId] = useState<string | null>(null);
@@ -73,36 +75,44 @@ function AboutUsTable() {
   // Define columns
   const columns = [
     ...getAboutUsColumns(t, can),
-    {
-      key: "actions",
-      name: tCommon("actions"),
-      sortable: false,
-      render: (row: AboutUsRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{tCommon("actions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              setEditingPageId(row.id);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {tCommon("edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingPageId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {tCommon("delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: tCommon("actions"),
+            sortable: false,
+            render: (row: AboutUsRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{tCommon("actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      setEditingPageId(row.id);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {tCommon("edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingPageId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {tCommon("delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)

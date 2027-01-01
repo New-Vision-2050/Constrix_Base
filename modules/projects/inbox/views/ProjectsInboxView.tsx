@@ -258,7 +258,6 @@ function ProjectsInboxView() {
     loading: invitationsQuery.isLoading,
     searchable: true,
     filtered: isFiltered,
-    onExport: async () => {},
   });
 
   const filterLabels = useMemo(

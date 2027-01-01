@@ -17,12 +17,15 @@ import { MultiSelectOption } from "@/components/shared/searchable-multi-select";
 import { CompanyDashboardOurServicesApi } from "@/services/api/company-dashboard/our-services";
 import { OurServicesData } from "@/services/api/company-dashboard/our-services/types/response";
 import Loading from "@/components/shared/Loading";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 /**
  * Main Our Services Module - Manages form state and CRUD operations
  */
 export default function OurServicesModule({ initialData }: { initialData: OurServicesData }) {
   const tForm = useTranslations("content-management-system.services.form");
+  const { can } = usePermissions();
   const { control, handleSubmit, watch, setValue, formState } = useForm<OurServicesFormData>({
     resolver: zodResolver(createOurServicesFormSchema(tForm)),
     defaultValues: getDefaultOurServicesFormValues(),
@@ -136,9 +139,11 @@ export default function OurServicesModule({ initialData }: { initialData: OurSer
           servicesList={servicesList}
           designTypesList={designTypesList}
         />
-        <Button type="submit" variant="contained" startIcon={<SaveIcon />} disabled={formState.isSubmitting} className="w-48">
-          {tForm("save")}
-        </Button>
+        {can(PERMISSIONS.CMS.ourServices.update) && (
+          <Button type="submit" variant="contained" startIcon={<SaveIcon />} disabled={formState.isSubmitting} className="w-48">
+            {tForm("save")}
+          </Button>
+        )}
       </Box>
     </Box>
   );

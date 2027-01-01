@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { SetStateAction } from "react";
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 type PropsT = {
   loading: boolean;
@@ -40,13 +41,19 @@ export default function UserProfileHeaderImageSection({
           alt="Profile Background"
           width={128}
           height={128}
-          className="rounded cursor-pointer object-cover"
+          className={cn(
+            "rounded object-cover",
+            setOpenUploadImgDialog && "cursor-pointer",
+          )}
           onClick={() => setOpenUploadImgDialog?.(true)}
         />
       ) : (
         <label
           onClick={() => setOpenUploadImgDialog?.(true)}
-          className="w-32 h-32 flex flex-col items-center justify-center text-black cursor-pointer"
+          className={cn(
+            "w-32 h-32 flex flex-col items-center justify-center text-black",
+            setOpenUploadImgDialog && "cursor-pointer",
+          )}
         >
           <i className="ri-camera-2-line text-2xl" />
           <p className="text-center text-sm mt-2">

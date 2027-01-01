@@ -52,3 +52,17 @@ export const PROJECT_NOTIFICATION_SITE_STATUS_TYPE_UPDATE =
   "PROJECT_NOTIFICATION_SITE_STATUS_TYPE_UPDATE";
 export const PROJECT_NOTIFICATION_SITE_STATUS_TYPE_DELETE =
   "PROJECT_NOTIFICATION_SITE_STATUS_TYPE_DELETE";
+
+/**
+ * Project sections whose buttons are checked through `useProjectSectionAccess`.
+ * The full key is `{section}_{action}`, e.g. `PROJECT_CONTRACTOR_CREATE`.
+ */
+export const PROJECT_SECTIONS = {
+  contractor: "PROJECT_CONTRACTOR",
+  workOrder: "PROJECT_WORK_ORDER",
+  safety: "PROJECT_SAFETY",
+  share: "PROJECT_SHARE",
+} as const;
+
+export type ProjectSection =
+  (typeof PROJECT_SECTIONS)[keyof typeof PROJECT_SECTIONS];

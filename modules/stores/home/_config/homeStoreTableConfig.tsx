@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { TableConfig } from "@/modules/table";
 import { baseURL } from "@/config/axios-config";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 // Order row type interface
 export interface OrderRow {
@@ -20,10 +22,12 @@ export interface OrderRow {
 
 export const useHomeStoreTableConfig = (): TableConfig => {
   const t = useTranslations();
+  const { can } = usePermissions();
 
   return {
     tableId: "home-store-requests-table",
     url: `${baseURL}/ecommerce/dashboard/orders`,
+    enableExport: can(PERMISSIONS.ecommerce.order.export),
     
     columns: [
       {
@@ -86,6 +90,7 @@ export const useHomeStoreTableConfig = (): TableConfig => {
         render: (_: unknown, row: OrderRow) => (
           <Switch
             defaultChecked={row.status === 1}
+            disabled
             className="data-[state=checked]:bg-purple-500"
           />
         ),

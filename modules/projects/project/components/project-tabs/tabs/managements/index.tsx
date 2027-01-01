@@ -26,10 +26,11 @@ import {
 } from "@/modules/projects/project/query/useProjectManagements";
 import type { ManagementRow } from "./types";
 import AddManagementDialog from "./AddManagementDialog";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
-const ManagementsTableLayout = HeadlessTableLayout<ManagementRow>(
-  "managements",
-);
+const ManagementsTableLayout =
+  HeadlessTableLayout<ManagementRow>("managements");
 
 function formatDateTime(value: string | null | undefined): string {
   if (!value) return "";
@@ -38,6 +39,8 @@ function formatDateTime(value: string | null | undefined): string {
 
 export default function ManagementsTab() {
   const { projectId } = useProject();
+  const { can } = usePermissions();
+  const canManage = can(PERMISSIONS.projectType.update);
   const queryClient = useQueryClient();
   const t = useTranslations("project.managementsTab");
   const tTable = useTranslations("project.managementsTab.table");
@@ -131,47 +134,55 @@ export default function ManagementsTab() {
           </span>
         ),
       },
-      {
-        key: "actions",
-        name: tTable("actions"),
-        sortable: false,
-        render: (row: ManagementRow) => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                onClick={onClick}
-              >
-                {tTable("action")}
-              </Button>
-            )}
-          >
-            <MenuItem
-              onClick={() => {
-                setManagementToEdit(row);
-              }}
-            >
-              <EditIcon className="w-4 h-4 me-2" />
-              {tTable("edit")}
-            </MenuItem>
-            <MenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setManagementToDelete(row);
-              }}
-              disabled={deleteMutation.isPending}
-              sx={{ color: "error.main" }}
-            >
-              <Trash2 className="w-4 h-4 me-2" />
-              {tTable("delete")}
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canManage
+        ? [
+            {
+              key: "actions",
+              name: tTable("actions"),
+              sortable: false,
+              render: (row: ManagementRow) => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={onClick}
+                    >
+                      {tTable("action")}
+                    </Button>
+                  )}
+                >
+                  {canManage && (
+                    <MenuItem
+                      onClick={() => {
+                        setManagementToEdit(row);
+                      }}
+                    >
+                      <EditIcon className="w-4 h-4 me-2" />
+                      {tTable("edit")}
+                    </MenuItem>
+                  )}
+                  {canManage && (
+                    <MenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setManagementToDelete(row);
+                      }}
+                      disabled={deleteMutation.isPending}
+                      sx={{ color: "error.main" }}
+                    >
+                      <Trash2 className="w-4 h-4 me-2" />
+                      {tTable("delete")}
+                    </MenuItem>
+                  )}
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
     ],
-    [tTable, emptyDash, deleteMutation.isPending],
+    [tTable, emptyDash, deleteMutation.isPending, canManage],
   );
 
   const state = ManagementsTableLayout.useTableState({
@@ -184,7 +195,6 @@ export default function ManagementsTab() {
     getRowId: (row: ManagementRow) => String(row.id),
     loading: managementsQuery.isLoading,
     searchable: true,
-    onExport: async () => {},
   });
 
   const handleSaved = () => {
@@ -220,12 +230,14 @@ export default function ManagementsTab() {
               ) : undefined
             }
             customActions={
-              <Button
-                variant="contained"
-                onClick={() => setAddDialogOpen(true)}
-              >
-                {t("addManagement")}
-              </Button>
+              canManage ? (
+                <Button
+                  variant="contained"
+                  onClick={() => setAddDialogOpen(true)}
+                >
+                  {t("addManagement")}
+                </Button>
+              ) : undefined
             }
           />
         }

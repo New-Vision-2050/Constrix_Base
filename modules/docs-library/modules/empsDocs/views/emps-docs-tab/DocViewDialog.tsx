@@ -15,6 +15,8 @@ import { useTranslations } from "next-intl";
 import ConfirmationDialog from "@/components/shared/ConfirmationDialog";
 import ShareDialog from "../../../publicDocs/views/public-docs-tab/share-dialog";
 import { useFilePreviewUrl } from "@/modules/docs-library/hooks/useFilePreviewUrl";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function DocViewDialog() {
   const [loading, setLoading] = useState(false);
@@ -23,6 +25,10 @@ export default function DocViewDialog() {
   const [openShareDialog, setOpenShareDialog] = useState(false);
   const t = useTranslations("docs-library.publicDocs.table.actions");
   const { docToView, setDocToView, refetchDocs } = useEmpsDocsCxt();
+  const { can } = usePermissions();
+  const canDelete =
+    Boolean(docToView?.can_delete) &&
+    can(PERMISSIONS.library.file.delete);
   const fileType = docToView?.file?.type;
   const isImg = fileType == "image";
   const { previewUrl, loading: previewLoading } = useFilePreviewUrl(
@@ -179,17 +185,21 @@ export default function DocViewDialog() {
             {/* more buttons */}
             <div className="flex items-center gap-2">
               {/* share button */}
-              <Button disabled={loading} variant="ghost" onClick={handleShare}>
-                <Share2 className="h-4 w-4" />
-              </Button>
+              {can(PERMISSIONS.library.file.share) && (
+                <Button disabled={loading} variant="ghost" onClick={handleShare}>
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              )}
               {/* delete button */}
-              <Button
-                disabled={loading}
-                variant="ghost"
-                onClick={() => setOpenDelete(true)}
-              >
-                <Trash className="h-4 w-4" />
-              </Button>
+              {canDelete && (
+                <Button
+                  disabled={loading}
+                  variant="ghost"
+                  onClick={() => setOpenDelete(true)}
+                >
+                  <Trash className="h-4 w-4" />
+                </Button>
+              )}
               {/* favorite button */}
               <Button
                 disabled={loading}

@@ -37,7 +37,6 @@ export default function ClientProfileHeader({ profileData, readonly }: PropsT) {
         job_title={'programmer'}
         address={'address'}
         date_appointment={'date_appointment'}
-        setOpenUploadImgDialog={() => { }}
         actionSlot={userTypes.length > 0 ? <ProfileRoleSelector id={profileData.id} userTypes={userTypes} readonly={readonly} /> : undefined}
     />
 }

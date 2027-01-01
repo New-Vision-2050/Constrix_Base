@@ -82,8 +82,12 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
     ref,
   ) {
     const { t, ts } = useProceduresSettingsTranslations();
-    const { addProcedureVariant, outerTabs, projectId } =
-      useProceduresSettings();
+    const {
+      addProcedureVariant,
+      outerTabs,
+      projectId,
+      canManage = false,
+    } = useProceduresSettings();
     const useDocumentAddDialog =
       addProcedureVariant === "document-classification";
     const tConfirm = useTranslations("common.deleteConfirmation");
@@ -499,7 +503,11 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
             strategy={verticalListSortingStrategy}
           >
             {serverSteps.map((step, index) => (
-              <SortableRow key={`server-${step.id}`} id={`step-${step.id}`}>
+              <SortableRow
+                key={`server-${step.id}`}
+                id={`step-${step.id}`}
+                disabled={!canManage}
+              >
                 {(handle) => (
                   <StepCard
                     procedureSettingId={selectedProcedureId!}
@@ -563,7 +571,11 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                     strategy={verticalListSortingStrategy}
                   >
                     {procedures.map((procedure: Stage) => (
-                      <SortableRow key={procedure.id} id={procedure.id}>
+                      <SortableRow
+                        key={procedure.id}
+                        id={procedure.id}
+                        disabled={!canManage}
+                      >
                         {(handle) => (
                           <Box
                             onClick={() => setSelectedProcedureId(procedure.id)}
@@ -599,42 +611,44 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                               >
                                 {procedure.name}
                               </Typography>
-                              <CustomMenu
-                                renderAnchor={({ onClick }) => (
-                                  <IconButton
-                                    size="small"
-                                    aria-label={t("stages.editStage")}
+                              {canManage && (
+                                <CustomMenu
+                                  renderAnchor={({ onClick }) => (
+                                    <IconButton
+                                      size="small"
+                                      aria-label={t("stages.editStage")}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onClick(e);
+                                      }}
+                                    >
+                                      <Settings sx={{ fontSize: 18 }} />
+                                    </IconButton>
+                                  )}
+                                >
+                                  <MenuItem
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      onClick(e);
+                                      setProcedureToEdit(procedure);
+                                      setEditDialogOpen(true);
                                     }}
                                   >
-                                    <Settings sx={{ fontSize: 18 }} />
-                                  </IconButton>
-                                )}
-                              >
-                                <MenuItem
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setProcedureToEdit(procedure);
-                                    setEditDialogOpen(true);
-                                  }}
-                                >
-                                  <Edit fontSize="small" sx={{ mr: 1 }} />
-                                  {t("actions.edit")}
-                                </MenuItem>
-                                <MenuItem
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setProcedureToDelete(procedure);
-                                    setDeleteConfirmOpen(true);
-                                  }}
-                                  sx={{ color: "error.main" }}
-                                >
-                                  <Delete fontSize="small" sx={{ mr: 1 }} />
-                                  {t("actions.delete")}
-                                </MenuItem>
-                              </CustomMenu>
+                                    <Edit fontSize="small" sx={{ mr: 1 }} />
+                                    {t("actions.edit")}
+                                  </MenuItem>
+                                  <MenuItem
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setProcedureToDelete(procedure);
+                                      setDeleteConfirmOpen(true);
+                                    }}
+                                    sx={{ color: "error.main" }}
+                                  >
+                                    <Delete fontSize="small" sx={{ mr: 1 }} />
+                                    {t("actions.delete")}
+                                  </MenuItem>
+                                </CustomMenu>
+                              )}
                             </Box>
                           </Box>
                         )}
@@ -643,37 +657,39 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                   </SortableContext>
                 </DndContext>
 
-                <Tooltip
-                  title={
-                    canAddSidebarProcedure
-                      ? ""
-                      : t("messages.addSideProcedureRequiresTop")
-                  }
-                >
-                  <span style={{ display: "block", width: "100%" }}>
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      startIcon={<AddIcon />}
-                      fullWidth
-                      disabled={!canAddSidebarProcedure}
-                      onClick={() => setAddDialogOpen(true)}
-                      sx={{
-                        justifyContent: "center",
-                        mt: 1,
-                        fontWeight: 700,
-                        px: 1.5,
-                        py: 1,
-                        borderRadius: "12px",
-                        textTransform: "none",
-                        boxShadow: (theme) =>
-                          `0 4px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
-                      }}
-                    >
-                      {t("procedures.addProcedure")}
-                    </Button>
-                  </span>
-                </Tooltip>
+                {canManage && (
+                  <Tooltip
+                    title={
+                      canAddSidebarProcedure
+                        ? ""
+                        : t("messages.addSideProcedureRequiresTop")
+                    }
+                  >
+                    <span style={{ display: "block", width: "100%" }}>
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        startIcon={<AddIcon />}
+                        fullWidth
+                        disabled={!canAddSidebarProcedure}
+                        onClick={() => setAddDialogOpen(true)}
+                        sx={{
+                          justifyContent: "center",
+                          mt: 1,
+                          fontWeight: 700,
+                          px: 1.5,
+                          py: 1,
+                          borderRadius: "12px",
+                          textTransform: "none",
+                          boxShadow: (theme) =>
+                            `0 4px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
+                        }}
+                      >
+                        {t("procedures.addProcedure")}
+                      </Button>
+                    </span>
+                  </Tooltip>
+                )}
               </Box>
             </Grid>
 
@@ -773,34 +789,36 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                       {t("steps.modelStagesDescription")}
                     </Typography>
                   </Box>
-                  <Tooltip
-                    title={
-                      canAddStage
-                        ? ""
-                        : t("messages.addStageRequiresSideProcedure")
-                    }
-                  >
-                    <span>
-                      <Button
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={handleAddStep}
-                        disabled={!canAddStage}
-                        sx={{
-                          flexShrink: 0,
-                          whiteSpace: "nowrap",
-                          borderRadius: "12px",
-                          textTransform: "none",
-                          fontWeight: 700,
-                          px: 2,
-                          boxShadow: (theme) =>
-                            `0 4px 16px ${alpha(theme.palette.primary.main, 0.4)}`,
-                        }}
-                      >
-                        {t("steps.addStage")}
-                      </Button>
-                    </span>
-                  </Tooltip>
+                  {canManage && (
+                    <Tooltip
+                      title={
+                        canAddStage
+                          ? ""
+                          : t("messages.addStageRequiresSideProcedure")
+                      }
+                    >
+                      <span>
+                        <Button
+                          variant="contained"
+                          startIcon={<AddIcon />}
+                          onClick={handleAddStep}
+                          disabled={!canAddStage}
+                          sx={{
+                            flexShrink: 0,
+                            whiteSpace: "nowrap",
+                            borderRadius: "12px",
+                            textTransform: "none",
+                            fontWeight: 700,
+                            px: 2,
+                            boxShadow: (theme) =>
+                              `0 4px 16px ${alpha(theme.palette.primary.main, 0.4)}`,
+                          }}
+                        >
+                          {t("steps.addStage")}
+                        </Button>
+                      </span>
+                    </Tooltip>
+                  )}
                 </Box>
 
                 <Box
@@ -1023,13 +1041,15 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
             mb: 2,
           }}
         >
-          <Button
-            variant="contained"
-            onClick={handleAddStep}
-            disabled={!selectedProcedureId}
-          >
-            {t("steps.addStage")}
-          </Button>
+          {canManage && (
+            <Button
+              variant="contained"
+              onClick={handleAddStep}
+              disabled={!selectedProcedureId}
+            >
+              {t("steps.addStage")}
+            </Button>
+          )}
         </Box>
 
         <Grid container spacing={2}>
@@ -1063,58 +1083,62 @@ const StagesView = forwardRef<StagesViewRef, StagesViewProps>(
                     <Typography variant="subtitle2" fontWeight={500}>
                       {procedure.name}
                     </Typography>
-                    <CustomMenu
-                      renderAnchor={({ onClick }) => (
-                        <IconButton
-                          size="small"
-                          sx={{ ml: "auto" }}
-                          aria-label={t("stages.editStage")}
+                    {canManage && (
+                      <CustomMenu
+                        renderAnchor={({ onClick }) => (
+                          <IconButton
+                            size="small"
+                            sx={{ ml: "auto" }}
+                            aria-label={t("stages.editStage")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onClick(e);
+                            }}
+                          >
+                            <Settings sx={{ fontSize: 24 }} />
+                          </IconButton>
+                        )}
+                      >
+                        <MenuItem
                           onClick={(e) => {
                             e.stopPropagation();
-                            onClick(e);
+                            setProcedureToEdit(procedure);
+                            setEditDialogOpen(true);
                           }}
                         >
-                          <Settings sx={{ fontSize: 24 }} />
-                        </IconButton>
-                      )}
-                    >
-                      <MenuItem
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setProcedureToEdit(procedure);
-                          setEditDialogOpen(true);
-                        }}
-                      >
-                        <Edit fontSize="small" sx={{ mr: 1 }} />
-                        {t("actions.edit")}
-                      </MenuItem>
-                      <MenuItem
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setProcedureToDelete(procedure);
-                          setDeleteConfirmOpen(true);
-                        }}
-                        sx={{ color: "error.main" }}
-                      >
-                        <Delete fontSize="small" sx={{ mr: 1 }} />
-                        {t("actions.delete")}
-                      </MenuItem>
-                    </CustomMenu>
+                          <Edit fontSize="small" sx={{ mr: 1 }} />
+                          {t("actions.edit")}
+                        </MenuItem>
+                        <MenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setProcedureToDelete(procedure);
+                            setDeleteConfirmOpen(true);
+                          }}
+                          sx={{ color: "error.main" }}
+                        >
+                          <Delete fontSize="small" sx={{ mr: 1 }} />
+                          {t("actions.delete")}
+                        </MenuItem>
+                      </CustomMenu>
+                    )}
                   </Box>
                 </Box>
               ))}
 
-              <Button
-                variant="text"
-                color="primary"
-                startIcon={<AddIcon />}
-                fullWidth
-                onClick={() => setAddDialogOpen(true)}
-                disabled={!parentId || !workFlowId}
-                sx={{ justifyContent: "flex-start", mt: 2 }}
-              >
-                {t("procedures.addProcedureName")}
-              </Button>
+              {canManage && (
+                <Button
+                  variant="text"
+                  color="primary"
+                  startIcon={<AddIcon />}
+                  fullWidth
+                  onClick={() => setAddDialogOpen(true)}
+                  disabled={!parentId || !workFlowId}
+                  sx={{ justifyContent: "flex-start", mt: 2 }}
+                >
+                  {t("procedures.addProcedureName")}
+                </Button>
+              )}
             </Box>
           </Grid>
 

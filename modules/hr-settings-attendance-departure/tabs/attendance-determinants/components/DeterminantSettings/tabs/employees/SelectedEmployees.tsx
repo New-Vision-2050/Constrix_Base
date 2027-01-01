@@ -27,6 +27,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 const SelectedEmployeesTable =
   HeadlessTableLayout<ConstraintSelectedEmployeePayload>(
@@ -118,6 +120,8 @@ export default function SelectedEmployees({
 }: {
   constraintId: string;
 }) {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.attendance.settings.update);
   const t = useTranslations(
     "HRSettingsAttendanceDepartureModule.attendanceDeterminants.determinantSettings.selectedEmployees",
   );
@@ -249,33 +253,37 @@ export default function SelectedEmployees({
         ),
       },
       ...getConstraintEmployeeAttendanceColumns(t),
-      {
-        key: "actions",
-        name: t("columnActions"),
-        sortable: false,
-        render: (row: ConstraintSelectedEmployeePayload) => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button className="h-8 px-4 gap-1" onClick={onClick}>
-                {t("actionLabel")}
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            )}
-          >
-            <MenuItem disabled>{t("viewAction")}</MenuItem>
-            <MenuItem
-              onClick={() => {
-                setSelectedEmployee(String(row.id ?? row.user_id ?? ""));
-                setIsEditDialogOpen(true);
-              }}
-            >
-              {t("editAction")}
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canUpdate
+        ? [
+            {
+              key: "actions",
+              name: t("columnActions"),
+              sortable: false,
+              render: (row: ConstraintSelectedEmployeePayload) => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button className="h-8 px-4 gap-1" onClick={onClick}>
+                      {t("actionLabel")}
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  )}
+                >
+                  <MenuItem disabled>{t("viewAction")}</MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      setSelectedEmployee(String(row.id ?? row.user_id ?? ""));
+                      setIsEditDialogOpen(true);
+                    }}
+                  >
+                    {t("editAction")}
+                  </MenuItem>
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
     ],
-    [t],
+    [t, canUpdate],
   );
 
   const state = SelectedEmployeesTable.useTableState({
@@ -323,15 +331,17 @@ export default function SelectedEmployees({
                         <Map className="h-4 w-4" />
                         {t("mapView")}
                       </Button>
-                      <Button
-                        className="h-9 px-4"
-                        onClick={() => {
-                          setAddSelectedUserId("");
-                          setIsAddDialogOpen(true);
-                        }}
-                      >
-                        {t("addButton")}
-                      </Button>
+                      {canUpdate && (
+                        <Button
+                          className="h-9 px-4"
+                          onClick={() => {
+                            setAddSelectedUserId("");
+                            setIsAddDialogOpen(true);
+                          }}
+                        >
+                          {t("addButton")}
+                        </Button>
+                      )}
                     </div>
                   }
                 />

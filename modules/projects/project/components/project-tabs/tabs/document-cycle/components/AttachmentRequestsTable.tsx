@@ -21,6 +21,9 @@ import { useOptionalContractualEngagement } from "@/modules/projects/project/con
 import { useAttachmentRequests } from "@/modules/projects/project/query/useAttachmentRequests";
 import { useProjectMyPermissionsFlat } from "@/modules/projects/project/query/useProjectMyPermissionsFlat";
 import { InternalProcedureSettingsApi } from "@/services/api/hr-settings/internal-procedure-settings";
+import { ProjectSharingApi } from "@/services/api/projects/project-sharing";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { baseApi } from "@/config/axios/instances/base";
 import {
   PROJECT_ARCHIVE_CYCLE_CREATE,
@@ -106,6 +109,7 @@ export default function AttachmentRequestsTable() {
   const engagement = useOptionalContractualEngagement();
   const project = useOptionalProject();
   const projectId = project?.projectId;
+  const { can } = usePermissions();
 
   const { data: flatPerms, isLoading: isLoadingPerms } =
     useProjectMyPermissionsFlat(projectId);
@@ -139,15 +143,25 @@ export default function AttachmentRequestsTable() {
     [engagement, flatPerms],
   );
 
+  // Without the companies list, the filter offers the companies that share the project.
+  const canListCompanies = can(PERMISSIONS.company.list);
   const [companySearch, setCompanySearch] = useState("");
   const deferredCompanySearch = useDeferredValue(companySearch);
   const { data: companies = [], isFetching: loadingCompanies } = useQuery({
     queryKey: [
       "companies",
       "attachment-requests-filter",
-      deferredCompanySearch,
+      canListCompanies ? deferredCompanySearch : projectId,
     ],
+    enabled: canListCompanies || !!projectId,
     queryFn: async (): Promise<CompanyOption[]> => {
+      if (!canListCompanies) {
+        const shared = await ProjectSharingApi.getSharedCompanies(projectId!);
+        return (shared.data.payload ?? []).map(({ id, name }) => ({
+          id: String(id),
+          name,
+        }));
+      }
       const res = await baseApi.get("companies", {
         params: {
           per_page: 50,
@@ -347,7 +361,6 @@ export default function AttachmentRequestsTable() {
     error: tableLoadError,
     onRetry: () => retryTableLoad(),
     searchable: true,
-    onExport: async () => {},
   });
 
   const detailVariant =

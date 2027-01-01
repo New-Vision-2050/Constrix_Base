@@ -60,7 +60,7 @@ const EmployeeNode: React.FC<EmployeeNodeProps> = ({
         {node?.phone && <div className="flex items-center gap-2"><Phone className="fill-primary text-primary" strokeWidth={0} /> <span dir={'ltr'}>{node.phone}</span></div>}
         {node?.email && <div className="flex items-center gap-2"><EnvelopIcon className="fill-primary text-primary"/> <span dir={'ltr'}>{node.email}</span></div>}
       </div>
-      {DropDownMenu && (
+      {DropDownMenu && DropDownMenu(node).length > 0 && (
         <DropdownButton
           triggerButton={<EllipsisVertical />}
           items={DropDownMenu(node)}

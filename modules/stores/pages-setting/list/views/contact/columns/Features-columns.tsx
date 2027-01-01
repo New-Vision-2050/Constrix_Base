@@ -30,7 +30,7 @@ export const getFeaturesColumns = (
     sortable: false,
     render: (row: FeaturesRow) => (
       <TheStatus
-        disabled={!can(PERMISSIONS.ecommerce.banner.activate)}
+        disabled={!can(PERMISSIONS.ecommerce.feature.activate)}
         theStatus={row.is_active ? "active" : "inActive"}
         id={row.id}
         type="contact"

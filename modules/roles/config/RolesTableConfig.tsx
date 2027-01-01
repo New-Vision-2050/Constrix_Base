@@ -49,6 +49,9 @@ export const useRolesTableConfig = ({
             id={row.id}
             label={"نشط"}
             initialStatus={row.status == 1}
+            disabled={
+              !can([PERMISSIONS.role.activate, PERMISSIONS.role.update])
+            }
             confirmAction={async (isActive) => {
               return await apiClient.patch(
                 `/role_and_permissions/roles/${row.id}/status`,
@@ -116,7 +119,7 @@ export const useRolesTableConfig = ({
     defaultItemsPerPage: 5,
     enableSearch: true,
     enableColumnSearch: true,
-    enableExport: can(PERMISSIONS.role.export),
+    enableExport: false,
     searchFields: ["name", "email"],
     searchParamName: "search",
     searchFieldParamName: "fields",

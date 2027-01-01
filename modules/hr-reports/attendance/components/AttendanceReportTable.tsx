@@ -42,6 +42,8 @@ import DeleteAttendanceReportDialog from "./DeleteAttendanceReportDialog";
 import ReportCreationWizardDialog from "./report-wizard/ReportCreationWizardDialog";
 import { clampPastDateRange, formatDateYYYYMMDD } from "./report-wizard/step1-date-range";
 import CustomMenu from "@/components/headless/custom-menu";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 const HeadlessCreatedReportsTable = HeadlessTableLayout<attendanceReport>(
   "hr-attendance-created-reports",
@@ -57,6 +59,10 @@ export default function AttendanceReportTable() {
   const tMonth = useTranslations("HRReports.attendanceReport.wizard.month");
 
   const [wizardOpen, setWizardOpen] = useState(false);
+  const { can } = usePermissions();
+  const canView = can(PERMISSIONS.hrReports.report.view);
+  const canCreate = can(PERMISSIONS.hrReports.report.create);
+  const canDelete = can(PERMISSIONS.hrReports.report.delete);
   const [filtersCollapsed, setFiltersCollapsed] = useState(true);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -295,48 +301,57 @@ export default function AttendanceReportTable() {
           />
         ),
       },
-      {
-        key: "actions",
-        name: t("colActions"),
-        sortable: false,
-        render: (row: attendanceReport) => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                onClick={onClick}
-                endIcon={<KeyboardArrowDownIcon />}
-              >
-                {t("colActions")}
-              </Button>
-            )}
-          >
-            <MenuItem
-              onClick={() => {
-                setDetailReportId(row.id);
-                setDetailDialogOpen(true);
-              }}
-            >
-              {t("viewReport")}
-              <VisibilityOutlinedIcon
-                fontSize="small"
-                color="primary"
-                className="mr-2"
-              />
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setReportToDeleteId(row.id);
-              }}
-            >
-              {tDeleteConfirm("delete")}
-              <DeleteIcon fontSize="small" color="error" className="mr-2" />
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canView || canDelete
+        ? [
+            {
+              key: "actions",
+              name: t("colActions"),
+              sortable: false,
+              render: (row: attendanceReport) => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={onClick}
+                      endIcon={<KeyboardArrowDownIcon />}
+                    >
+                      {t("colActions")}
+                    </Button>
+                  )}
+                >
+                  {canView && (
+                    <MenuItem
+                      onClick={() => {
+                        setDetailReportId(row.id);
+                        setDetailDialogOpen(true);
+                      }}
+                    >
+                      {t("viewReport")}
+                      <VisibilityOutlinedIcon
+                        fontSize="small"
+                        color="primary"
+                        className="mr-2"
+                      />
+                    </MenuItem>
+                  )}
+                  {canDelete && (
+                    <MenuItem
+                      onClick={() => {
+                        setReportToDeleteId(row.id);
+                      }}
+                    >
+                      {tDeleteConfirm("delete")}
+                      <DeleteIcon fontSize="small" color="error" className="mr-2" />
+                    </MenuItem>
+                  )}
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
+
     ],
     [
       t,
@@ -344,6 +359,8 @@ export default function AttendanceReportTable() {
       tMonth,
       tWizard,
       tRt,
+      canView,
+      canDelete,
     ],
   );
 
@@ -490,14 +507,16 @@ export default function AttendanceReportTable() {
           <HeadlessCreatedReportsTable.TopActions
             state={state}
             customActions={
-              <Button
-                variant="contained"
-                color="primary"
-                size="small"
-                onClick={() => setWizardOpen(true)}
-              >
-                {tPage("createAttendanceReport")}
-              </Button>
+              canCreate && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="small"
+                  onClick={() => setWizardOpen(true)}
+                >
+                  {tPage("createAttendanceReport")}
+                </Button>
+              )
             }
           />
         }
@@ -521,7 +540,9 @@ export default function AttendanceReportTable() {
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
         onSubmit={handleWizardSubmit}
-        onSaveTemplate={handleSaveWizardTemplate}
+        onSaveTemplate={
+          can(PERMISSIONS.hrReports.template.create) ? handleSaveWizardTemplate : undefined
+        }
       />
       <DeleteAttendanceReportDialog
         open={reportToDeleteId !== null}

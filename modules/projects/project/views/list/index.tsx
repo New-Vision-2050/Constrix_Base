@@ -35,6 +35,9 @@ import { useProjectFilters } from "./hooks/useProjectFilters";
 import { ROUTER } from "@/router";
 import StatisticsStoreRow from "@/components/shared/layout/statistics-store";
 import { statisticsConfig } from "./components/statistics-config";
+import { toast } from "sonner";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { downloadFromResponse } from "@/utils/downloadFromResponse";
 
 const ProjectsTableLayout =
   HeadlessTableLayout<ProjectRow>("all-projects-list");
@@ -44,6 +47,7 @@ const PROJECTS_QUERY_KEY = "all-projects-list";
 function ProjectsList() {
   const t = useTranslations();
   const tProject = useTranslations("project");
+  const { can } = usePermissions();
   const locale = useLocale();
   const queryClient = useQueryClient();
 
@@ -211,7 +215,24 @@ function ProjectsList() {
     error: tableLoadError,
     onRetry: () => retryTableLoad(),
     searchable: true,
-    onExport: async () => {},
+    exportWithoutSelection: true,
+    onExport: can(PERMISSIONS.projectManagement.export)
+      ? async (selectedRows) => {
+          try {
+            downloadFromResponse(
+              await AllProjectsApi.export({
+                ...(selectedRows.length > 0
+                  ? { ids: selectedRows.map((row) => String(row.id)) }
+                  : {}),
+                ...(params.search ? { name: params.search } : {}),
+              }),
+              "projects.xlsx",
+            );
+          } catch {
+            toast.error(tProject("workOrdersTab.exportError"));
+          }
+        }
+      : undefined,
   });
 
   // ── View toggle ──────────────────────────────────────────────────────────

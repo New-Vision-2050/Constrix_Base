@@ -66,7 +66,10 @@ const TheStatus = ({
           id={`${id}-switcher`}
           checked={isActive}
           onCheckedChange={handleChange}
-          disabled={!can(PERMISSIONS.companyAccessProgram.update)}
+          disabled={!can([
+            PERMISSIONS.companyAccessProgram.activate,
+            PERMISSIONS.companyAccessProgram.update,
+          ])}
         />
       </div>
       <Dialog open={showDialog} onOpenChange={setShowDialog}>

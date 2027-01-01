@@ -14,6 +14,7 @@ export default function ProceduresSettingsView({
   translationNamespace = DEFAULT_HR_PROCEDURES_CONFIG.translationNamespace,
   hideWorkPlanTabs = DEFAULT_HR_PROCEDURES_CONFIG.hideWorkPlanTabs,
   addProcedureVariant = DEFAULT_HR_PROCEDURES_CONFIG.addProcedureVariant,
+  canManage = false,
 }: ProceduresSettingsViewProps = {}) {
   const config = useMemo(
     () => ({
@@ -21,8 +22,15 @@ export default function ProceduresSettingsView({
       outerTabs,
       hideWorkPlanTabs,
       addProcedureVariant,
+      canManage,
     }),
-    [translationNamespace, outerTabs, hideWorkPlanTabs, addProcedureVariant],
+    [
+      translationNamespace,
+      outerTabs,
+      hideWorkPlanTabs,
+      addProcedureVariant,
+      canManage,
+    ],
   );
 
   return (

@@ -80,6 +80,8 @@ export function getSettingsProject({
           PERMISSIONS.identifier.list,
           PERMISSIONS.loginWay.list,
           PERMISSIONS.driver.view,
+          PERMISSIONS.country.list,
+          ...Object.values(PERMISSIONS.academicData),
         ]),
       },
       {

@@ -13,12 +13,16 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { EditIcon, Trash2 } from "lucide-react";
 import { OfferRow, getOfferColumns } from "./columns";
 import { FlashDealsApi } from "@/services/api/ecommerce/flash-deals";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const OFFERS_QUERY_KEY = "offers-list";
 
 const OffersTableLayout = HeadlessTableLayout<OfferRow>("soff");
 
 function OfferView() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.flashDeal.update);
+  const canDelete = can(PERMISSIONS.ecommerce.flashDeal.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
 
@@ -62,32 +66,40 @@ function OfferView() {
 
   const columns = [
     ...getOfferColumns(t),
-    {
-      key: "actions",
-      name: t("labels.actions"),
-      sortable: false,
-      render: (row: OfferRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("labels.actions")}</Button>
-          )}
-        >
-          <MenuItem onClick={() => setEditingOfferId(row.id)}>
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingOfferId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("labels.actions"),
+            sortable: false,
+            render: (row: OfferRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("labels.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem onClick={() => setEditingOfferId(row.id)}>
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingOfferId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const state = OffersTableLayout.useTableState({

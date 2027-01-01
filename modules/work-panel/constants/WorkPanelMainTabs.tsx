@@ -6,7 +6,9 @@ import MyServicesTab from "../tabs/MyServicesTab";
 import { withPermissions } from "@/lib/permissions/client/withPermissions";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
-export type WorkPanelMainTab = SystemTab & { permission: string };
+export type WorkPanelMainTab = Omit<SystemTab, "permission"> & {
+  permission: string;
+};
 
 // Second-layer security: even when a tab is force-loaded via URL query state
 // (e.g. ?tab1=work-panel-tab-indicators), these protected components will

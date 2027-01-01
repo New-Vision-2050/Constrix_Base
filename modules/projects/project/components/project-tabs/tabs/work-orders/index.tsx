@@ -45,7 +45,10 @@ import { downloadFromResponse } from "@/utils/downloadFromResponse";
 
 import AddWorkOrderDialog from "./add-work-order/AddWorkOrderDialog";
 import { getDrillingValidationErrorKey } from "./drillingValidation";
-import { PerRowEditablePermitCell, type EditablePermitField } from "./EditablePermitCell";
+import {
+  PerRowEditablePermitCell,
+  type EditablePermitField,
+} from "./EditablePermitCell";
 import ImportConstructionLogsDialog from "./ImportConstructionLogsDialog";
 import {
   extractImportConstructionId,
@@ -72,6 +75,8 @@ import {
   WORK_ORDER_COLUMN_KEYS,
   type WorkOrderColumnKey,
 } from "./types";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
 const EXCEL_FILE_ACCEPT =
   ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -215,6 +220,10 @@ export default function WorkOrdersTab({
   showExportAllConstructions?: boolean;
 } = {}) {
   const { projectId } = useProject();
+
+  const { canCreate, canUpdate, canExport } = useProjectSectionAccess(
+    PROJECT_SECTIONS.workOrder,
+  );
 
   const queryClient = useQueryClient();
 
@@ -484,7 +493,9 @@ export default function WorkOrdersTab({
               >
                 <MenuItem onClick={() => {}}>{tTable("view")}</MenuItem>
 
-                <MenuItem onClick={() => {}}>{tTable("edit")}</MenuItem>
+                {canUpdate && (
+                  <MenuItem onClick={() => {}}>{tTable("edit")}</MenuItem>
+                )}
               </CustomMenu>
             ),
           };
@@ -500,8 +511,15 @@ export default function WorkOrdersTab({
           render: (row: WorkOrderRow) => {
             if (key === NOTE_FROM_PERMIT_COLUMN) {
               return (
-                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5, minWidth: 0 }}>
-                  {canEditNoteFromPermit(isEditable) ? (
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 0.5,
+                    minWidth: 0,
+                  }}
+                >
+                  {canUpdate && canEditNoteFromPermit(isEditable) ? (
                     <PerRowEditablePermitCell
                       row={row}
                       field={key as EditablePermitField}
@@ -528,8 +546,16 @@ export default function WorkOrdersTab({
 
             if (key === NOTE_FROM_DEPARTMENTS_COLUMN) {
               return (
-                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5, minWidth: 0 }}>
-                  {canEditNoteFromDepartments(isProjectEditable) ? (
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 0.5,
+                    minWidth: 0,
+                  }}
+                >
+                  {canUpdate &&
+                  canEditNoteFromDepartments(isProjectEditable) ? (
                     <PerRowEditablePermitCell
                       row={row}
                       field={key as EditablePermitField}
@@ -554,7 +580,11 @@ export default function WorkOrdersTab({
               );
             }
 
-            if (isEditable && PERMIT_EDITABLE_COLUMN_KEYS.has(key)) {
+            if (
+              canUpdate &&
+              isEditable &&
+              PERMIT_EDITABLE_COLUMN_KEYS.has(key)
+            ) {
               return (
                 <PerRowEditablePermitCell
                   row={row}
@@ -568,7 +598,11 @@ export default function WorkOrdersTab({
               );
             }
 
-            if (isProjectEditable && PROJECT_EDITABLE_COLUMN_KEYS.has(key)) {
+            if (
+              canUpdate &&
+              isProjectEditable &&
+              PROJECT_EDITABLE_COLUMN_KEYS.has(key)
+            ) {
               return (
                 <PerRowEditablePermitCell
                   row={row}
@@ -583,9 +617,7 @@ export default function WorkOrdersTab({
             }
 
             if (key === "permitStatus") {
-              return (
-                <span>{row.permitStatusName || emptyDash}</span>
-              );
+              return <span>{row.permitStatusName || emptyDash}</span>;
             }
 
             return renderWorkOrderCell(row, key, emptyDash);
@@ -593,7 +625,18 @@ export default function WorkOrdersTab({
         };
       }),
 
-    [columnLabels, tTable, emptyDash, isEditable, isProjectEditable, handlePermitSave, validateDrillingField, yesLabel, noLabel],
+    [
+      columnLabels,
+      tTable,
+      emptyDash,
+      isEditable,
+      isProjectEditable,
+      canUpdate,
+      handlePermitSave,
+      validateDrillingField,
+      yesLabel,
+      noLabel,
+    ],
   );
 
   const handleExport = async () => {
@@ -758,7 +801,7 @@ export default function WorkOrdersTab({
             {t("filtersTitle")}
           </Typography>
 
-          {showExportAllConstructions ? (
+          {showExportAllConstructions && canExport ? (
             <Button
               variant="outlined"
               startIcon={
@@ -878,44 +921,48 @@ export default function WorkOrdersTab({
                   hidden
                   onChange={handleImportFileChange}
                 />
-                <Button
-                  variant="outlined"
-                  color="info"
-                  startIcon={
-                    isDownloadingUdsModel ? (
-                      <CircularProgress size={18} color="inherit" />
-                    ) : (
-                      <FileDownloadOutlined />
-                    )
-                  }
-                  disabled={isDownloadingUdsModel || isImporting}
-                  onClick={() => void handleDownloadUdsModel()}
-                >
-                  {t(
-                    isDepartmentTab
-                      ? "downloadOrderPermitTemplate"
-                      : "downloadUdsModel",
-                  )}
-                </Button>
-                <Button
-                  variant="outlined"
-                  color="info"
-                  startIcon={
-                    isImporting ? (
-                      <CircularProgress size={18} color="inherit" />
-                    ) : (
-                      <FileDownloadOutlined />
-                    )
-                  }
-                  disabled={isImporting}
-                  onClick={handleImportClick}
-                >
-                  {t(
-                    isDepartmentTab
-                      ? "refreshFromOrderPermitTemplate"
-                      : "refreshFromUds",
-                  )}
-                </Button>
+                {(canCreate || canUpdate) && (
+                  <Button
+                    variant="outlined"
+                    color="info"
+                    startIcon={
+                      isDownloadingUdsModel ? (
+                        <CircularProgress size={18} color="inherit" />
+                      ) : (
+                        <FileDownloadOutlined />
+                      )
+                    }
+                    disabled={isDownloadingUdsModel || isImporting}
+                    onClick={() => void handleDownloadUdsModel()}
+                  >
+                    {t(
+                      isDepartmentTab
+                        ? "downloadOrderPermitTemplate"
+                        : "downloadUdsModel",
+                    )}
+                  </Button>
+                )}
+                {(canCreate || canUpdate) && (
+                  <Button
+                    variant="outlined"
+                    color="info"
+                    startIcon={
+                      isImporting ? (
+                        <CircularProgress size={18} color="inherit" />
+                      ) : (
+                        <FileDownloadOutlined />
+                      )
+                    }
+                    disabled={isImporting}
+                    onClick={handleImportClick}
+                  >
+                    {t(
+                      isDepartmentTab
+                        ? "refreshFromOrderPermitTemplate"
+                        : "refreshFromUds",
+                    )}
+                  </Button>
+                )}
 
                 {isDepartmentTab ? (
                   <Button
@@ -933,33 +980,37 @@ export default function WorkOrdersTab({
                   </Button>
                 ) : null}
 
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<Plus className="w-4 h-4" />}
-                  onClick={() => setAddDialogOpen(true)}
-                >
-                  {t("addWorkOrder")}
-                </Button>
+                {canCreate && (
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Plus className="w-4 h-4" />}
+                    onClick={() => setAddDialogOpen(true)}
+                  >
+                    {t("addWorkOrder")}
+                  </Button>
+                )}
 
                 <Button variant="outlined" onClick={handleRecentlyAdded}>
                   {t("recentlyAdded")}
                 </Button>
 
-                <Button
-                  variant="outlined"
-                  startIcon={
-                    isExporting ? (
-                      <CircularProgress size={18} color="inherit" />
-                    ) : (
-                      <FileDownloadOutlined />
-                    )
-                  }
-                  disabled={isExporting || (!isDepartmentTab && !isEditable)}
-                  onClick={() => void handleExport()}
-                >
-                  {t("export")}
-                </Button>
+                {canExport && (
+                  <Button
+                    variant="outlined"
+                    startIcon={
+                      isExporting ? (
+                        <CircularProgress size={18} color="inherit" />
+                      ) : (
+                        <FileDownloadOutlined />
+                      )
+                    }
+                    disabled={isExporting || (!isDepartmentTab && !isEditable)}
+                    onClick={() => void handleExport()}
+                  >
+                    {t("export")}
+                  </Button>
+                )}
               </Stack>
             }
           />

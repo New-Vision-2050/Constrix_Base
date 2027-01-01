@@ -4,6 +4,8 @@ import CompanyProfileTaps from "@/modules/company-profile/components/shared/comp
 import EmployeeCard from "@/modules/company-profile/components/shared/employee-card";
 import PlanCard from "@/modules/company-profile/components/shared/plan-card";
 import { User, Briefcase, DollarSign, Send, Lock } from "lucide-react";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import withServerPermissionsPage from "@/lib/permissions/server/withServerPermissionsPage";
 
 const tabs = [
   {
@@ -53,4 +55,6 @@ const CompanyProfilePage = () => {
   );
 };
 
-export default CompanyProfilePage;
+export default withServerPermissionsPage(CompanyProfilePage, [
+  Object.values(PERMISSIONS.companyProfile).flatMap((p) => Object.values(p)),
+]);

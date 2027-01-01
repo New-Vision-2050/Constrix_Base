@@ -2,8 +2,6 @@
 import { useState } from "react";
 import { apiClient, baseURL } from "@/config/axios-config";
 import { toast } from "sonner";
-import { usePermissions } from "@/lib/permissions/client/permissions-provider";
-import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import ToggleControl from "@/modules/clients/components/ToggleControl";
 import { ModelsTypes } from "@/modules/users/components/users-sub-entity-form/constants/ModelsTypes";
 import { useTableStore } from "@/modules/table/store/useTableStore";
@@ -21,6 +19,7 @@ interface SubEntityStatusSwitchProps {
   entityType: string;
   tableId?: string;
   handleRefreshWidgetsData?: () => void;
+  canActivate?: boolean;
 }
 
 export default function SubEntityStatusSwitch({
@@ -30,8 +29,8 @@ export default function SubEntityStatusSwitch({
   entityType,
   tableId,
   handleRefreshWidgetsData,
+  canActivate = false,
 }: SubEntityStatusSwitchProps) {
-  const { can } = usePermissions();
   const [loading, setLoading] = useState(false);
 
   const endpoint = ENDPOINT_MAP[entityType];
@@ -61,7 +60,7 @@ export default function SubEntityStatusSwitch({
       inactiveLabel="غير نشط"
       checked={status != null ? status === 1 : true}
       onChange={handleChange}
-      disabled={loading || !can(PERMISSIONS.subEntity.update)}
+      disabled={loading || !canActivate}
     />
   );
 }

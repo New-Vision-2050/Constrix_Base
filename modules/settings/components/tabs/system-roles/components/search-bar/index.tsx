@@ -1,5 +1,7 @@
 "use client";
 import { Input } from "@/components/ui/input";
+import Can from "@/lib/permissions/client/Can";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { SetRoleForm } from "../set-role";
 
 export default function RolesSearchSection() {
@@ -9,7 +11,9 @@ export default function RolesSearchSection() {
         <Input type="text" label="أسم الدور" />
       </div>
 
-      <SetRoleForm />
+      <Can check={[PERMISSIONS.role.create]}>
+        <SetRoleForm />
+      </Can>
     </div>
   );
 }

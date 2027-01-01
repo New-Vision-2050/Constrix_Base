@@ -26,6 +26,8 @@ function BranchesTable() {
   const tCommon = useTranslations("labels");
   const queryClient = useQueryClient();
   const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.storeBranch.update);
+  const canDelete = can(PERMISSIONS.ecommerce.storeBranch.delete);
 
   // Edit dialog state
   const [editingPageId, setEditingPageId] = useState<string | null>(null);
@@ -78,36 +80,44 @@ function BranchesTable() {
   // Define columns
   const columns = [
     ...getBranchColumns(t, can),
-    {
-      key: "actions",
-      name: tCommon("actions"),
-      sortable: false,
-      render: (row: BranchRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{tCommon("actions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              setEditingPageId(row.id);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {tCommon("edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingPageId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {tCommon("delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: tCommon("actions"),
+            sortable: false,
+            render: (row: BranchRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{tCommon("actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      setEditingPageId(row.id);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {tCommon("edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingPageId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {tCommon("delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)
@@ -138,7 +148,7 @@ function BranchesTable() {
             <ContactBranchesTableLayout.TopActions
               state={state}
               customActions={
-                <Can check={[PERMISSIONS.ecommerce.banner.create]}>
+                <Can check={[PERMISSIONS.ecommerce.storeBranch.create]}>
                   <Button variant="contained" onClick={handleAddPage}>
                     اضافة فرع جديد
                   </Button>
@@ -157,7 +167,7 @@ function BranchesTable() {
       </Box>
 
       {/* Add/Edit Page Dialog */}
-      <Can check={[PERMISSIONS.ecommerce.banner.update]}>
+      <Can check={[PERMISSIONS.ecommerce.storeBranch.update]}>
         <BranchDialog
           open={Boolean(editingPageId)}
           onClose={() => setEditingPageId(null)}
@@ -199,5 +209,5 @@ function BranchesTable() {
 }
 
 export default withPermissions(BranchesTable, [
-  PERMISSIONS.ecommerce.banner.list,
+  PERMISSIONS.ecommerce.storeBranch.list,
 ]);

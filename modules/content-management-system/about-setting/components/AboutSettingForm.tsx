@@ -29,6 +29,8 @@ import {
 } from "../schema/about-setting-form.schema";
 import { AboutUsData } from "@/services/api/company-dashboard/about/types/response";
 import { CompanyDashboardAboutApi } from "@/services/api/company-dashboard/about";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 // About Us icons options
 const ABOUT_US_ICONS_OPTIONS = [
@@ -39,6 +41,8 @@ const ABOUT_US_ICONS_OPTIONS = [
 
 export default function AboutSettingForm({ initialData }: { initialData: AboutUsData | null }) {
     const t = useTranslations("content-management-system.aboutSetting.form");
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.CMS.aboutSetting.update);
     const [mainImageUrl, setMainImageUrl] = React.useState<string | undefined>(undefined);
     const [attachmentUrls, setAttachmentUrls] = React.useState<(string | null)[]>([]);
 
@@ -191,7 +195,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                             <FormControl>
                                                 <Input
                                                     variant="secondary"
-                                                    disabled={isSubmitting}
+                                                    disabled={isSubmitting || !canUpdate}
                                                     className="mt-1"
                                                     placeholder={t("titlePlaceholder") || "Enter title"}
                                                     {...field}
@@ -213,7 +217,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                             </FormLabel>
                                             <FormControl>
                                                 <Textarea
-                                                    disabled={isSubmitting}
+                                                    disabled={isSubmitting || !canUpdate}
                                                     rows={6}
                                                     className="mt-1 resize-none bg-sidebar border-white text-white"
                                                     placeholder={t("descriptionPlaceholder") || "Enter description"}
@@ -297,7 +301,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     </FormLabel>
                                     <FormControl>
                                         <Textarea
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || !canUpdate}
                                             rows={6}
                                             className="mt-1 resize-none bg-sidebar border-white text-white"
                                             placeholder={t("aboutUsArPlaceholder") || "Enter about us in Arabic"}
@@ -320,7 +324,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     </FormLabel>
                                     <FormControl>
                                         <Textarea
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || !canUpdate}
                                             rows={6}
                                             className="mt-1 resize-none bg-sidebar border-white text-white"
                                             placeholder={t("aboutUsEnPlaceholder") || "Enter about us in English"}
@@ -345,7 +349,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                         <FormControl>
                                             <Input
                                                 variant="secondary"
-                                                disabled={isSubmitting}
+                                                disabled={isSubmitting || !canUpdate}
                                                 className="mt-1"
                                                 placeholder={t("visionArPlaceholder") || "Enter vision in Arabic"}
                                                 {...field}
@@ -368,7 +372,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                         <FormControl>
                                             <Input
                                                 variant="secondary"
-                                                disabled={isSubmitting}
+                                                disabled={isSubmitting || !canUpdate}
                                                 className="mt-1"
                                                 placeholder={t("visionEnPlaceholder") || "Enter vision in English"}
                                                 {...field}
@@ -393,7 +397,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                         <FormControl>
                                             <Input
                                                 variant="secondary"
-                                                disabled={isSubmitting}
+                                                disabled={isSubmitting || !canUpdate}
                                                 className="mt-1"
                                                 placeholder={t("companyGoalArPlaceholder") || "Enter company goal in Arabic"}
                                                 {...field}
@@ -416,7 +420,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                         <FormControl>
                                             <Input
                                                 variant="secondary"
-                                                disabled={isSubmitting}
+                                                disabled={isSubmitting || !canUpdate}
                                                 className="mt-1"
                                                 placeholder={t("companyGoalEnPlaceholder") || "Enter company goal in English"}
                                                 {...field}
@@ -440,7 +444,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     <FormControl>
                                         <Input
                                             variant="secondary"
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || !canUpdate}
                                             className="mt-1"
                                             placeholder={t("companySloganArPlaceholder") || "Enter company slogan in Arabic"}
                                             {...field}
@@ -463,7 +467,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     <FormControl>
                                         <Input
                                             variant="secondary"
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || !canUpdate}
                                             className="mt-1"
                                             placeholder={t("companySloganEnPlaceholder") || "Enter company slogan in English"}
                                             {...field}
@@ -481,14 +485,14 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                             <h2 className="text-lg font-semibold text-white">
                                 {t("projectTypes") || "نوع مشروع"}
                             </h2>
-                            <Button
+                            {canUpdate && (<Button
                                 type="button"
                                 onClick={handleAddProjectType}
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !canUpdate}
                             >
                                 <Plus className="w-4 h-4 mr-2" />
                                 {t("addNewType") || "إضافة نوع جديد"}
-                            </Button>
+                            </Button>)}
                         </div>
 
                         {projectTypeFields.map((field, index) => (
@@ -500,15 +504,15 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     <h4 className="text-sm font-semibold text-white">
                                         {t("projectType")} ({index + 1})
                                     </h4>
-                                    <Button
+                                    {canUpdate && (<Button
                                         type="button"
                                         variant="destructive"
                                         size="sm"
                                         onClick={() => removeProjectType(index)}
-                                        disabled={isSubmitting}
+                                        disabled={isSubmitting || !canUpdate}
                                     >
                                         <Trash2 className="w-4 h-4" />
-                                    </Button>
+                                    </Button>)}
                                 </div>
 
                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -524,7 +528,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                                 <FormControl>
                                                     <Input
                                                         variant="secondary"
-                                                        disabled={isSubmitting}
+                                                        disabled={isSubmitting || !canUpdate}
                                                         className="mt-1"
                                                         placeholder={t("projectTypeArPlaceholder") || "Enter project type in Arabic"}
                                                         {...field}
@@ -547,7 +551,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                                 <FormControl>
                                                     <Input
                                                         variant="secondary"
-                                                        disabled={isSubmitting}
+                                                        disabled={isSubmitting || !canUpdate}
                                                         className="mt-1"
                                                         placeholder={t("projectTypeEnPlaceholder") || "Enter project type in English"}
                                                         {...field}
@@ -571,7 +575,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                                     <Input
                                                         type="number"
                                                         variant="secondary"
-                                                        disabled={isSubmitting}
+                                                        disabled={isSubmitting || !canUpdate}
                                                         className="mt-1"
                                                         placeholder={t("projectsCountPlaceholder") || "Enter number of projects"}
                                                         {...field}
@@ -596,14 +600,14 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                             <h2 className="text-lg font-semibold text-white">
                                 {t("attachments") || "المرفقات"}
                             </h2>
-                            <Button
+                            {canUpdate && (<Button
                                 type="button"
                                 onClick={handleAddAttachment}
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || !canUpdate}
                             >
                                 <Plus className="w-4 h-4 mr-2" />
                                 {t("addAttachment") || "إضافة مرفق"}
-                            </Button>
+                            </Button>)}
                         </div>
 
                         {attachmentFields.map((field, index) => (
@@ -615,15 +619,15 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                     <h4 className="text-sm font-semibold text-white">
                                         {t("attachment")} ({index + 1})
                                     </h4>
-                                    <Button
+                                    {canUpdate && (<Button
                                         type="button"
                                         variant="destructive"
                                         size="sm"
                                         onClick={() => removeAttachment(index)}
-                                        disabled={isSubmitting}
+                                        disabled={isSubmitting || !canUpdate}
                                     >
                                         <Trash2 className="w-4 h-4" />
-                                    </Button>
+                                    </Button>)}
                                 </div>
 
                                 <div className="space-y-2">
@@ -641,7 +645,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                                         <FormControl>
                                                             <Input
                                                                 variant="secondary"
-                                                                disabled={isSubmitting}
+                                                                disabled={isSubmitting || !canUpdate}
                                                                 className="mt-1"
                                                                 placeholder={t("fileNamePlaceholder") || "Enter file name"}
                                                                 {...field}
@@ -668,7 +672,7 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                                                                 accept="application/pdf,.pdf"
                                                                 maxSize="10MB"
                                                                 initialValue={attachmentUrls[index] || field.value}
-                                                                disabled={isSubmitting}
+                                                                disabled={isSubmitting || !canUpdate}
                                                                 className="mt-1"
                                                             />
                                                         </FormControl>
@@ -684,16 +688,18 @@ export default function AboutSettingForm({ initialData }: { initialData: AboutUs
                     </div>
 
                     {/* Save Button */}
-                    <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white"
-                    >
-                        {isSubmitting && (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        )}
-                        {t("saveChanges") || "حفظ التعديل"}
-                    </Button>
+                    {canUpdate && (
+                      <Button
+                          type="submit"
+                          disabled={isSubmitting || !canUpdate}
+                          className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white"
+                      >
+                          {isSubmitting && (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          )}
+                          {t("saveChanges") || "حفظ التعديل"}
+                      </Button>
+                    )}
                 </form>
             </Form>
         </div>

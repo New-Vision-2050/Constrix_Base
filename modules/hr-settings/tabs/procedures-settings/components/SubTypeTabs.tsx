@@ -90,8 +90,13 @@ function resolveOuterTabLabel(
 
 export default function SubTypeTabs() {
   const { t, ts } = useProceduresSettingsTranslations();
-  const { outerTabs, hideWorkPlanTabs, addProcedureVariant, projectId } =
-    useProceduresSettings();
+  const {
+    outerTabs,
+    hideWorkPlanTabs,
+    addProcedureVariant,
+    projectId,
+    canManage = false,
+  } = useProceduresSettings();
   const useDocumentSequenceLayout =
     hideWorkPlanTabs && addProcedureVariant === "document-classification";
   const tConfirm = useTranslations("common.deleteConfirmation");
@@ -331,7 +336,7 @@ export default function SubTypeTabs() {
               form: "",
             }
           : null);
-      const canManage = !!procedure;
+      const showMenu = canManage && !!procedure;
       const canDelete =
         !!loadedProcedure &&
         !isPrimaryInternalProcedure(loadedProcedure, internalProcedures) &&
@@ -348,7 +353,7 @@ export default function SubTypeTabs() {
           }}
         >
           <span>{resolveOuterTabLabel(tab, ts)}</span>
-          {canManage ? (
+          {showMenu ? (
             <CustomMenu
               renderAnchor={({ onClick }) => (
                 <IconButton
@@ -404,6 +409,7 @@ export default function SubTypeTabs() {
       );
     },
     [
+      canManage,
       findProcedureForOuterTab,
       internalProcedures,
       openEditProcedureDialog,
@@ -634,43 +640,45 @@ export default function SubTypeTabs() {
         <Typography variant="subtitle1" fontWeight={600}>
           {procedure.name}
         </Typography>
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <IconButton
-              size="small"
-              aria-label={t("stages.editStage")}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClick(e);
-              }}
-            >
-              <Settings sx={{ fontSize: 22 }} />
-            </IconButton>
-          )}
-        >
-          <MenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              openEditProcedureDialog(procedure);
-            }}
+        {canManage && (
+          <CustomMenu
+            renderAnchor={({ onClick }) => (
+              <IconButton
+                size="small"
+                aria-label={t("stages.editStage")}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClick(e);
+                }}
+              >
+                <Settings sx={{ fontSize: 22 }} />
+              </IconButton>
+            )}
           >
-            <Edit fontSize="small" sx={{ mr: 1 }} />
-            {t("actions.edit")}
-          </MenuItem>
-          {canDelete ? (
             <MenuItem
               onClick={(e) => {
                 e.stopPropagation();
-                setProcedureToDelete(procedure);
-                setDeleteConfirmOpen(true);
+                openEditProcedureDialog(procedure);
               }}
-              sx={{ color: "error.main" }}
             >
-              <Delete fontSize="small" sx={{ mr: 1 }} />
-              {t("actions.delete")}
+              <Edit fontSize="small" sx={{ mr: 1 }} />
+              {t("actions.edit")}
             </MenuItem>
-          ) : null}
-        </CustomMenu>
+            {canDelete ? (
+              <MenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setProcedureToDelete(procedure);
+                  setDeleteConfirmOpen(true);
+                }}
+                sx={{ color: "error.main" }}
+              >
+                <Delete fontSize="small" sx={{ mr: 1 }} />
+                {t("actions.delete")}
+              </MenuItem>
+            ) : null}
+          </CustomMenu>
+        )}
       </Box>
     );
   };
@@ -687,7 +695,7 @@ export default function SubTypeTabs() {
             setSelectedInner(WORK_PLAN_TAB);
           }}
           renderLabel={(tab) => renderOuterTabLabel(tab)}
-          onAdd={openAddTaskDialog}
+          onAdd={canManage ? openAddTaskDialog : undefined}
           addLabel={t("procedures.addProcedure")}
         />
       ) : (
@@ -728,7 +736,7 @@ export default function SubTypeTabs() {
                 flexDirection: "row-reverse",
               }}
             >
-              {hideWorkPlanTabs ? (
+              {!canManage ? null : hideWorkPlanTabs ? (
                 <Button
                   variant="contained"
                   color="primary"
@@ -796,7 +804,7 @@ export default function SubTypeTabs() {
                           onChange={(e) => handleBranchCheckbox(e, branch.id)}
                           onClick={(e) => e.stopPropagation()}
                           size="small"
-                          disabled={isUpdating}
+                          disabled={isUpdating || !canManage}
                           sx={{ p: 0 }}
                         />
                         <span>{branch.name}</span>
@@ -836,7 +844,7 @@ export default function SubTypeTabs() {
               <Checkbox
                 checked={branchUsesWorkPlan[selectedInner] ?? false}
                 onChange={(e) => handleBranchCheckbox(e, selectedInner)}
-                disabled={isUpdating}
+                disabled={isUpdating || !canManage}
               />
               <Typography sx={{ fontSize: 15, fontWeight: 500 }}>
                 {ts("useWorkPlanProcedures")}

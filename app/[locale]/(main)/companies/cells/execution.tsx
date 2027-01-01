@@ -188,6 +188,9 @@ const Execution = ({
     }));
   };
 
+  // Nothing this user may do on the row: show no button instead of an empty menu
+  if (menuItems.length === 0 && renderFunctions.length === 0) return null;
+
   return (
     <>
       <DropdownMenu dir="rtl">

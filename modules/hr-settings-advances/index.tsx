@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useTableStore } from "@/modules/table/store/useTableStore";
 import { getAdvancePolicyTableConfig } from "./components/AdvancePolicies/AdvancePolicyTableConfig";
 import { getSetAdvancePolicyFormConfig } from "./components/AdvancePolicies/SetAdvancePolicyForm";
+import Can from "@/lib/permissions/client/Can";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function HRSettingsAdvances() {
   const config = getAdvancePolicyTableConfig();
@@ -19,10 +21,12 @@ export default function HRSettingsAdvances() {
       config={config}
       searchBarActions={
         <div className="flex items-center gap-3">
-          <SheetFormBuilder
-            config={getSetAdvancePolicyFormConfig(t, handleOnSuccessFn)}
-            trigger={<Button>{t("addAdvancePolicy")}</Button>}
-          />
+          <Can check={[PERMISSIONS.advancePolicy.create]}>
+            <SheetFormBuilder
+              config={getSetAdvancePolicyFormConfig(t, handleOnSuccessFn)}
+              trigger={<Button>{t("addAdvancePolicy")}</Button>}
+            />
+          </Can>
         </div>
       }
     />

@@ -29,6 +29,7 @@ export const useCommunicationMessagesTableConfig: (
   return {
     tableId: "communication-messages-table",
     url: `${baseURL}/website-contact-messages`,
+    enableExport: can(PERMISSIONS.CMS.communicationContactMessages.export),
     columns: [
       {
         key: "name",

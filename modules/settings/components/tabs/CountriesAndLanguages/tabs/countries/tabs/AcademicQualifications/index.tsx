@@ -6,6 +6,8 @@ import DialogFormBuilder from "@/modules/form-builder/components/DialogFormBuild
 import { academicQualificationFormConfig } from "./components/form/config";
 import { Button } from "@/components/ui/button";
 import { useTableStore } from "@/modules/table/store/useTableStore";
+import Can from "@/lib/permissions/client/Can";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function AcademicQualificationsSettingTab() {
   const config = AcademicQualificationsTableConfig();
@@ -17,13 +19,15 @@ export default function AcademicQualificationsSettingTab() {
         config={config}
         searchBarActions={
           <div className="flex items-center gap-3">
-            <DialogFormBuilder
-              config={academicQualificationFormConfig}
-              trigger={<Button>إضافة مؤهل أكاديمي جديد</Button>}
-              onSuccess={() => {
-                tableStore.reloadTable(config.tableId);
-              }}
-            />
+            <Can check={[PERMISSIONS.academicData.create]}>
+              <DialogFormBuilder
+                config={academicQualificationFormConfig}
+                trigger={<Button>إضافة مؤهل أكاديمي جديد</Button>}
+                onSuccess={() => {
+                  tableStore.reloadTable(config.tableId);
+                }}
+              />
+            </Can>
             <ExportButton data={[]} />
           </div>
         }

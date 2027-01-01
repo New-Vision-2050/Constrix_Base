@@ -1,5 +1,11 @@
 import Bouquets from "@/modules/bouquet/views";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import withServerPermissionsPage from "@/lib/permissions/server/withServerPermissionsPage";
 
-export default function BouquetDetailsPage() {
+function BouquetDetailsPage() {
   return <Bouquets />;
 }
+
+export default withServerPermissionsPage(BouquetDetailsPage, [
+  [PERMISSIONS.package.list, PERMISSIONS.companyAccessProgram.view],
+]);

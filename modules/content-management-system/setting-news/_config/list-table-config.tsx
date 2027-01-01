@@ -19,6 +19,7 @@ export const useNewsListTableConfig: (
   return {
     tableId: "news-list-table",
     url: `${baseURL}/website-news`,
+    enableExport: can(PERMISSIONS.CMS.news.export),
     columns: [
       {
         key: "title",

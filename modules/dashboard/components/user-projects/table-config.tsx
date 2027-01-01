@@ -3,6 +3,7 @@ import { baseURL } from "@/config/axios-config";
 export const UserProjectsTableConfig = () => {
   return {
     url: `${baseURL}/user-projects`,
+    enableExport: false,
     tableId: "user-projects-table",
     columns: [
       {

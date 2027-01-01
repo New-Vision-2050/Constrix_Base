@@ -15,6 +15,8 @@ import ShareProjectDialog from "./components/ShareProjectDialog";
 import ShareStatsWidgets from "./components/ShareStatsWidgets";
 import { countShareAssignmentSegments } from "./share-status-segments";
 import { useDebouncedValue } from "@/modules/table/hooks/useDebounce";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -200,6 +202,9 @@ const ShareTableLayout = HeadlessTableLayout<ProjectShareRow>("project-share");
 
 export default function ShareTab() {
   const { projectId } = useProject();
+  const { canCreate, canUpdate } = useProjectSectionAccess(
+    PROJECT_SECTIONS.share,
+  );
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const t = useTranslations("project.shareTab");
   const tTable = useTranslations("project.shareTab.table");
@@ -211,7 +216,10 @@ export default function ShareTab() {
     initialLimit: 10,
     initialSortBy: "shared_with_company",
   });
-  const debouncedSearch = useDebouncedValue(params.search.trim(), SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedValue(
+    params.search.trim(),
+    SEARCH_DEBOUNCE_MS,
+  );
 
   const sharesQuery = useQuery({
     queryKey: ["project-shares", projectId, debouncedSearch],
@@ -236,7 +244,9 @@ export default function ShareTab() {
         console.error("Error fetching project shares:", error);
         // Return empty array instead of throwing to prevent page crash
         if (error?.response?.status === 500) {
-          console.error("Server returned 500 error - endpoint may not exist or backend error");
+          console.error(
+            "Server returned 500 error - endpoint may not exist or backend error",
+          );
         }
         return [];
       }
@@ -262,9 +272,7 @@ export default function ShareTab() {
     const key = params.sortBy ?? "shared_with_company";
     if (key === "actions") return allRows;
     const direction = (params.sortDirection ?? "asc") as "asc" | "desc";
-    return [...allRows].sort((a, b) =>
-      compareShareRows(a, b, key, direction),
-    );
+    return [...allRows].sort((a, b) => compareShareRows(a, b, key, direction));
   }, [allRows, params.sortBy, params.sortDirection]);
 
   const pageData = useMemo(() => {
@@ -366,32 +374,36 @@ export default function ShareTab() {
           );
         },
       },
-      {
-        key: "actions",
-        name: tTable("actions"),
-        sortable: false,
-        render: () => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                onClick={onClick}
-              >
-                {tTable("action")}
-              </Button>
-            )}
-          >
-            <MenuItem onClick={() => {}}>
-              <EditIcon className="w-4 h-4 ml-2" />
-              {tTable("edit")}
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canUpdate
+        ? [
+            {
+              key: "actions",
+              name: tTable("actions"),
+              sortable: false,
+              render: () => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={onClick}
+                    >
+                      {tTable("action")}
+                    </Button>
+                  )}
+                >
+                  <MenuItem onClick={() => {}}>
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {tTable("edit")}
+                  </MenuItem>
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
     ],
-    [tTable, tStatus, emptyDash],
+    [tTable, tStatus, emptyDash, canUpdate],
   );
 
   const state = ShareTableLayout.useTableState({
@@ -405,9 +417,6 @@ export default function ShareTab() {
     loading: sharesQuery.isLoading,
     searchable: true,
     filtered: debouncedSearch.length > 0,
-    onExport: async () => {
-      // TODO: export selected rows
-    },
   });
 
   const widgetLabels = useMemo(
@@ -428,9 +437,10 @@ export default function ShareTab() {
         </Alert>
       ) : null}
 
-      {!sharesQuery.isLoading && !sharesQuery.isError && allRows.length === 0 ? (
-        <Alert severity="info" sx={{ mb: 2 }}>
-        </Alert>
+      {!sharesQuery.isLoading &&
+      !sharesQuery.isError &&
+      allRows.length === 0 ? (
+        <Alert severity="info" sx={{ mb: 2 }}></Alert>
       ) : null}
 
       <ShareStatsWidgets counts={segmentCounts} labels={widgetLabels} />
@@ -457,12 +467,14 @@ export default function ShareTab() {
                 >
                   {t("sort")}
                 </Button>
-                <Button
-                  variant="contained"
-                  onClick={() => setShareDialogOpen(true)}
-                >
-                  {t("inviteCompany")}
-                </Button>
+                {canCreate && (
+                  <Button
+                    variant="contained"
+                    onClick={() => setShareDialogOpen(true)}
+                  >
+                    {t("inviteCompany")}
+                  </Button>
+                )}
               </Stack>
             }
           />

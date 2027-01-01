@@ -28,6 +28,8 @@ type PropsT = {
     icon?: JSX.Element;
     items: DropdownItemT[];
     disabledEdit?: boolean;
+    /** Whether the menu shows. Follows `disabledEdit` unless its items need other permissions. */
+    showMenu?: boolean;
   };
 };
 
@@ -39,7 +41,7 @@ export default function FieldSetSecondTitle(props: PropsT) {
   return (
     <div className="flex items-center justify-center gap-1">
       {!!settingsBtn &&
-        !settingsBtn?.disabledEdit &&
+        (settingsBtn.showMenu ?? !settingsBtn.disabledEdit) &&
         settingsBtn.items.length > 0 && (
           <IconBtnDropdown
             icon={settingsBtn?.icon ?? <SettingsIcon />}

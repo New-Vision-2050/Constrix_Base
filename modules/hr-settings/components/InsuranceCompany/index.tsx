@@ -20,9 +20,14 @@ import {MedicalInsuranceApi} from "@/services/api/medical-insurance";
 import {MedicalInsuranceRow} from "./types";
 import {toast} from "sonner";
 import Pagination from "@/components/shared/Pagination/Pagination";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 function InsuranceContent() {
   const t = useTranslations("hr-settings.insurance");
+  const { can } = usePermissions();
+  // Employees and categories are part of the policy, so changing them updates it
+  const canUpdate = can(PERMISSIONS.medicalInsurance.update);
   const [open, setOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState(false);
   const [openEmployee, setOpenEmployee] = useState(false);
@@ -257,10 +262,12 @@ function InsuranceContent() {
                 ),
               }}
             />
-            <Button onClick={handleAddNewInsurance}>
-              <Plus className="h-4 w-4 mr-2" />
-              {t("addNewInsurance")}
-            </Button>
+            {can(PERMISSIONS.medicalInsurance.create) && (
+              <Button onClick={handleAddNewInsurance}>
+                <Plus className="h-4 w-4 mr-2" />
+                {t("addNewInsurance")}
+              </Button>
+            )}
           </Box>
         )}
         {selectedInsurance && activeTab === 1 && (
@@ -278,10 +285,12 @@ function InsuranceContent() {
                 ),
               }}
             />
-            <Button onClick={handleAddNewInsurance}>
-              <Plus className="h-4 w-4 mr-2" />
-              إضافة موظف
-            </Button>
+            {canUpdate && (
+              <Button onClick={handleAddNewInsurance}>
+                <Plus className="h-4 w-4 mr-2" />
+                إضافة موظف
+              </Button>
+            )}
           </Box>
         )}
         {selectedInsurance && activeTab === 2 && (
@@ -308,10 +317,12 @@ function InsuranceContent() {
             <Button variant="outlined" size="small" sx={{ borderColor: "red", color: "text.primary" }}>
               الفئة B
             </Button>
-            <Button onClick={handleAddNewInsurance}>
-              <Plus className="h-4 w-4 mr-2" />
-              {t("addCategory")}
-            </Button>
+            {canUpdate && (
+              <Button onClick={handleAddNewInsurance}>
+                <Plus className="h-4 w-4 mr-2" />
+                {t("addCategory")}
+              </Button>
+            )}
           </Box>
         )}
       </Box>

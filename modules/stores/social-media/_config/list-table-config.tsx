@@ -35,6 +35,7 @@ export const useSocialMediaListTableConfig: (
   return {
     tableId: "social-media-list-table",
     url: `${baseURL}/ecommerce/dashboard/social_media`,
+    enableExport: can(PERMISSIONS.ecommerce.socialMedia.export),
     deleteUrl: `${baseURL}/ecommerce/dashboard/social_media`,
     columns: [
       {

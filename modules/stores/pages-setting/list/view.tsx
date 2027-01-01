@@ -40,7 +40,11 @@ function PagesSettingView() {
       label: t("contact"),
       value: "contact",
       component: <ContactView />,
-      show: can(PERMISSIONS.ecommerce.banner.list),
+      show: can([
+        PERMISSIONS.ecommerce.banner.list,
+        PERMISSIONS.ecommerce.storeBranch.list,
+        PERMISSIONS.ecommerce.feature.list,
+      ]),
     },
     {
       label: t("aboutUs"),

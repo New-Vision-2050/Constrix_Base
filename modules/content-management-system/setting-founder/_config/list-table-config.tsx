@@ -17,6 +17,7 @@ export const useFounderListTableConfig: (
   return {
     tableId: "founder-list-table",
     url: `${baseURL}/founders`,
+    enableExport: can(PERMISSIONS.CMS.founder.export),
     deleteUrl: `${baseURL}/founders`,
     columns: [
       {

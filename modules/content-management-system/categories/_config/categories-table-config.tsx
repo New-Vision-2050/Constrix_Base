@@ -25,6 +25,7 @@ export const useCategoriesListTableConfig: (params?: Params) => TableConfig = (
   return {
     tableId: "company-dashboard-categories-list-table",
     url: `${baseURL}/categories-website`,
+    enableExport: false,
     columns: [
       {
         key: "name_ar",

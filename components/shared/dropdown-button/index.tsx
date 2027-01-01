@@ -28,6 +28,9 @@ export function DropdownButton(props: PropsT) {
   const locale = useLocale();
   const isRtl = locale === 'ar';
 
+  // Every item may be hidden by a permission, and then there is nothing to open.
+  if (!items?.length) return null;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>

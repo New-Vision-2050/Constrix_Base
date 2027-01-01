@@ -58,7 +58,7 @@ export const OrgStructureManagementsSettingsTableConfig = () => {
               !isActive ? "تغير الحالة الى غير نشط" : "تغير الحالة الى نشظ"
             }
             showDatePicker={() => false}
-            disabled={!can(PERMISSIONS.organization.management.activate)}
+            disabled={!can(PERMISSIONS.organization.management.update)}
           />
         ),
       },

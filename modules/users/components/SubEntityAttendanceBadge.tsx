@@ -35,6 +35,8 @@ interface SubEntityAttendanceBadgeProps {
   attendanceDateFrom?: string | null;
   attendanceDateTo?: string | null;
   tableId?: string;
+  /** Without it the status is shown with no way to change it */
+  canEdit?: boolean;
 }
 
 export function SubEntityAttendanceBadge({
@@ -45,6 +47,7 @@ export function SubEntityAttendanceBadge({
   attendanceDateFrom,
   attendanceDateTo,
   tableId,
+  canEdit = false,
 }: SubEntityAttendanceBadgeProps) {
   const [loading, setLoading] = useState(false);
   const [holidayDialogOpen, setHolidayDialogOpen] = useState(false);
@@ -200,7 +203,7 @@ export function SubEntityAttendanceBadge({
           {dateRange}
         </span>
       )}
-      {currentCode === "required_attendance" ? (
+      {!canEdit ? null : currentCode === "required_attendance" ? (
         <button
           onClick={openHolidayDialog}
           disabled={loading}

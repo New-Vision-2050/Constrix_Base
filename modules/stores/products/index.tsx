@@ -18,6 +18,7 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { EditIcon, Trash2 } from "lucide-react";
 import DeleteButton from "@/components/shared/delete-button";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const PRODUCTS_QUERY_KEY = "stores-products";
 
@@ -25,6 +26,9 @@ const PRODUCTS_QUERY_KEY = "stores-products";
 const ProductsTableLayout = HeadlessTableLayout<ProductRow>("spr");
 
 function ProductsTable() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.product.update);
+  const canDelete = can(PERMISSIONS.ecommerce.product.delete);
   const router = useRouter();
   const t = useTranslations();
   const queryClient = useQueryClient();
@@ -72,37 +76,45 @@ function ProductsTable() {
 
   // Define columns
   const columns = [
-    ...getProductsColumns(t),
-    {
-      key: "actions",
-      name: t("product.tableActions"),
-      sortable: false,
-      render: (row: ProductRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("product.tableActions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              handleEditProduct(row.id);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("product.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingAddressId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("product.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...getProductsColumns(t, can),
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("product.tableActions"),
+            sortable: false,
+            render: (row: ProductRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("product.tableActions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      handleEditProduct(row.id);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("product.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingAddressId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("product.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)

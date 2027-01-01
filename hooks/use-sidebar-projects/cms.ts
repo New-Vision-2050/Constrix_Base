@@ -147,10 +147,11 @@ export function getCmsProject({
         isActive: pageName === ROUTER.CMS.COMMUNICATION_SETTINGS,
         show:
           !isCentralCompany &&
-          can([
-            PERMISSIONS.CMS.aboutSetting.update,
-            PERMISSIONS.CMS.aboutSetting.view,
-          ]),
+          can(
+            Object.values(PERMISSIONS.CMS.communicationSettings).flatMap((p) =>
+              Object.values(p),
+            ),
+          ),
       },
       {
         name: t("Sidebar.CMS.AboutUsPage"),
@@ -171,7 +172,10 @@ export function getCmsProject({
         isActive: pageName === ROUTER.CMS.OUR_SERVICES,
         show:
           !isCentralCompany &&
-          can([PERMISSIONS.CMS.services.list, PERMISSIONS.CMS.services.update]),
+          can([
+            PERMISSIONS.CMS.ourServices.view,
+            PERMISSIONS.CMS.ourServices.update,
+          ]),
       },
       {
         name: t("Sidebar.CMS.TermsConditions"),

@@ -1,9 +1,10 @@
+"use client";
 import { CountriesLanguagesTabs } from "../constants/Tabs";
 import HorizontalTabs from "@/components/shared/HorizontalTabs";
+import usePermittedTabs from "@/lib/permissions/client/usePermittedTabs";
 
 export default function CountriesAndLanguagesSettingsTab() {
-  // declare and define component state and variables
-  // declare and define component helper methods
-  // return component ui.
-  return <HorizontalTabs list={CountriesLanguagesTabs} />;
+  const tabs = usePermittedTabs(CountriesLanguagesTabs);
+
+  return <HorizontalTabs list={tabs} />;
 }

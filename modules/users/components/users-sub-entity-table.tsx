@@ -36,6 +36,8 @@ import ClientCompaniesTable from "./client-companies-table";
 import BrokerCompaniesTable from "./broker-companies-table";
 import { ModelsTypes } from "./users-sub-entity-form/constants/ModelsTypes";
 import { UsersRole } from "@/constants/users-role.enum";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { NotAuthorized } from "@/components/shared/NotAuthorized";
 
 type PropsT = {
   programName: `SuperEntitySlug`;
@@ -131,9 +133,13 @@ const UsersSubEntityTable = ({
   };
 
   const usersConfig = UsersConfigV2({
-    canDelete: true,
+    canDelete: can(entityPermissions.delete),
     canEdit: can(entityPermissions.update),
     canView: can(entityPermissions.view),
+    canActivate: can([
+      entityPermissions.activate,
+      PERMISSIONS.subEntity.update,
+    ]),
     registrationFormSlug,
     isShareClient,
     isShareBroker,
@@ -199,7 +205,7 @@ const UsersSubEntityTable = ({
   };
 
   if (!can(entityPermissions.list)) {
-    return null;
+    return <NotAuthorized />;
   }
 
   // Don't render table until data is loaded

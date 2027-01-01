@@ -288,9 +288,6 @@ export default function StaffTab() {
     loading: isLoadingEmployeesResolved,
     searchable: true,
     filtered: debouncedSearch.length > 0,
-    onExport: async () => {
-      // TODO: implement export
-    },
   });
 
   if (!engagement && !projectId) {

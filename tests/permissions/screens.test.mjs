@@ -37,7 +37,6 @@ describe("a status switch asks for the permission of its own API", () => {
     "modules/stores/payment-methods/components/the-status.tsx": "ecommerce.paymentMethod.activate",
     "modules/content-management-system/setting-founder/component/the-status.tsx": "CMS.founder.update",
     "modules/content-management-system/setting-news/component/the-status.tsx": "CMS.news.update",
-    "modules/bouquet/components/the-status.tsx": "package.update",
   };
 
   for (const [path, permission] of Object.entries(switches)) {

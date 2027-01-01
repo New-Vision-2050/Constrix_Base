@@ -11,6 +11,9 @@ import {
 import ChangeLogo from "../change-logo";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { cn } from "@/lib/utils";
 
 const CompanyLogo = ({
   companyId,
@@ -23,12 +26,17 @@ const CompanyLogo = ({
   isPending: boolean;
 }) => {
   const [isOpen, handleOpen, handleClose] = useModal();
+  const { can } = usePermissions();
+  const canChangeLogo = can(PERMISSIONS.companyProfile.officialData.update);
 
   return (
     <>
       <div
-        onClick={handleOpen}
-        className="w-[180px] shrink-0 h-[100px] text-background rounded-md text-center flex flex-col items-center justify-center cursor-pointer overflow-hidden self-start"
+        onClick={canChangeLogo ? handleOpen : undefined}
+        className={cn(
+          "w-[180px] shrink-0 h-[100px] text-background rounded-md text-center flex flex-col items-center justify-center overflow-hidden self-start",
+          canChangeLogo && "cursor-pointer",
+        )}
       >
         {isPending ? (
           <Skeleton className="w-full h-full" />
@@ -43,7 +51,7 @@ const CompanyLogo = ({
                 className="object-contain w-full h-full"
               />
             ) : (
-              <div className="w-full h-full bg-foreground flex flex-col items-center justify-center cursor-pointer">
+              <div className="w-full h-full bg-foreground flex flex-col items-center justify-center">
                 <Camera className="w-6 h-6 text-background mb-2" />
                 <span className="text-sm leading-tight">لا يلزم تحميل</span>
                 <span className="text-sm leading-tight">لوجو الشركة</span>

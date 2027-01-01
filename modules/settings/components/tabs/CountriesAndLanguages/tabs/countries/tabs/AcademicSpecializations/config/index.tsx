@@ -3,8 +3,12 @@
 import { baseURL } from "@/config/axios-config";
 import { academicSpecializationFormEditConfig } from "../components/form/editConfig";
 import Execution from "@/app/[locale]/(main)/companies/cells/execution";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export const AcademicSpecializationsTableConfig = () => {
+  const { can } = usePermissions();
+
   return {
     url: `${baseURL}/academic_specializations`,
     tableId: "academic-specializations-table",
@@ -24,8 +28,8 @@ export const AcademicSpecializationsTableConfig = () => {
             formConfig={academicSpecializationFormEditConfig}
             tableName="academic-specializations-table"
             buttonLabel="الإجراءات"
-            showEdit
-            showDelete
+            showEdit={can(PERMISSIONS.academicData.update)}
+            showDelete={can(PERMISSIONS.academicData.delete)}
           />
         ),
       },
@@ -39,6 +43,8 @@ export const AcademicSpecializationsTableConfig = () => {
     enablePagination: true,
     defaultItemsPerPage: 5,
     enableSearch: true,
+    // No export endpoint for this list
+    enableExport: false,
     enableColumnSearch: true,
     searchFields: ["name"],
     searchParamName: "q",

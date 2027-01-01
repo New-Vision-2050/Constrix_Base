@@ -364,6 +364,7 @@ const DocumentsHeader: React.FC<DocumentsHeaderProps> = ({
                 setOpenShareDialog(true);
               }}
               disabled={
+                !can(PERMISSIONS.library.file.share) ||
                 selectedDocs?.length == 0 ||
                 selectedDocs?.filter((doc) => !doc.is_file).length > 0
               }
@@ -415,7 +416,11 @@ const DocumentsHeader: React.FC<DocumentsHeaderProps> = ({
               disabled={
                 selectedDocs?.length != 1 ||
                 !Boolean(selectedDocs?.[0]?.can_delete) ||
-                !can(PERMISSIONS.library.file.delete) ||
+                !can(
+                  isDirectory
+                    ? PERMISSIONS.library.folder.delete
+                    : PERMISSIONS.library.file.delete,
+                ) ||
                 !allowProjectArchiveAction(
                   projectId,
                   projectArchiveGates,

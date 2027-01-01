@@ -4,6 +4,8 @@ import { Loader2 } from 'lucide-react'
 import useEmployeesTreeData from '@/modules/organizational-structure/hooks/useEmployeesTreeData'
 import { OrgChartNode } from '@/types/organization'
 import { useTranslations } from 'next-intl'
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 type PropsT = {
   branchId: string | number;
@@ -12,6 +14,7 @@ type PropsT = {
 const BranchEmployeesOrganizationStructure = (props: PropsT) => {
   const { branchId } = props;
   const t = useTranslations("CompanyStructure.CompanyOrganizationalStructure");
+  const { can } = usePermissions();
   const { data: employeesData, isLoading, error } = useEmployeesTreeData(branchId)
 
   return (
@@ -26,7 +29,7 @@ const BranchEmployeesOrganizationStructure = (props: PropsT) => {
         {!isLoading && !error && employeesData && (
           <div className="overflow-hidden">
             {/*<OrganizationChart data={orgData[0] as OrgChartNode} reOrganize={{concatKey: 'type', concatValue: 'branch'}} />*/}
-            <OrganizationChart listView={false} data={employeesData[0] as OrgChartNode} isEmployees reOrganize={{concatKey: 'type', concatValue: 'employee'}} />
+            <OrganizationChart listView={false} canExport={can(PERMISSIONS.organization.users.export)} data={employeesData[0] as OrgChartNode} isEmployees reOrganize={{concatKey: 'type', concatValue: 'employee'}} />
           </div>
         )}
     </main>

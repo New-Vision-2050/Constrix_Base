@@ -13,12 +13,16 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { EditIcon, Trash2 } from "lucide-react";
 import { FeaturedDealRow, getFeaturedDealColumns } from "./columns";
 import { FeatureDealsApi } from "@/services/api/ecommerce/feature-deals";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const FEATURED_DEAL_QUERY_KEY = "featured-deal-list";
 
 const FeaturedDealTableLayout = HeadlessTableLayout<FeaturedDealRow>("sfd");
 
 function FeaturedDealView() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.featureDeal.update);
+  const canDelete = can(PERMISSIONS.ecommerce.featureDeal.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
 
@@ -67,32 +71,40 @@ function FeaturedDealView() {
 
   const columns = [
     ...getFeaturedDealColumns(t),
-    {
-      key: "actions",
-      name: t("labels.actions"),
-      sortable: false,
-      render: (row: FeaturedDealRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("labels.actions")}</Button>
-          )}
-        >
-          <MenuItem onClick={() => setEditingDealId(row.id)}>
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingDealId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("labels.actions"),
+            sortable: false,
+            render: (row: FeaturedDealRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("labels.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem onClick={() => setEditingDealId(row.id)}>
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingDealId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const state = FeaturedDealTableLayout.useTableState({

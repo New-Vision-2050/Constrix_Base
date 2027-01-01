@@ -484,7 +484,7 @@ export default function StepCard({
   dragHandle,
 }: StepCardProps) {
   const { t, tStepCard: ts, tc } = useProceduresSettingsTranslations();
-  const { projectId } = useProceduresSettings();
+  const { projectId, canManage = false } = useProceduresSettings();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(!serverStep);
@@ -1040,57 +1040,28 @@ export default function StepCard({
           </Typography>
         </Box>
         {/* Left side - Edit & Delete controls (NO BUTTONS) */}
-        <Box
-          sx={{ display: "flex", gap: 1 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {!isEditing ? (
-            <Box
-              sx={{
-                display: "flex",
-                gap: 1,
-
-                justifyContent: "flex-end",
-              }}
-            >
+        {canManage && (
+          <Box
+            sx={{ display: "flex", gap: 1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {!isEditing ? (
               <Box
-                component="span"
-                role="button"
-                tabIndex={0}
-                aria-disabled={isEditing}
-                onClick={async (e) => {
-                  if (isEditing) return;
-                  e.stopPropagation();
-                  if (serverStep) {
-                    try {
-                      const res = await ProcedureSettingsApi.getStep(
-                        procedureSettingId,
-                        serverStep.id,
-                      );
-                      const stepData = res?.data?.payload || res?.data || res;
-                      // Map API response to form fields
-                      const mappedData: ProcedureStep = {
-                        ...stepData,
-                        action_taker_user_ids:
-                          stepData.action_takers?.map(
-                            (at: { user: { id: string } }) => at.user.id,
-                          ) || [],
-                        concerned_management_hierarchy_ids:
-                          stepData.concerned_users?.map(
-                            (cu: { user: { id: string } }) => cu.user.id,
-                          ) || [],
-                      };
-                      reset(getDefaultValues(mappedData));
-                    } catch {
-                      // fallback: continue with existing data
-                    }
-                  }
-                  setIsEditing(true);
-                  setIsExpanded(true);
+                sx={{
+                  display: "flex",
+                  gap: 1,
+
+                  justifyContent: "flex-end",
                 }}
-                onKeyDown={async (e) => {
-                  if ((e.key === "Enter" || e.key === " ") && !isEditing) {
-                    e.preventDefault();
+              >
+                <Box
+                  component="span"
+                  role="button"
+                  tabIndex={0}
+                  aria-disabled={isEditing}
+                  onClick={async (e) => {
+                    if (isEditing) return;
+                    e.stopPropagation();
                     if (serverStep) {
                       try {
                         const res = await ProcedureSettingsApi.getStep(
@@ -1111,10 +1082,186 @@ export default function StepCard({
                             ) || [],
                         };
                         reset(getDefaultValues(mappedData));
-                      } catch {}
+                      } catch {
+                        // fallback: continue with existing data
+                      }
                     }
                     setIsEditing(true);
                     setIsExpanded(true);
+                  }}
+                  onKeyDown={async (e) => {
+                    if ((e.key === "Enter" || e.key === " ") && !isEditing) {
+                      e.preventDefault();
+                      if (serverStep) {
+                        try {
+                          const res = await ProcedureSettingsApi.getStep(
+                            procedureSettingId,
+                            serverStep.id,
+                          );
+                          const stepData = res?.data?.payload || res?.data || res;
+                          // Map API response to form fields
+                          const mappedData: ProcedureStep = {
+                            ...stepData,
+                            action_taker_user_ids:
+                              stepData.action_takers?.map(
+                                (at: { user: { id: string } }) => at.user.id,
+                              ) || [],
+                            concerned_management_hierarchy_ids:
+                              stepData.concerned_users?.map(
+                                (cu: { user: { id: string } }) => cu.user.id,
+                              ) || [],
+                          };
+                          reset(getDefaultValues(mappedData));
+                        } catch {}
+                      }
+                      setIsEditing(true);
+                      setIsExpanded(true);
+                    }
+                  }}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    px: 1.5,
+                    py: 0.5,
+                    borderRadius: 1,
+                    border: 1,
+                    borderColor: "divider",
+                    color: "text.primary",
+                    fontSize: "0.875rem",
+                    fontWeight: 500,
+                    cursor: isEditing ? "not-allowed" : "pointer",
+                    opacity: isEditing ? 0.5 : 1,
+                    userSelect: "none",
+                    outline: "none",
+                    transition: "background 0.2s, border-color 0.2s",
+                    "&:hover, &:focus-visible": {
+                      borderColor: "primary.main",
+                      bgcolor: "action.hover",
+                    },
+                  }}
+                >
+                  <Edit fontSize="small" />
+                  {t("actions.edit")}
+                </Box>
+              </Box>
+            ) : (
+              <>
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 1,
+
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <Box
+                    component="span"
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isSaving) handleSubmit(onSubmit)();
+                    }}
+                    onKeyDown={(e) => {
+                      if ((e.key === "Enter" || e.key === " ") && !isSaving) {
+                        e.preventDefault();
+                        handleSubmit(onSubmit)();
+                      }
+                    }}
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.5,
+                      px: 1.5,
+                      py: 0.5,
+                      borderRadius: 1,
+                      bgcolor: "primary.main",
+                      color: "primary.contrastText",
+                      fontSize: "0.875rem",
+                      fontWeight: 500,
+                      cursor: isSaving ? "not-allowed" : "pointer",
+                      opacity: isSaving ? 0.5 : 1,
+                      userSelect: "none",
+                      outline: "none",
+                      transition: "background 0.2s",
+                      "&:hover, &:focus-visible": {
+                        bgcolor: "primary.dark",
+                      },
+                    }}
+                  >
+                    {t("actions.save")}
+                  </Box>
+                  {/* Only show Cancel if editing an existing step */}
+                  {serverStep && (
+                    <Box
+                      component="span"
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isSaving) {
+                          syncFromServer();
+                          setIsEditing(false);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if ((e.key === "Enter" || e.key === " ") && !isSaving) {
+                          e.preventDefault();
+                          syncFromServer();
+                          setIsEditing(false);
+                        }
+                      }}
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        px: 1.5,
+                        py: 0.5,
+                        borderRadius: 1,
+                        border: 1,
+                        borderColor: "divider",
+                        color: "text.primary",
+                        fontSize: "0.875rem",
+                        fontWeight: 500,
+                        cursor: isSaving ? "not-allowed" : "pointer",
+                        opacity: isSaving ? 0.5 : 1,
+                        userSelect: "none",
+                        outline: "none",
+                        transition: "background 0.2s, border-color 0.2s",
+                        "&:hover, &:focus-visible": {
+                          borderColor: "primary.main",
+                          bgcolor: "action.hover",
+                        },
+                      }}
+                    >
+                      {t("actions.cancel")}
+                    </Box>
+                  )}
+                </Box>
+              </>
+            )}
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1,
+
+                justifyContent: "flex-end",
+              }}
+            >
+              <Box
+                component="span"
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
+                  if (isSaving) return;
+                  e.stopPropagation();
+                  onDelete();
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !isSaving) {
+                    e.preventDefault();
+                    onDelete();
                   }
                 }}
                 sx={{
@@ -1125,171 +1272,26 @@ export default function StepCard({
                   py: 0.5,
                   borderRadius: 1,
                   border: 1,
-                  borderColor: "divider",
-                  color: "text.primary",
+                  borderColor: "error.main",
+                  color: "error.main",
                   fontSize: "0.875rem",
                   fontWeight: 500,
-                  cursor: isEditing ? "not-allowed" : "pointer",
-                  opacity: isEditing ? 0.5 : 1,
+                  cursor: isSaving ? "not-allowed" : "pointer",
+                  opacity: isSaving ? 0.5 : 1,
                   userSelect: "none",
                   outline: "none",
                   transition: "background 0.2s, border-color 0.2s",
                   "&:hover, &:focus-visible": {
-                    borderColor: "primary.main",
-                    bgcolor: "action.hover",
+                    bgcolor: "error.lighter",
                   },
                 }}
               >
-                <Edit fontSize="small" />
-                {t("actions.edit")}
+                <Delete fontSize="small" />
+                {t("actions.delete")}
               </Box>
-            </Box>
-          ) : (
-            <>
-              <Box
-                sx={{
-                  display: "flex",
-                  gap: 1,
-
-                  justifyContent: "flex-end",
-                }}
-              >
-                <Box
-                  component="span"
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!isSaving) handleSubmit(onSubmit)();
-                  }}
-                  onKeyDown={(e) => {
-                    if ((e.key === "Enter" || e.key === " ") && !isSaving) {
-                      e.preventDefault();
-                      handleSubmit(onSubmit)();
-                    }
-                  }}
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.5,
-                    px: 1.5,
-                    py: 0.5,
-                    borderRadius: 1,
-                    bgcolor: "primary.main",
-                    color: "primary.contrastText",
-                    fontSize: "0.875rem",
-                    fontWeight: 500,
-                    cursor: isSaving ? "not-allowed" : "pointer",
-                    opacity: isSaving ? 0.5 : 1,
-                    userSelect: "none",
-                    outline: "none",
-                    transition: "background 0.2s",
-                    "&:hover, &:focus-visible": {
-                      bgcolor: "primary.dark",
-                    },
-                  }}
-                >
-                  {t("actions.save")}
-                </Box>
-                {/* Only show Cancel if editing an existing step */}
-                {serverStep && (
-                  <Box
-                    component="span"
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!isSaving) {
-                        syncFromServer();
-                        setIsEditing(false);
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if ((e.key === "Enter" || e.key === " ") && !isSaving) {
-                        e.preventDefault();
-                        syncFromServer();
-                        setIsEditing(false);
-                      }
-                    }}
-                    sx={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                      px: 1.5,
-                      py: 0.5,
-                      borderRadius: 1,
-                      border: 1,
-                      borderColor: "divider",
-                      color: "text.primary",
-                      fontSize: "0.875rem",
-                      fontWeight: 500,
-                      cursor: isSaving ? "not-allowed" : "pointer",
-                      opacity: isSaving ? 0.5 : 1,
-                      userSelect: "none",
-                      outline: "none",
-                      transition: "background 0.2s, border-color 0.2s",
-                      "&:hover, &:focus-visible": {
-                        borderColor: "primary.main",
-                        bgcolor: "action.hover",
-                      },
-                    }}
-                  >
-                    {t("actions.cancel")}
-                  </Box>
-                )}
-              </Box>
-            </>
-          )}
-          <Box
-            sx={{
-              display: "flex",
-              gap: 1,
-
-              justifyContent: "flex-end",
-            }}
-          >
-            <Box
-              component="span"
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                if (isSaving) return;
-                e.stopPropagation();
-                onDelete();
-              }}
-              onKeyDown={(e) => {
-                if ((e.key === "Enter" || e.key === " ") && !isSaving) {
-                  e.preventDefault();
-                  onDelete();
-                }
-              }}
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 0.5,
-                px: 1.5,
-                py: 0.5,
-                borderRadius: 1,
-                border: 1,
-                borderColor: "error.main",
-                color: "error.main",
-                fontSize: "0.875rem",
-                fontWeight: 500,
-                cursor: isSaving ? "not-allowed" : "pointer",
-                opacity: isSaving ? 0.5 : 1,
-                userSelect: "none",
-                outline: "none",
-                transition: "background 0.2s, border-color 0.2s",
-                "&:hover, &:focus-visible": {
-                  bgcolor: "error.lighter",
-                },
-              }}
-            >
-              <Delete fontSize="small" />
-              {t("actions.delete")}
             </Box>
           </Box>
-        </Box>
+        )}
       </AccordionSummary>
 
       <AccordionDetails sx={{ p: 2.5 }}>

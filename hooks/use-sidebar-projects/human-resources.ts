@@ -14,6 +14,7 @@ import { SUPER_ENTITY_SLUG } from "@/constants/super-entity-slug";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
 import { Project } from "@/types/sidebar-menu";
 import { SidebarProjectProps } from "./types";
+import { HR_SETTINGS_PERMISSIONS } from "@/modules/hr-settings/config/permissions";
 
 /** Exact or nested match for sidebar selection (same idea as CRM / work-panel). */
 function matchesRoute(fullPath: string, route: string) {
@@ -121,11 +122,7 @@ export function getHumanResourcesProject({
           !matchesRoute(fullPath, ROUTER.HR_REPORTS_ADVANCE_REQUESTS),
         show:
           !isCentralCompany &&
-          can([
-            PERMISSIONS.humanResources.charts.view,
-            PERMISSIONS.humanResources.procedures.view,
-            PERMISSIONS.humanResources.services.view,
-          ]),
+          can([PERMISSIONS.hrReports.report.list]),
       },
       {
         name: t("Sidebar.TaskRequestsReport"),
@@ -134,11 +131,7 @@ export function getHumanResourcesProject({
         isActive: matchesRoute(fullPath, ROUTER.HR_REPORTS_EMPLOYEE_TASKS),
         show:
           !isCentralCompany &&
-          can([
-            PERMISSIONS.humanResources.charts.view,
-            PERMISSIONS.humanResources.procedures.view,
-            PERMISSIONS.humanResources.services.view,
-          ]),
+          can([PERMISSIONS.employeeTask.report.view]),
       },
       {
         name: t("Sidebar.LeaveRequestsReport"),
@@ -163,7 +156,7 @@ export function getHumanResourcesProject({
         url: ROUTER.HR_SETTINGS,
         icon: SettingsIcon,
         isActive: matchesRoute(fullPath, ROUTER.HR_SETTINGS),
-        show: !isCentralCompany && can([PERMISSIONS.attendance.settings.view]),
+        show: !isCentralCompany && can(HR_SETTINGS_PERMISSIONS),
       },
     ],
   };

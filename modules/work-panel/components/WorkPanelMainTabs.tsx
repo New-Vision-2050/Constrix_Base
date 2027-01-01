@@ -13,7 +13,10 @@ export default function WorkPanelMainTabs() {
   const { can } = usePermissions();
 
   const tabs = useMemo(
-    () => GetWorkPanelMainTabs(t).filter((tab) => can(tab.permission)),
+    () =>
+      GetWorkPanelMainTabs(t)
+        .filter((tab) => can(tab.permission))
+        .map(({ permission: _permission, ...tab }) => tab),
     [t, can],
   );
 

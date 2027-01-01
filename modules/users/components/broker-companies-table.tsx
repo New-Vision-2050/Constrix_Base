@@ -22,6 +22,8 @@ const BrokerCompaniesTable = ({ sub_entity_id, registration_form_id }: PropsT) =
     ...companiesConfig,
     url: `${baseURL}/companies/brokers`,
     tableId: TABLE_ID,
+    // No export endpoint for this list
+    enableExport: false,
   };
 
   return (

@@ -111,7 +111,12 @@ export function getEcommerceProject({
         icon: UserIcon,
         isActive: pageName === ROUTER.pagesSettings,
         show:
-          !isCentralCompany && can(Object.values(PERMISSIONS.ecommerce.banner)),
+          !isCentralCompany &&
+          can([
+            ...Object.values(PERMISSIONS.ecommerce.banner),
+            PERMISSIONS.ecommerce.feature.list,
+            PERMISSIONS.ecommerce.storeBranch.list,
+          ]),
       },
       {
         name: t("Sidebar.Terms"),
@@ -128,7 +133,10 @@ export function getEcommerceProject({
         isActive: pageName === ROUTER.SocialMedia,
         show:
           !isCentralCompany &&
-          can(Object.values(PERMISSIONS.ecommerce.socialMedia)),
+          can([
+            PERMISSIONS.ecommerce.socialMedia.list,
+            PERMISSIONS.ecommerce.socialMedia.view,
+          ]),
       },
       {
         name: t("Sidebar.PaymentMethods"),

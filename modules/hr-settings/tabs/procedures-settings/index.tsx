@@ -1,7 +1,17 @@
+"use client";
+
 import ProceduresSettingsView from "./ProceduresSettingsView";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function ProceduresSettings() {
-  return <ProceduresSettingsView />;
+  const { can } = usePermissions();
+
+  return (
+    <ProceduresSettingsView
+      canManage={can(PERMISSIONS.procedureSettings.hr.update)}
+    />
+  );
 }
 
 export { ProceduresSettingsView };

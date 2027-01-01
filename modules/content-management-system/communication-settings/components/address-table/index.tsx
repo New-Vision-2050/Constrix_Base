@@ -14,9 +14,9 @@ import DeleteConfirmationDialog from "@/components/shared/DeleteConfirmationDial
 import CustomMenu from "@/components/headless/custom-menu";
 import { baseURL } from "@/config/axios-config";
 import { EditIcon, Trash2 } from "lucide-react";
-import { downloadFromResponse } from "@/utils/downloadFromResponse";
 import withPermissions from "@/lib/permissions/client/withPermissions";
 import Can from "@/lib/permissions/client/Can";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const ADDRESSES_QUERY_KEY = "communication-settings-addresses";
 
@@ -26,6 +26,9 @@ const AddressTableLayout = HeadlessTableLayout<Address>("csad");
 function AddressTable() {
   const t = useTranslations("content-management-system.communicationSetting");
   const queryClient = useQueryClient();
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.CMS.communicationSettings.addresses.update);
+  const canDelete = can(PERMISSIONS.CMS.communicationSettings.addresses.delete);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingAddressId, setEditingAddressId] = useState<
     string | undefined
@@ -80,37 +83,46 @@ function AddressTable() {
   // Define columns
   const columns = [
     ...getAddressColumns(t),
-    {
-      key: "actions",
-      name: t("table.actions"),
-      sortable: false,
-      render: (row: Address) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("table.actions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              setEditingAddressId(row.id);
-              setEditDialogOpen(true);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("table.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingAddressId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("table.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("table.actions"),
+            sortable: false,
+            render: (row: Address) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("table.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      setEditingAddressId(row.id);
+                      setEditDialogOpen(true);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("table.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingAddressId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("table.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
+
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)
@@ -126,9 +138,6 @@ function AddressTable() {
     error: tableLoadError,
     onRetry: () => refetch(),
     searchable: true,
-    onExport: async () => {
-      downloadFromResponse(await CommunicationSettingsAddressesApi.export());
-    },
   });
 
   return (
