@@ -57,7 +57,7 @@ const ChartNode: React.FC<ChartNodeProps> = ({
           <h3 className="font-semibold text-lg my-1 flex gap-2 align-middle items-center p-2.5">
             <DepartmentIcon className={"text-primary"} /> {node.name}
           </h3>
-          {DropDownMenu && (
+          {DropDownMenu && DropDownMenu(node).length > 0 && (
             <DropdownButton
               triggerButton={<EllipsisVertical />}
               items={DropDownMenu(node)}

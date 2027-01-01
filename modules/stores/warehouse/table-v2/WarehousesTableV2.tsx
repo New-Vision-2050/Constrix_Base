@@ -141,9 +141,11 @@ export function WarehousesTableV2() {
     searchable: true,
     filtered: searchQuery !== "",
     selectable: true,
-    onExport: async () => {
-      downloadFromResponse(await WarehousesApi.export());
-    },
+    onExport: can(PERMISSIONS.ecommerce.warehouse.export)
+      ? async () => {
+          downloadFromResponse(await WarehousesApi.export());
+        }
+      : undefined,
   });
 
   return (

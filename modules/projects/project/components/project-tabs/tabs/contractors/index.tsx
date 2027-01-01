@@ -27,6 +27,8 @@ import {
 } from "@/modules/projects/project/query/useProjectContractors";
 import AddContractorDialog from "./add-contractor/AddContractorDialog";
 import type { ContractorRow } from "./types";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
 const SEARCH_DEBOUNCE_MS = 400;
 
@@ -34,19 +36,22 @@ function contractorStatusColor(status: ContractorRow["status"]): string {
   return status === "active" ? "success.main" : "text.secondary";
 }
 
-const ContractorsTableLayout = HeadlessTableLayout<ContractorRow>("contractors");
+const ContractorsTableLayout =
+  HeadlessTableLayout<ContractorRow>("contractors");
 
 export default function ContractorsTab() {
   const { projectId } = useProject();
+  const { canCreate, canUpdate, canDelete } = useProjectSectionAccess(
+    PROJECT_SECTIONS.contractor,
+  );
   const queryClient = useQueryClient();
   const t = useTranslations("project.contractorsTab");
   const tTable = useTranslations("project.contractorsTab.table");
   const tStatus = useTranslations("project.contractorsTab.status");
   const tCommon = useTranslations("common");
   const [addDialogOpen, setAddDialogOpen] = useState(false);
-  const [contractorToEdit, setContractorToEdit] = useState<ContractorRow | null>(
-    null,
-  );
+  const [contractorToEdit, setContractorToEdit] =
+    useState<ContractorRow | null>(null);
   const [contractorToDelete, setContractorToDelete] =
     useState<ContractorRow | null>(null);
 
@@ -54,7 +59,10 @@ export default function ContractorsTab() {
     initialPage: 1,
     initialLimit: 10,
   });
-  const debouncedSearch = useDebouncedValue(params.search.trim(), SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedValue(
+    params.search.trim(),
+    SEARCH_DEBOUNCE_MS,
+  );
   const emptyDash = t("emptyDash");
 
   const contractorsQuery = useProjectContractors(projectId, {
@@ -182,47 +190,62 @@ export default function ContractorsTab() {
           </Typography>
         ),
       },
-      {
-        key: "actions",
-        name: tTable("actions"),
-        sortable: false,
-        render: (row: ContractorRow) => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                onClick={onClick}
-              >
-                {tTable("action")}
-              </Button>
-            )}
-          >
-            <MenuItem
-              onClick={() => {
-                setContractorToEdit(row);
-              }}
-            >
-              <EditIcon className="w-4 h-4 me-2" />
-              {tTable("edit")}
-            </MenuItem>
-            <MenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setContractorToDelete(row);
-              }}
-              disabled={deleteMutation.isPending}
-              sx={{ color: "error.main" }}
-            >
-              <Trash2 className="w-4 h-4 me-2" />
-              {tTable("delete")}
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canUpdate || canDelete
+        ? [
+            {
+              key: "actions",
+              name: tTable("actions"),
+              sortable: false,
+              render: (row: ContractorRow) => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={onClick}
+                    >
+                      {tTable("action")}
+                    </Button>
+                  )}
+                >
+                  {canUpdate && (
+                    <MenuItem
+                      onClick={() => {
+                        setContractorToEdit(row);
+                      }}
+                    >
+                      <EditIcon className="w-4 h-4 me-2" />
+                      {tTable("edit")}
+                    </MenuItem>
+                  )}
+                  {canDelete && (
+                    <MenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setContractorToDelete(row);
+                      }}
+                      disabled={deleteMutation.isPending}
+                      sx={{ color: "error.main" }}
+                    >
+                      <Trash2 className="w-4 h-4 me-2" />
+                      {tTable("delete")}
+                    </MenuItem>
+                  )}
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
     ],
-    [tTable, tStatus, emptyDash, deleteMutation.isPending],
+    [
+      tTable,
+      tStatus,
+      emptyDash,
+      deleteMutation.isPending,
+      canUpdate,
+      canDelete,
+    ],
   );
 
   const state = ContractorsTableLayout.useTableState({
@@ -236,9 +259,6 @@ export default function ContractorsTab() {
     loading: contractorsQuery.isLoading,
     searchable: true,
     filtered: debouncedSearch.length > 0,
-    onExport: async () => {
-      // TODO: export when API is available
-    },
   });
 
   if (!projectId) {
@@ -266,9 +286,14 @@ export default function ContractorsTab() {
               ) : undefined
             }
             customActions={
-              <Button variant="contained" onClick={() => setAddDialogOpen(true)}>
-                {t("addContractor")}
-              </Button>
+              canCreate ? (
+                <Button
+                  variant="contained"
+                  onClick={() => setAddDialogOpen(true)}
+                >
+                  {t("addContractor")}
+                </Button>
+              ) : undefined
             }
           />
         }

@@ -13,12 +13,18 @@ export default function HomeStore() {
         <div className="max-w-[1400px] mx-auto space-y-6">
           {/* Statistics and Chart Section */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <StatisticsChart />
-            <StoresStatistics />
+            <Can check={[PERMISSIONS.ecommerce.dashboard.ordersChart]}>
+              <StatisticsChart />
+            </Can>
+            <Can check={[PERMISSIONS.ecommerce.dashboard.warehousesTable]}>
+              <StoresStatistics />
+            </Can>
           </div>
 
           {/* Requests Table */}
-          <RequestsTable />
+          <Can check={[PERMISSIONS.ecommerce.order.list]}>
+            <RequestsTable />
+          </Can>
         </div>
       </Can>
     </div>

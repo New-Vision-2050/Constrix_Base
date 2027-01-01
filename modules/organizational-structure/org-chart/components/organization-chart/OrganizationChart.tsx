@@ -19,6 +19,8 @@ import { printChart } from "./utils/printChart";
 interface OrganizationChartProps {
   data: OrgChartNode;
   listView?: boolean;
+  /** PDF, print and CSV. The screen decides, by its own export permission. */
+  canExport?: boolean;
   isEmployees?: boolean;
   onAddBtnClick?: (node: OrgChartNode) => void;
   onEditBtnClick?: (node: OrgChartNode) => void;
@@ -33,6 +35,7 @@ interface OrganizationChartProps {
 const OrganizationChart = ({
   data,
   listView = true,
+  canExport = false,
   onAddBtnClick,
   DropDownMenu,
   listModeDropDownMenu,
@@ -286,8 +289,10 @@ const OrganizationChart = ({
         viewMode={viewMode}
         listView={listView}
         onViewModeChange={handleViewModeChange}
-        onExportPDF={viewMode === "tree" ? handleExportPDF : undefined}
-        onPrint={viewMode === "tree" ? handlePrint : () => {}}
+        onExportPDF={
+          canExport && viewMode === "tree" ? handleExportPDF : undefined
+        }
+        onPrint={canExport && viewMode === "tree" ? handlePrint : undefined}
         isFullScreen={isFullScreen}
         onToggleFullScreen={toggleFullScreen}
         additionalActions={listViewAdditionalActions}
@@ -376,6 +381,7 @@ const OrganizationChart = ({
               DropDownMenu={listModeDropDownMenu || DropDownMenu}
               selectedNodeId={selectedNode?.id || null}
               additionalActions={listViewAdditionalActions}
+              canExport={canExport}
             />
           </div>
         )

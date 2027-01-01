@@ -13,12 +13,16 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { EditIcon, Trash2 } from "lucide-react";
 import { DealOfDayRow, getDealOfDayColumns } from "./columns";
 import { DealDaysApi } from "@/services/api/ecommerce/deal-days";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const DEAL_OF_DAY_QUERY_KEY = "deal-of-day-list";
 
 const DealOfDayTableLayout = HeadlessTableLayout<DealOfDayRow>("sdd");
 
 function DealOfDayView() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.dealDay.update);
+  const canDelete = can(PERMISSIONS.ecommerce.dealDay.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
 
@@ -62,32 +66,40 @@ function DealOfDayView() {
 
   const columns = [
     ...getDealOfDayColumns(t),
-    {
-      key: "actions",
-      name: t("labels.actions"),
-      sortable: false,
-      render: (row: DealOfDayRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("labels.actions")}</Button>
-          )}
-        >
-          <MenuItem onClick={() => setEditingDealId(row.id)}>
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingDealId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("labels.actions"),
+            sortable: false,
+            render: (row: DealOfDayRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("labels.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem onClick={() => setEditingDealId(row.id)}>
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingDealId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const state = DealOfDayTableLayout.useTableState({

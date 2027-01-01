@@ -25,6 +25,13 @@ export const AllProjectsApi = {
   list: (params?: ProjectParams) =>
     baseApi.get<ListProjectsResponse>("projects", { params }),
 
+  export: (params?: { name?: string; ids?: string[] }) =>
+    baseApi.post<Blob>(
+      "projects/export",
+      { format: "xlsx", ...params },
+      { responseType: "blob" },
+    ),
+
   show: (id: string | number) =>
     baseApi.get<ShowProjectResponse>(`projects/${id}`),
 

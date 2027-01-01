@@ -36,6 +36,8 @@ const LegalDataSection = ({
   id?: string;
 }) => {
   const { can } = usePermissions();
+  const canCreate = can(PERMISSIONS.companyProfile.legalData.create);
+  const canUpdate = can(PERMISSIONS.companyProfile.legalData.update);
   const t = useTranslations("companyProfileLegalDataForm");
   const { data, isPending, isSuccess, refetch } = useQuery({
     queryKey: ["company-legal-data", id, currentCompanyId],
@@ -99,24 +101,31 @@ const LegalDataSection = ({
               handleEditClick={handleEditClick}
               settingsBtn={{
                 items: [
-                  {
-                    title: t("myRequests"),
-                    onClick: handleOpenMyReq,
-                  },
-                  {
-                    title: t("requestLegalDataUpdate"),
-                    onClick: handleOpenReqForm,
-                  },
-                  {
-                    title: t("addLegalData"),
-                    onClick: () => {
-                      handleOpenAddLegalDataSheet();
-                    },
-                  },
+                  ...(canUpdate
+                    ? [
+                        {
+                          title: t("myRequests"),
+                          onClick: handleOpenMyReq,
+                        },
+                        {
+                          title: t("requestLegalDataUpdate"),
+                          onClick: handleOpenReqForm,
+                        },
+                      ]
+                    : []),
+                  ...(canCreate
+                    ? [
+                        {
+                          title: t("addLegalData"),
+                          onClick: () => {
+                            handleOpenAddLegalDataSheet();
+                          },
+                        },
+                      ]
+                    : []),
                 ],
-                disabledEdit: !can([
-                  PERMISSIONS.companyProfile.legalData.update,
-                ]),
+                showMenu: true,
+                disabledEdit: !canUpdate,
               }}
             />
           }

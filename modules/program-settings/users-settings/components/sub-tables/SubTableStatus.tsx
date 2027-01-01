@@ -5,6 +5,8 @@ import { Switch } from "@/modules/table/components/ui/switch";
 import { useToast } from "@/modules/table/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const SubTableStatus = ({
   id,
@@ -14,6 +16,7 @@ const SubTableStatus = ({
   theStatus: 0 | 1;
 }) => {
   const { toast } = useToast();
+  const { can } = usePermissions();
 
   const { mutate } = useMutation({
     mutationFn: async (is_active: boolean) => {
@@ -55,6 +58,7 @@ const SubTableStatus = ({
         id={`${id}-switcher`}
         checked={isActive}
         onCheckedChange={handleSwitch}
+        disabled={!can(PERMISSIONS.subEntity.activate)}
       />
     </div>
   );

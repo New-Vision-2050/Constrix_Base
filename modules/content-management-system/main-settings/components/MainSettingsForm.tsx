@@ -28,9 +28,12 @@ import {
 } from "../schema/main-settings-form.schema";
 import { CompanyDashboardHomepageSettingsApi } from "@/services/api/company-dashboard/homepage-settings";
 import { GetCurrentHomepageSettingsResponse } from "@/services/api/company-dashboard/homepage-settings/types/response";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function MainSettingsForm() {
   const t = useTranslations("content-management-system.mainSettings.form");
+  const { can } = usePermissions();
 
   // Homepage icons options with translations
   const HOMEPAGE_ICONS_OPTIONS = [
@@ -485,16 +488,18 @@ export default function MainSettingsForm() {
 
           {/* Save Button */}
           <div className="flex justify-end pt-4">
-            <Button
-              type="submit"
-              disabled={isSubmitting || isFetching}
-              className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white"
-            >
-              {(isSubmitting || isFetching) && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              {t("saveChanges") || "حفظ التعديل"}
-            </Button>
+            {can(PERMISSIONS.CMS.mainSettings.update) && (
+              <Button
+                type="submit"
+                disabled={isSubmitting || isFetching}
+                className="bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white"
+              >
+                {(isSubmitting || isFetching) && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                {t("saveChanges") || "حفظ التعديل"}
+              </Button>
+            )}
           </div>
         </form>
       </Form>

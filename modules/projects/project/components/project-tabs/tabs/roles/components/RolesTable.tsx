@@ -266,7 +266,6 @@ export default function RolesTable({
     onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: debouncedSearch.length > 0 || filterRoleName !== "" || filterStatus !== "",
-    onExport: async () => {},
   });
 
   const filterSx = {

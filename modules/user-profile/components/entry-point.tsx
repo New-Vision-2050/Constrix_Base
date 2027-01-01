@@ -13,6 +13,9 @@ import CalendarRangeIcon from "@/public/icons/calendar-range";
 import ProfileRoleSelector from "@/modules/client-profile/components/ProfileRoleSelector";
 import { useConnectionDataCxt } from "./tabs/user-contract/tabs/PersonalData/components/content-manager/connectionDataSection/context/ConnectionDataCxt";
 import { useFunctionalContractualCxt } from "./tabs/user-contract/tabs/FunctionalAndContractualData/context";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { useAuthStore } from "@/modules/auth/store/use-auth";
 
 
 
@@ -23,6 +26,12 @@ export default function UserProfileEntryPoint({ userId, companyId }: { userId: s
   const { user, isLoading, userPersonalData, handleUpdateImage, userId: profileUserId, tab1 } =
     useUserProfileCxt();
   const photoUserId = profileUserId ?? userId;
+  // Everyone may change their own photo; someone else's is part of their data.
+  const { can } = usePermissions();
+  const currentUserId = useAuthStore((state) => state.user?.id);
+  const canChangePhoto =
+    String(currentUserId) === String(photoUserId) ||
+    can(PERMISSIONS.profile.personalInfo.update);
   
   const { userContactData } = useConnectionDataCxt();
   const { userEmploymentContractData } =
@@ -70,7 +79,7 @@ export default function UserProfileEntryPoint({ userId, companyId }: { userId: s
               branch={user?.branch ?? ""}
               address={userContactData?.address ?? ""}
               date_appointment={user?.date_appointment}
-              setOpenUploadImgDialog={setOpenDialog}
+              setOpenUploadImgDialog={canChangePhoto ? setOpenDialog : undefined}
               actionSlot={<ProfileRoleSelector id={userPersonalData?.id ?? ''} userTypes={userPersonalData?.user_types ?? []} readonly={false} />}
             >
               <UploadProfileImageDialog

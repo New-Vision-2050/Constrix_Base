@@ -1,6 +1,5 @@
 import { baseURL } from "@/config/axios-config";
 import { LoginIdentifier } from "@/modules/settings/types/LoginIdentifier";
-import LoginIdentifierExecutionBtn from "./ExecutionBtn";
 import TableStatus from "./TableStatus";
 
 export const LoginIdentifierTableConfig = () => {
@@ -36,13 +35,6 @@ export const LoginIdentifierTableConfig = () => {
           />
         ),
       },
-      {
-        key: "id",
-        label: "الأجراء",
-        render: (_: unknown, row: LoginIdentifier) => (
-          <LoginIdentifierExecutionBtn id={row.id} />
-        ),
-      },
     ],
     allSearchedFields: [],
     defaultSortColumn: "id",
@@ -51,6 +43,8 @@ export const LoginIdentifierTableConfig = () => {
     enablePagination: true,
     defaultItemsPerPage: 5,
     enableSearch: true,
+    // No export endpoint for this list
+    enableExport: false,
     enableColumnSearch: true,
     searchFields: ["name"],
     searchParamName: "q",

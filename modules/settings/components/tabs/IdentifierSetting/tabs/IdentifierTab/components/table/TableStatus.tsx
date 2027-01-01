@@ -6,6 +6,8 @@ import { Label } from "@/modules/table/components/ui/label";
 import { Switch } from "@/modules/table/components/ui/switch";
 import { useTableInstance } from "@/modules/table/store/useTableStore";
 import { LoginIdentifier } from "@/modules/settings/types/LoginIdentifier";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 type PropsT = {
   identifier: LoginIdentifier;
@@ -15,6 +17,7 @@ type PropsT = {
 const TableStatus = (props: PropsT) => {
   const { url, identifier } = props;
   const t = useTranslations();
+  const { can } = usePermissions();
   const { reloadTable } = useTableInstance("login-identifier-table");
 
   const handleChange = async () => {
@@ -36,6 +39,7 @@ const TableStatus = (props: PropsT) => {
           id={`${identifier.id}-switcher`}
           checked={identifier.status == 1}
           onCheckedChange={handleChange}
+          disabled={!can(PERMISSIONS.identifier.activate)}
         />
       </div>
     </>

@@ -20,6 +20,7 @@ export const getLeavePolicyCategoryTableConfig = () => {
 
   return {
     url: `${baseURL}/leave-policy-categories`,
+    enableExport: false,
     tableId: "leave-policy-categories-table",
     columns: [
       {

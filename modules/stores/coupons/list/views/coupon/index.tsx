@@ -13,12 +13,16 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { EditIcon, Trash2 } from "lucide-react";
 import { CouponRow, getCouponColumns } from "./columns";
 import { CouponsApi } from "@/services/api/ecommerce/coupons";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const COUPONS_QUERY_KEY = "coupons-list";
 
 const CouponsTableLayout = HeadlessTableLayout<CouponRow>("scpn");
 
 function CouponView() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.coupon.update);
+  const canDelete = can(PERMISSIONS.ecommerce.coupon.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
 
@@ -62,32 +66,40 @@ function CouponView() {
 
   const columns = [
     ...getCouponColumns(t),
-    {
-      key: "actions",
-      name: t("labels.actions"),
-      sortable: false,
-      render: (row: CouponRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("labels.actions")}</Button>
-          )}
-        >
-          <MenuItem onClick={() => setEditingCouponId(row.id)}>
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingCouponId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("labels.actions"),
+            sortable: false,
+            render: (row: CouponRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("labels.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem onClick={() => setEditingCouponId(row.id)}>
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingCouponId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const state = CouponsTableLayout.useTableState({

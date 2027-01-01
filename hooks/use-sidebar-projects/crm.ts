@@ -2,8 +2,6 @@ import {
   LayoutDashboardIcon,
   FileText,
   Settings,
-  UserCog,
-  Users,
 } from "lucide-react";
 import { ROUTER } from "@/router";
 import { SUPER_ENTITY_SLUG } from "@/constants/super-entity-slug";
@@ -76,24 +74,6 @@ export function getCrmProject({
           fullPath === ROUTER.CRM.inbox ||
           fullPath.startsWith(`${ROUTER.CRM.inbox}/`),
         show: !isCentralCompany && can([PERMISSIONS.clientRequest.list]),
-      },
-      {
-        name: t("Sidebar.brokers"),
-        url: ROUTER.CRM.brokers,
-        icon: UserCog,
-        isActive:
-          fullPath === ROUTER.CRM.brokers ||
-          fullPath.startsWith(`${ROUTER.CRM.brokers}/`),
-        show: !isCentralCompany && can([PERMISSIONS.crm.clients.view]),
-      },
-      {
-        name: t("Sidebar.clients"),
-        url: ROUTER.CRM.clients,
-        icon: Users,
-        isActive:
-          fullPath === ROUTER.CRM.clients ||
-          fullPath.startsWith(`${ROUTER.CRM.clients}/`),
-        show: !isCentralCompany && can([PERMISSIONS.crm.clients.view]),
       },
       {
         name: t("Sidebar.CRMSettings"),

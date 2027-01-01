@@ -26,6 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import AddBrandDialog from "@/modules/stores/components/dialogs/add-brand";
 import DeleteButton from "@/components/shared/delete-button";
 import DialogTrigger from "@/components/headless/dialog-trigger";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const BRANDS_QUERY_KEY = "stores-brands";
 
@@ -33,6 +34,9 @@ const BRANDS_QUERY_KEY = "stores-brands";
 const BrandsTableLayout = HeadlessTableLayout<BrandRow>("sbr");
 
 function BrandsTable() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.brand.update);
+  const canDelete = can(PERMISSIONS.ecommerce.brand.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
 
@@ -90,36 +94,44 @@ function BrandsTable() {
   // Define columns
   const columns = [
     ...getBrandsColumns(t),
-    {
-      key: "actions",
-      name: t("product.tableActions"),
-      sortable: false,
-      render: (row: BrandRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("product.tableActions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              handleEditBrand(row.id);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingBrandId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("product.tableActions"),
+            sortable: false,
+            render: (row: BrandRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("product.tableActions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      handleEditBrand(row.id);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingBrandId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   // ✅ STEP 3: useTableState (AFTER query)

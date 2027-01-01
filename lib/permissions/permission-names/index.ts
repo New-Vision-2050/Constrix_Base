@@ -52,14 +52,14 @@ export const PERMISSIONS = {
     data: create("USER_PROFILE_DATA"),
   },
   permission: create("PERMISSION"),
-  city: create("CITY"),
   loginWay: create("LOGIN_WAY"),
-  state: create("STATE"),
   role: create("ROLE"),
-  country: create("COUNTRY"),
+  country: create("COUNTRY", ["LIST"]),
   driver: create("DRIVER"),
   identifier: create("IDENTIFIER"),
   subEntity: create("SUB_ENTITY"),
+  /** settings.program-settings*academic-data: universities, qualifications, specializations */
+  academicData: create("ACADEMIC_DATA", ["CREATE", "UPDATE", "DELETE"]),
   activityLogs: create("LOG"),
   attendance: {
     settings: create("EMPLOYEE_ATTENDANCE_CONSTRAINTS"),
@@ -94,7 +94,10 @@ export const PERMISSIONS = {
   },
   library: {
     folder: create("FOLDER"),
-    file: create("FILE"),
+    file: {
+      ...create("FILE"),
+      share: "FILE_SHARE",
+    },
   },
   CMS: {
     categories: create("CATEGORY_WEBSITE_CMS"),
@@ -118,25 +121,72 @@ export const PERMISSIONS = {
     themes: create("WEBSITE_THEME_SETTING"),
     BookStore: create("WEBSITE_BOOK_STORE"),
   },
+  /** Approval steps. The same screen serves several programs, each with its own permission. */
+  procedureSettings: {
+    hr: create("HR_PROCEDURE_SETTING", ["VIEW", "UPDATE"]),
+    crm: create("CLIENT_PROCEDURE_SETTING", ["VIEW", "UPDATE"]),
+    workPanel: create("TASK_DISTRIBUTION_SETTING", ["VIEW", "UPDATE"]),
+  },
+  /** human-resources.settings*medical-insurance */
+  medicalInsurance: create("MEDICAL_INSURANCE", [
+    "LIST",
+    "CREATE",
+    "UPDATE",
+    "DELETE",
+  ]),
+  /** human-resources.settings*advance-policy */
+  advancePolicy: {
+    ...create("ADVANCE_POLICY", ["LIST", "VIEW", "CREATE", "UPDATE", "DELETE"]),
+    assign: "ADVANCE_POLICY_ASSIGN",
+  },
+  employeeTask: {
+    /** employee-task.reports.view */
+    report: create("EMPLOYEE_TASK_REPORT", ["VIEW"]),
+  },
   projectType: create("PROJECT_TYPE"),
-  projectTerm: create("PROJECT_TERM"),
   projectManagement: create("PROJECT_MANAGEMENT"),
+  projectNotification: create("PROJECT_NOTIFICATION", ["EXPORT"]),
+  projectRequirement: create("PROJECT_REQUIREMENT"),
   clientRequest: create("CLIENT_REQUEST"),
   ecommerce: {
     banner: create("ECOMMERCE_BANNER"),
     coupon: create("ECOMMERCE_COUPON"),
-    dashboard: create("ECOMMERCE_DASHBOARD"),
+    dashboard: {
+      ...create("ECOMMERCE_DASHBOARD"),
+      ordersChart: "ECOMMERCE_DASHBOARD_ORDERS_CHART",
+      warehousesTable: "ECOMMERCE_DASHBOARD_WAREHOUSES_TABLE",
+    },
     dealDay: create("ECOMMERCE_DEAL_DAY"),
     brand: create("ECOMMERCE_ECO_BRAND"),
     category: create("ECOMMERCE_CATEGORY"),
     product: create("ECOMMERCE_PRODUCT"),
     featureDeal: create("ECOMMERCE_FEATURE_DEAL"),
     flashDeal: create("ECOMMERCE_FLASH_DEAL"),
-    order: create("ECOMMERCE_ORDER"),
+    order: {
+      ...create("ECOMMERCE_ORDER"),
+      updateStatus: "ECOMMERCE_ORDER_UPDATE_STATUS",
+    },
     socialMedia: create("ECOMMERCE_SOCIAL_MEDIA"),
     warehouse: create("ECOMMERCE_WAREHOUSE"),
     page: create("ECOMMERCE_PAGE"),
+    feature: create("ECOMMERCE_FEATURE"),
+    storeBranch: create("ECOMMERCE_STORE_BRANCH"),
     paymentMethod: create("ECOMMERCE_PAYMENT_METHOD"),
+  },
+  /** human-resources.reports: reports built with the wizard, and their saved templates */
+  hrReports: {
+    report: {
+      ...create("REPORT", ["LIST", "VIEW", "CREATE", "DELETE"]),
+      download: "REPORT_DOWNLOAD",
+      regenerate: "REPORT_REGENERATE",
+    },
+    template: create("REPORT_TEMPLATE", [
+      "LIST",
+      "VIEW",
+      "CREATE",
+      "UPDATE",
+      "DELETE",
+    ]),
   },
   humanResources: {
     charts: create("HUMAN_RESOURCES_CHARTS"),

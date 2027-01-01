@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useFunctionalContractualCxt } from "../../context";
 import { defaultSubmitHandler } from "@/modules/form-builder/utils/defaultSubmitHandler";
 import FaceVerificationSwitch from "./FaceVerificationSwitch";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export const JobFormConfig = () => {
   const t = useTranslations("common");
@@ -19,6 +21,10 @@ export const JobFormConfig = () => {
     additionalConstraints,
     handleRefetchAdditionalConstraints,
   } = useFunctionalContractualCxt();
+
+  // Saving the additional rules asks for its own permission.
+  const { can } = usePermissions();
+  const canAssignConstraints = can(PERMISSIONS.attendance.settings.update);
 
   const formId = `job-data-form-${userId}`;
   const mainConstraintId = professionalData?.attendance_constraint?.id;
@@ -226,6 +232,7 @@ export const JobFormConfig = () => {
             name: "additional_constraint_ids",
             label: tJobData("additionalAttendanceConstraints"),
             type: "select",
+            condition: () => canAssignConstraints,
             placeholder: tJobData("additionalAttendanceConstraints"),
             required: false,
             isMulti: true,
@@ -321,7 +328,7 @@ export const JobFormConfig = () => {
         method: "POST",
       });
 
-      if (userId) {
+      if (userId && canAssignConstraints) {
         await apiClient.post(
           `/attendance/constraints/users/${userId}/additional`,
           { constraint_ids: (additional_constraint_ids as string[]) ?? [] }

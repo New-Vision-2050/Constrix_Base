@@ -1,4 +1,6 @@
 import { Box, ButtonBase, Switch, Typography } from "@mui/material";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 type Props = {
   checked: boolean;
@@ -7,7 +9,16 @@ type Props = {
   disabled?: boolean;
 };
 
-function HorizontalSwitch({ checked, onChange, label, disabled = false }: Props) {
+/** A project type setting. Saving any of them needs "update project type". */
+function HorizontalSwitch({
+  checked,
+  onChange,
+  label,
+  disabled: disabledProp = false,
+}: Props) {
+  const { can } = usePermissions();
+  const disabled = disabledProp || !can(PERMISSIONS.projectType.update);
+
   return (
     <Box
       sx={{

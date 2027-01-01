@@ -53,7 +53,7 @@ export const OrgStructureDepartmentsSettingsTableConfig = () => {
               !isActive ? "تغير الحالة الى غير نشط" : "تغير الحالة الى نشط"
             }
             showDatePicker={() => false}
-            disabled={!can(PERMISSIONS.organization.department.activate)}
+            disabled={!can(PERMISSIONS.organization.department.update)}
           />
         ),
       },

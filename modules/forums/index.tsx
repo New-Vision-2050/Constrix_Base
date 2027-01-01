@@ -13,6 +13,8 @@ import {
 import ForumsListTab from "./components/forums-list/ForumsListTab";
 import AnnouncementsTab from "./components/announcements/AnnouncementsTab";
 import ReportsTab from "./components/reports/ReportsTab";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { usePermittedTabs } from "@/lib/permissions/client/usePermittedTabs";
 
 export default function ForumsModule() {
   return (
@@ -42,10 +44,15 @@ function ForumsModuleContent() {
         id: FORUMS_TABS.reports,
         title: t("tabs.reports"),
         content: <ReportsTab />,
+        permission: [
+          PERMISSIONS.forum.report.list,
+          PERMISSIONS.forum.report.update,
+        ],
       },
     ],
     [t],
   );
+  const permittedTabs = usePermittedTabs(tabs);
 
   const header = {
     [FORUMS_TABS.forums]: {
@@ -71,7 +78,7 @@ function ForumsModuleContent() {
 
       <HorizontalTabs
         bgStyleApproach
-        list={tabs}
+        list={permittedTabs}
         value={tab}
         defaultValue={tab}
         onTabClick={(clicked) => setTab(clicked.id as ForumsTabId)}

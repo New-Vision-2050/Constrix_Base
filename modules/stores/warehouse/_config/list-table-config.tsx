@@ -16,6 +16,7 @@ export const useWarehousesListTablConfig: (params?: Params) => TableConfig = (
   return {
     tableId: "warehouses-list-table",
     url: `${baseURL}/ecommerce/warehouses`,
+    enableExport: can(PERMISSIONS.ecommerce.warehouse.export),
     deleteUrl: `${baseURL}/ecommerce/warehouses`,
     columns: [
       { key: "name", label: t("labels.name"), sortable: true },

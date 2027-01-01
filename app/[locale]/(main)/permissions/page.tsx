@@ -4,7 +4,7 @@ import StatisticsRow from "@/components/shared/layout/statistics-row";
 import { baseURL } from "@/config/axios-config";
 import { withPermissionsPage } from "@/lib/permissions/client/withPermissionsPage";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
-import { permissionsTableConfig } from "@/modules/permissions/config/PermissionsTableConfig";
+import { usePermissionsTableConfig } from "@/modules/permissions/config/PermissionsTableConfig";
 import { TableBuilder } from "@/modules/table";
 import ArrowStaticIcon from "@/public/icons/arrow-static";
 import ChartStaticIcon from "@/public/icons/chart-static";
@@ -23,7 +23,7 @@ const statisticsConfig = {
 };
 
 const AuthoritiesPage = () => {
-  const config = permissionsTableConfig();
+  const config = usePermissionsTableConfig();
   return (
     <div className="px-8 space-y-7">
       <StatisticsRow config={statisticsConfig} />

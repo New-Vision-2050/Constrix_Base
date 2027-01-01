@@ -6,6 +6,8 @@ import DialogFormBuilder from "@/modules/form-builder/components/DialogFormBuild
 import { universityFormConfig } from "./components/form/config";
 import { Button } from "@/components/ui/button";
 import { useTableStore } from "@/modules/table/store/useTableStore";
+import Can from "@/lib/permissions/client/Can";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function UniversitiesSettingTab() {
   const config = UniversitiesTableConfig();
@@ -17,13 +19,15 @@ export default function UniversitiesSettingTab() {
         config={config}
         searchBarActions={
           <div className="flex items-center gap-3">
-            <DialogFormBuilder
-              config={universityFormConfig}
-              trigger={<Button>إضافة جامعة جديدة</Button>}
-              onSuccess={() => {
-                tableStore.reloadTable(config.tableId);
-              }}
-            />
+            <Can check={[PERMISSIONS.academicData.create]}>
+              <DialogFormBuilder
+                config={universityFormConfig}
+                trigger={<Button>إضافة جامعة جديدة</Button>}
+                onSuccess={() => {
+                  tableStore.reloadTable(config.tableId);
+                }}
+              />
+            </Can>
             <ExportButton data={[]} />
           </div>
         }

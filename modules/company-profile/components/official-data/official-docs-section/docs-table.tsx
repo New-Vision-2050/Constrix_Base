@@ -28,6 +28,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import PDFIcon from "@/assets/icons/PDF.png";
+import Can from "@/lib/permissions/client/Can";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 // Row component
 const DocTableRow = ({
@@ -128,39 +130,47 @@ const DocTableRow = ({
         </td>
         <td className="py-3 px-3 border-b">
           <div className="flex gap-2 items-center">
-            <SheetFormBuilder
-              config={updateDocsFormConfig(doc, id, onSuccess)}
-              trigger={
-                <button
-                  disabled={Boolean(doc?.company_legal_data)}
-                  className={`
-                py-1 px-3 bg-success/15  rounded-full
-                ${
-                  Boolean(doc?.company_legal_data)
-                    ? "cursor-not-allowed text-gray-500"
-                    : "text-success"
-                }
-                `}
-                >
-                  تحديث
-                </button>
-              }
-            />
-            {/* company_legal_data */}
-            <button
-              onClick={handleOpenDelete}
-              disabled={Boolean(doc?.company_legal_data)}
+            <Can
+              check={[PERMISSIONS.companyProfile.officialDocument.update]}
             >
-              <Trash
-                className={`
-                w-4 ${
-                  !Boolean(doc?.company_legal_data)
-                    ? "text-red-500"
-                    : "text-gray-500"
+              <SheetFormBuilder
+                config={updateDocsFormConfig(doc, id, onSuccess)}
+                trigger={
+                  <button
+                    disabled={Boolean(doc?.company_legal_data)}
+                    className={`
+                  py-1 px-3 bg-success/15  rounded-full
+                  ${
+                    Boolean(doc?.company_legal_data)
+                      ? "cursor-not-allowed text-gray-500"
+                      : "text-success"
+                  }
+                  `}
+                  >
+                    تحديث
+                  </button>
                 }
-                `}
               />
-            </button>
+            </Can>
+            {/* company_legal_data */}
+            <Can
+              check={[PERMISSIONS.companyProfile.officialDocument.delete]}
+            >
+              <button
+                onClick={handleOpenDelete}
+                disabled={Boolean(doc?.company_legal_data)}
+              >
+                <Trash
+                  className={`
+                  w-4 ${
+                    !Boolean(doc?.company_legal_data)
+                      ? "text-red-500"
+                      : "text-gray-500"
+                  }
+                  `}
+                />
+              </button>
+            </Can>
           </div>
         </td>
       </tr>

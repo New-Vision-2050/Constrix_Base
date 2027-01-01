@@ -62,6 +62,8 @@ export const UsersConfigV2 = (options?: {
   canEdit: boolean;
   canDelete: boolean;
   canView: boolean;
+  /** Turn the account of a row on or off */
+  canActivate?: boolean;
   registrationFormSlug?: string;
   isShareClient?: boolean;
   isShareBroker?: boolean;
@@ -503,6 +505,7 @@ export const UsersConfigV2 = (options?: {
                   attendanceDateFrom={row.attendance_date_from}
                   attendanceDateTo={row.attendance_date_to}
                   tableId={options?.tableId}
+                  canEdit={options?.canEdit}
                 />
               ),
             },
@@ -519,6 +522,7 @@ export const UsersConfigV2 = (options?: {
             entityType={options?.registrationFormSlug ?? ""}
             tableId={options?.tableId}
             handleRefreshWidgetsData={options?.handleRefreshWidgetsData}
+            canActivate={options?.canActivate}
           />
         ),
       },
@@ -611,6 +615,8 @@ export const UsersConfigV2 = (options?: {
     enablePagination: true,
     defaultItemsPerPage: 5,
     enableSearch: true,
+    // The screen that uses this table says who may export
+    enableExport: false,
     enableColumnSearch: true,
     searchFields: ["name", "email"],
     searchParamName: "q",
@@ -639,7 +645,7 @@ export const UsersConfigV2 = (options?: {
               icon: <KeyRound className="w-4 h-4" />,
               action: "view-otp-data",
               dialogComponent: OtpDataDialog,
-              disabled: !options?.canView,
+              disabled: !options?.canEdit,
               dialogProps: (row: UserTableRow) => {
                 return {
                   user: row,
@@ -665,6 +671,7 @@ export const UsersConfigV2 = (options?: {
                 );
               },
               icon: <UserIcon className="w-4 h-4" />,
+              disabled: !options?.canView,
             },
           ]),
       {
@@ -678,7 +685,7 @@ export const UsersConfigV2 = (options?: {
         icon: <GearIcon className="w-4 h-4" />,
         action: "user-settings",
         dialogComponent: UserSettingDialog,
-        disabled: !options?.canView,
+        disabled: !options?.canEdit,
         dialogProps: (row: UserTableRow) => {
           return {
             user: row,

@@ -19,6 +19,7 @@ import { CompanyData } from "@/modules/company-profile/types/company";
 import DialogFormBuilder from "@/modules/form-builder/components/DialogFormBuilder";
 import Can from "@/lib/permissions/client/Can";
 import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 type PropsT = {
   branchId: string | number;
@@ -52,6 +53,11 @@ const BranchManagementsStructure = (props: PropsT) => {
     companyOwnerId,
     handleStoreSelectedNode,
   } = useManagementsStructureCxt();
+
+  const { can } = usePermissions();
+  const canCreate = can(PERMISSIONS.organization.management.create);
+  const canUpdate = can(PERMISSIONS.organization.management.update);
+  const canDelete = can(PERMISSIONS.organization.management.delete);
 
   const cloneManagementConfig = useMemo(() => {
     return CloneManagement({
@@ -108,29 +114,41 @@ const BranchManagementsStructure = (props: PropsT) => {
 
   const DropDownMenu = (node: OrgChartNode): DropdownItemT[] => {
     return [
-      {
-        text: t("edit"),
-        onClick: () => {
-          onEditBtnClick?.(node);
-        },
-      },
-      {
-        text: t("delete"),
-        onClick: () => {
-          handleDeleteManagement?.(node.id);
-        },
-      },
+      ...(canUpdate
+        ? [
+            {
+              text: t("edit"),
+              onClick: () => {
+                onEditBtnClick?.(node);
+              },
+            },
+          ]
+        : []),
+      ...(canDelete
+        ? [
+            {
+              text: t("delete"),
+              onClick: () => {
+                handleDeleteManagement?.(node.id);
+              },
+            },
+          ]
+        : []),
     ];
   };
 
   const listModeDropDownMenu = (node: OrgChartNode): DropdownItemT[] => {
     return [
-      {
-        text: t("addManagement"),
-        onClick: () => {
-          onAddBtnClick?.(node);
-        },
-      },
+      ...(canCreate
+        ? [
+            {
+              text: t("addManagement"),
+              onClick: () => {
+                onAddBtnClick?.(node);
+              },
+            },
+          ]
+        : []),
       ...DropDownMenu(node),
     ];
   };
@@ -200,8 +218,11 @@ const BranchManagementsStructure = (props: PropsT) => {
         <div className="overflow-hidden">
           <OrganizationChart
             // ignoreAddAtFirstNode={true}
+            canExport={can(PERMISSIONS.organization.management.export)}
             data={orgData?.[0] as OrgChartNode}
-            onAddBtnClick={(node) => onAddBtnClick(node)}
+            onAddBtnClick={
+              canCreate ? (node) => onAddBtnClick(node) : undefined
+            }
             DropDownMenu={DropDownMenu}
             listModeDropDownMenu={listModeDropDownMenu}
             listViewAdditionalActions={

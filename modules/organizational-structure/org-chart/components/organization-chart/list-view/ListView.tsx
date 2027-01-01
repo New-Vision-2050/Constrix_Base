@@ -13,6 +13,7 @@ interface ListViewProps {
   onSelectNode: (node: OrgChartNode) => void;
   selectedNodeId: string | null;
   additionalActions?: React.ReactNode;
+  canExport?: boolean;
   DropDownMenu?: (node: OrgChartNode) => DropdownItemT[];
 }
 
@@ -21,6 +22,7 @@ const ListView: React.FC<ListViewProps> = ({
   onSelectNode,
   selectedNodeId,
   additionalActions,
+  canExport = false,
   DropDownMenu,
 }) => {
   const {
@@ -54,15 +56,17 @@ const ListView: React.FC<ListViewProps> = ({
           />
         </div>
         {/* {additionalActions && <div>{additionalActions}</div>} */}
-        <Button
-          variant="outline"
-          size="sm"
-          className="ml-2 h-[43px] whitespace-nowrap "
-          onClick={handleExport}
-        >
-          <Download className="w-4 h-a mr-2 " />
-          Export CSV
-        </Button>
+        {canExport && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2 h-[43px] whitespace-nowrap "
+            onClick={handleExport}
+          >
+            <Download className="w-4 h-a mr-2 " />
+            Export CSV
+          </Button>
+        )}
       </div>
 
       <div className="overflow-auto">

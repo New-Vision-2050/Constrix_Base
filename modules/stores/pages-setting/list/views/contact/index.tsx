@@ -25,13 +25,13 @@ function ContactView() {
       label: "الفروع",
       value: "branches",
       component: <BranchesTable />,
-      show: can(PERMISSIONS.ecommerce.banner.list),
+      show: can(PERMISSIONS.ecommerce.storeBranch.list),
     },
     {
       label: "ميزات جديدة",
       value: "features",
       component: <FeaturesTable />,
-      show: can(PERMISSIONS.ecommerce.banner.list),
+      show: can(PERMISSIONS.ecommerce.feature.list),
     },
   ];
 

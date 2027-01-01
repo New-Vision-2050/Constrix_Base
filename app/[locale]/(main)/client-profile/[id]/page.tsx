@@ -3,11 +3,13 @@ import { ClientProfileData } from "./types";
 import { notFound } from "@i18n/navigation";
 import { baseApi } from "@/config/axios/instances/base";
 import { baseURL } from "@/config/axios-config";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import withServerPermissionsPage from "@/lib/permissions/server/withServerPermissionsPage";
 
 // Enable static generation with dynamic params
 export const dynamicParams = true;
 
-export default async function ClientProfileDetailPage({
+async function ClientProfileDetailPage({
   params,
 }: {
   params: Promise<{ id: string; locale: string }>;
@@ -24,6 +26,15 @@ export default async function ClientProfileDetailPage({
 
   return <ClientProfileModule profileData={userData} />;
 }
+
+// Opened from the clients and brokers sections, which a company names itself
+export default withServerPermissionsPage(ClientProfileDetailPage, [
+  [
+    PERMISSIONS.user.view,
+    (permissions) =>
+      permissions.some(({ key }) => /^DYNAMIC\..+_VIEW$/.test(key)),
+  ],
+]);
 
 async function fetchUserData(
   userId: string

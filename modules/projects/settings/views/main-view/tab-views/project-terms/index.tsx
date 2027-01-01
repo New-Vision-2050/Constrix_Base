@@ -173,10 +173,10 @@ function ProjectTermsView({
             label="الإجراءات"
             onChange={(e) => handleAction(e.target.value as string, row)}
           >
-            <Can check={[PERMISSIONS.projectTerm.update]}>
+            <Can check={[PERMISSIONS.projectType.update]}>
               <MenuItem value="edit">تعديل</MenuItem>
             </Can>
-            <Can check={[PERMISSIONS.projectTerm.delete]}>
+            <Can check={[PERMISSIONS.projectType.update]}>
               <MenuItem value="delete">حذف</MenuItem>
             </Can>
             <MenuItem value="view">عرض</MenuItem>
@@ -297,7 +297,7 @@ function ProjectTermsView({
 
       {/* Action Button Above Table */}
       <Box className="flex justify-end mb-4">
-        <Can check={[PERMISSIONS.projectTerm.create]}>
+        <Can check={[PERMISSIONS.projectType.update]}>
           <Button
             variant="contained"
             startIcon={<Add />}
@@ -345,7 +345,6 @@ function ProjectTermsView({
 }
 
 // export default withPermissions(ProjectTermsView, [
-//   PERMISSIONS.projectTerm.list,
 // ]);
 
 export default ProjectTermsView;

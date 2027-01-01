@@ -18,6 +18,11 @@ export interface ProceduresSettingsConfig {
   hideWorkPlanTabs?: boolean;
   /** Controls which "Add procedure" dialog is shown. */
   addProcedureVariant?: ProceduresAddProcedureVariant;
+  /**
+   * Whether this user may change the steps. Every screen that shows them decides with its own
+   * permission; left out, the steps are read only.
+   */
+  canManage?: boolean;
   /** When set, passed as `project_id` on internal-procedures requests. */
   projectId?: string;
 }
@@ -27,6 +32,7 @@ export interface ProceduresSettingsViewProps {
   translationNamespace?: string;
   hideWorkPlanTabs?: boolean;
   addProcedureVariant?: ProceduresAddProcedureVariant;
+  canManage?: boolean;
   projectId?: string;
 }
 

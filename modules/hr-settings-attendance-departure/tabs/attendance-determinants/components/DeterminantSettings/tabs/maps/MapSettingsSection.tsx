@@ -37,6 +37,8 @@ import type {
   ConstraintLocationPayload,
   ConstraintLocationsListApiResponse,
 } from "@/services/api/attendance-constraints/types/response";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export type MapLocationRow = {
   id: string;
@@ -216,6 +218,8 @@ export default function MapSettingsSection({
 }: {
   constraintId: string;
 }) {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.attendance.settings.update);
   const t = useTranslations(
     "HRSettingsAttendanceDepartureModule.attendanceDeterminants.determinantSettings.maps",
   );
@@ -438,48 +442,52 @@ export default function MapSettingsSection({
           } p-2 text-sm tabular-nums`}>{row.latitude}</div>
         ),
       },
-      {
-        key: "actions",
-        name: t("columnActions"),
-        sortable: false,
-        align: "left",
-        render: (row: MapLocationRow) => (
-          <div className={`flex ${
-            isRTL
-              ? "text-right"
-              : "text-left"
-          } p-2`}>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  className="min-w-[100px] gap-1"
-                >
-                  {t("actionLabel")}
-                  <ChevronDown className="h-4 w-4 opacity-90" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[10rem]">
-                <DropdownMenuItem
-                  onSelect={() => openEditMap(row)}
-                >
-                  {t("editAction")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onSelect={() => openDeleteConfirm(row)}
-                >
-                  {t("deleteAction")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        ),
-      },
+      ...(canUpdate
+        ? [
+            {
+              key: "actions",
+              name: t("columnActions"),
+              sortable: false,
+              align: "left",
+              render: (row: MapLocationRow) => (
+                <div className={`flex ${
+                  isRTL
+                    ? "text-right"
+                    : "text-left"
+                } p-2`}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        className="min-w-[100px] gap-1"
+                      >
+                        {t("actionLabel")}
+                        <ChevronDown className="h-4 w-4 opacity-90" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="min-w-[10rem]">
+                      <DropdownMenuItem
+                        onSelect={() => openEditMap(row)}
+                      >
+                        {t("editAction")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onSelect={() => openDeleteConfirm(row)}
+                      >
+                        {t("deleteAction")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ),
+            },
+          ]
+        : []),
     ],
-    [isRTL, openDeleteConfirm, openEditMap, t],
+    [isRTL, openDeleteConfirm, openEditMap, t, canUpdate],
   );
 
   const state = MapLocationsTable.useTableState({
@@ -504,9 +512,11 @@ export default function MapSettingsSection({
           <MapLocationsTable.TopActions
             state={state}
             customActions={
-              <Button type="button" variant="default" onClick={openAddMap}>
-                {t("addButton")}
-              </Button>
+              canUpdate && (
+                <Button type="button" variant="default" onClick={openAddMap}>
+                  {t("addButton")}
+                </Button>
+              )
             }
           />
         }

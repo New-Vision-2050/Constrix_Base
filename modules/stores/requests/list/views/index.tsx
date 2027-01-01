@@ -29,7 +29,7 @@ function RequestsView() {
 
   return (
     <div className="w-full" dir="rtl">
-      <Can check={[PERMISSIONS.ecommerce.order.update]}>
+      <Can check={[[PERMISSIONS.ecommerce.order.updateStatus, PERMISSIONS.ecommerce.order.update]]}>
         <RequestStatusDialog
           open={Boolean(editingRequestId)}
           onClose={() => setEditingRequestId(null)}

@@ -9,6 +9,8 @@ import { X, UploadCloud, FileText, Plus, Edit } from "lucide-react";
 import EditIcon from '@mui/icons-material/Edit';
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import { MedicalInsuranceRow } from "../types";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 interface InsuranceTableProps {
   selectedInsurance?: MedicalInsuranceRow | null;
@@ -25,6 +27,8 @@ interface InsuranceTableProps {
 export default function InsuranceTable({ selectedInsurance, activeTab = 0, onInsuranceSelect, onTabChange, categories = [], onEditCategory, onEditEmployee, employees = [], onDeleteEmployee }: InsuranceTableProps) {
   const { insurances } = useInsurance();
   const t = useTranslations("hr-settings.insurance");
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.medicalInsurance.update);
   const { theme, systemTheme } = useTheme();
   const currentTheme = theme === 'system' ? systemTheme : theme;
   const isDarkMode = currentTheme === 'dark';
@@ -338,9 +342,11 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                     />
 
                     {/* الايقونة */}
-                    <IconButton size="small" onClick={handleEditPolicy} sx={{ color: "primary.main", p: 0.5, "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" } }}>
-                      <EditIcon fontSize="small" />
-                    </IconButton>
+                    {canUpdate && (
+                      <IconButton size="small" onClick={handleEditPolicy} sx={{ color: "primary.main", p: 0.5, "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" } }}>
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    )}
                   </Box>
                   <>
                       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, py: 2 }}>
@@ -591,48 +597,52 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                       />
 
                       {/* الايقونة */}
-                      <IconButton size="small" onClick={() => {
-                        if (editingAttachmentIndex !== null) {
-                          handleCancelEditAttachment();
-                        } else if (attachments.length > 0) {
-                          handleEditAttachment(0);
-                        }
-                      }} sx={{ color: "primary.main", p: 0.5, "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" } }}>
-                        <EditIcon fontSize="small" />
-                      </IconButton>
+                      {canUpdate && (
+                        <IconButton size="small" onClick={() => {
+                          if (editingAttachmentIndex !== null) {
+                            handleCancelEditAttachment();
+                          } else if (attachments.length > 0) {
+                            handleEditAttachment(0);
+                          }
+                        }} sx={{ color: "primary.main", p: 0.5, "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" } }}>
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                      )}
                     </Box>
 
                     {/* Add Button and Attachments */}
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 3 }}>
-                      <Button
-                          onClick={handleUploadClick}
-                          variant="outlined"
-                          sx={{
-                            borderColor: "primary.main",
-                            color: "primary.main",
-                            borderRadius: "12px",
-                            width: "105px",
-                            height: "100px",
-                            px: 2,
-                            py: 1,
-                            textTransform: "none",
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 1,
+                      {canUpdate && (
+                        <Button
+                            onClick={handleUploadClick}
+                            variant="outlined"
+                            sx={{
+                              borderColor: "primary.main",
+                              color: "primary.main",
+                              borderRadius: "12px",
+                              width: "105px",
+                              height: "100px",
+                              px: 2,
+                              py: 1,
+                              textTransform: "none",
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 1,
 
-                            "&:hover": {
-                              borderColor: "rgba(255, 255, 255, 0.4)",
-                              backgroundColor: "rgba(255, 255, 255, 0.4)",
-                            },
-                          }}
-                      >
-                        <CloudUploadOutlinedIcon sx={{ fontSize: 32 }} />
-                        <Typography variant="caption" sx={{ fontSize: "12px" }}>
-                          {t("addAttachment") || "إضافة مرفق"}
-                        </Typography>
-                      </Button>
+                              "&:hover": {
+                                borderColor: "rgba(255, 255, 255, 0.4)",
+                                backgroundColor: "rgba(255, 255, 255, 0.4)",
+                              },
+                            }}
+                        >
+                          <CloudUploadOutlinedIcon sx={{ fontSize: 32 }} />
+                          <Typography variant="caption" sx={{ fontSize: "12px" }}>
+                            {t("addAttachment") || "إضافة مرفق"}
+                          </Typography>
+                        </Button>
+                      )}
 
                       <input
                           type="file"
@@ -651,6 +661,7 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                           >
                             <Button
                                 variant="outlined"
+                                disabled={!canUpdate}
                                 onClick={() => handleEditAttachment(index)}
                                 sx={{
                                   borderColor: "primary.main",
@@ -867,25 +878,27 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                             </Button>
                           </TableCell>
                           <TableCell align="center">
-                            <Button
-                              variant="contained"
-                              size="small"
-                              onClick={(e) => handleActionMenuOpen(e, employee)}
-                              sx={{
-                                backgroundColor: "hsl(var(--muted-foreground))",
-                                color: "#fff",
-                                borderRadius: "8px",
-                                px: 2,
-                                fontSize: "12px",
-                                textTransform: "none",
-                                minWidth: "60px",
-                                "&:hover": {
-                                  backgroundColor: "hsl(var(--muted-foreground) / 0.85)",
-                                }
-                              }}
-                            >
-                              {t("action")} ▼
-                            </Button>
+                            {canUpdate && (
+                              <Button
+                                variant="contained"
+                                size="small"
+                                onClick={(e) => handleActionMenuOpen(e, employee)}
+                                sx={{
+                                  backgroundColor: "hsl(var(--muted-foreground))",
+                                  color: "#fff",
+                                  borderRadius: "8px",
+                                  px: 2,
+                                  fontSize: "12px",
+                                  textTransform: "none",
+                                  minWidth: "60px",
+                                  "&:hover": {
+                                    backgroundColor: "hsl(var(--muted-foreground) / 0.85)",
+                                  }
+                                }}
+                              >
+                                {t("action")} ▼
+                              </Button>
+                            )}
                             <Menu
                               anchorEl={actionMenuAnchor}
                               open={Boolean(actionMenuAnchor)}
@@ -975,17 +988,19 @@ export default function InsuranceTable({ selectedInsurance, activeTab = 0, onIns
                           justifyContent: "flex-start",
                         }}
                       >
-                        <IconButton 
-                          size="small" 
-                          onClick={() => onEditCategory && onEditCategory(category)} 
-                          sx={{ 
-                            color: "primary.main",
-                            p: 0.5,
-                            "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" }
-                          }}
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                        {canUpdate && (
+                          <IconButton 
+                            size="small" 
+                            onClick={() => onEditCategory && onEditCategory(category)} 
+                            sx={{ 
+                              color: "primary.main",
+                              p: 0.5,
+                              "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.1)" }
+                            }}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        )}
                       </Box>
 
                       {/* Category Name - Left aligned */}

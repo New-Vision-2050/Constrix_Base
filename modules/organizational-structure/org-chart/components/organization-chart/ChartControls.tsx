@@ -33,7 +33,7 @@ interface ChartControlsProps {
   viewMode: "tree" | "list";
   onViewModeChange: (mode: "tree" | "list") => void;
   onExportPDF?: () => void;
-  onPrint: () => void;
+  onPrint?: () => void;
   isFullScreen?: boolean;
   onToggleFullScreen?: () => void;
   additionalActions?: React.ReactNode;

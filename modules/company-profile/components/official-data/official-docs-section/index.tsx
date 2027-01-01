@@ -27,6 +27,7 @@ import Can from "@/lib/permissions/client/Can";
 import DocsSettingsDialog from "./docs-settings-dialog";
 import { useOfficialDocsData } from "../useOfficialDocsData";
 import { useTranslations } from "next-intl";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const OfficialDocsSection = ({
   id,
@@ -36,6 +37,7 @@ const OfficialDocsSection = ({
   currentCompanyId?: string;
 }) => {
   const t = useTranslations("companyProfileLegalDataForm");
+  const { can } = usePermissions();
   const { data, isPending, isSuccess, refetch } = useOfficialDocsData(
     id,
     currentCompanyId
@@ -59,12 +61,14 @@ const OfficialDocsSection = ({
     {
       label: t("addOfficialDocument"),
       onClick: handleOpenAddDoc,
+      show: can(PERMISSIONS.companyProfile.officialDocument.create),
     },
     {
       label: t("documentSettings"),
       onClick: handleOpenSettings,
+      show: can(PERMISSIONS.companyProfile.officialDocument.update),
     },
-  ];
+  ].filter((item) => item.show);
 
   return (
     <>
@@ -83,7 +87,14 @@ const OfficialDocsSection = ({
             !!companyOfficialDocuments && companyOfficialDocuments.length > 0
           }
           secondTitle={
-            <Can check={[PERMISSIONS.companyProfile.officialDocument.update]}>
+            <Can
+              check={[
+                [
+                  PERMISSIONS.companyProfile.officialDocument.create,
+                  PERMISSIONS.companyProfile.officialDocument.update,
+                ],
+              ]}
+            >
               <DropdownMenu dir={isRTL ? "rtl" : "ltr"}>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost">

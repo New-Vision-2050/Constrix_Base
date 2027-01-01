@@ -25,6 +25,7 @@ export const useProjectsTypesListTableConfig: (
   return {
     tableId: "company-dashboard-projects-list-table",
     url: `${baseURL}/website-project-settings`,
+    enableExport: can(PERMISSIONS.CMS.projectsTypes.export),
     columns: [
       {
         key: isRtl ? "name_ar" : "name_en",

@@ -73,7 +73,7 @@ export const getProductsColumns = (
       sortable: true,
       render: (row: ProductRow) => (
         <TheStatus
-          disabled={!can?.(PERMISSIONS.ecommerce.product.update)}
+          disabled={!can?.(PERMISSIONS.ecommerce.product.activate)}
           theStatus={row.is_visible === 1 ? "active" : "inActive"}
           id={row.id}
         />

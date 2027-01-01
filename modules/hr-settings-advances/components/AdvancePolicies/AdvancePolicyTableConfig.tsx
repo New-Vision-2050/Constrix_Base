@@ -2,9 +2,12 @@ import { baseURL } from "@/config/axios-config";
 import { useTranslations } from "next-intl";
 import { AdvancePolicy } from "@/modules/hr-settings-advances/types/AdvancePolicy";
 import { getSetAdvancePolicyFormConfig } from "./SetAdvancePolicyForm";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export const getAdvancePolicyTableConfig = () => {
   const t = useTranslations("HRSettingsAdvances.policies");
+  const { can } = usePermissions();
   return {
     url: `${baseURL}/advance-policies`,
     tableId: "advance-policies-table",
@@ -56,8 +59,8 @@ export const getAdvancePolicyTableConfig = () => {
     formConfig: getSetAdvancePolicyFormConfig(t, () => {}),
     executions: [],
     executionConfig: {
-      canEdit: true,
-      canDelete: true,
+      canEdit: can(PERMISSIONS.advancePolicy.update),
+      canDelete: can(PERMISSIONS.advancePolicy.delete),
     },
     deleteConfirmMessage: t("DeleteConfirmMessage"),
   };

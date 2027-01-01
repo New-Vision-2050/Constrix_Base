@@ -3,6 +3,9 @@
 import { useTranslations } from "next-intl";
 import { ProceduresSettingsView } from "@/modules/hr-settings/tabs/procedures-settings";
 import type { ProceduresSettingsOuterTab } from "@/modules/hr-settings/tabs/procedures-settings/types";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import withPermissionsPage from "@/lib/permissions/client/withPermissionsPage";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const TASK_DISTRIBUTION_OUTER_TABS: ProceduresSettingsOuterTab[] = [
   {
@@ -12,8 +15,9 @@ const TASK_DISTRIBUTION_OUTER_TABS: ProceduresSettingsOuterTab[] = [
   },
 ];
 
-export default function TaskDistributionSettingsPage() {
+function TaskDistributionSettingsPage() {
   const t = useTranslations("WorkPanel");
+  const { can } = usePermissions();
 
   return (
     <div className="px-8 py-6">
@@ -23,7 +27,12 @@ export default function TaskDistributionSettingsPage() {
       <ProceduresSettingsView
         outerTabs={TASK_DISTRIBUTION_OUTER_TABS}
         translationNamespace="hr-settings.proceduresSettings"
+        canManage={can(PERMISSIONS.procedureSettings.workPanel.update)}
       />
     </div>
   );
 }
+
+export default withPermissionsPage(TaskDistributionSettingsPage, [
+  PERMISSIONS.procedureSettings.workPanel.view,
+]);

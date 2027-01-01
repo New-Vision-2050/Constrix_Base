@@ -27,10 +27,11 @@ import {
 import CreateSafetyWeeklyReportDialog from "./CreateSafetyWeeklyReportDialog";
 import SafetyWeeklyReportFileDialog from "./SafetyWeeklyReportFileDialog";
 import SafetyWeeklyReportStatusBadge from "./SafetyWeeklyReportStatusBadge";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
-const SafetyWeeklyReportsTableLayout = HeadlessTableLayout<SafetyWeeklyReportRow>(
-  "safety-weekly-reports",
-);
+const SafetyWeeklyReportsTableLayout =
+  HeadlessTableLayout<SafetyWeeklyReportRow>("safety-weekly-reports");
 
 function formatDisplayDate(isoDate: string): string {
   if (!isoDate) return "—";
@@ -42,6 +43,7 @@ function formatDisplayDate(isoDate: string): string {
 
 export default function SafetyWeeklyReportsView() {
   const { projectId } = useProject();
+  const { canCreate } = useProjectSectionAccess(PROJECT_SECTIONS.safety);
   const t = useTranslations("project.safetyTab.weeklyReports");
   const tTable = useTranslations("project.safetyTab.weeklyReports.table");
   const tFilters = useTranslations("project.safetyTab.weeklyReports.filters");
@@ -62,10 +64,7 @@ export default function SafetyWeeklyReportsView() {
   });
 
   const reportsQuery = useSafetyWeeklyReports(projectId, filters);
-  const allRows = useMemo(
-    () => reportsQuery.data ?? [],
-    [reportsQuery.data],
-  );
+  const allRows = useMemo(() => reportsQuery.data ?? [], [reportsQuery.data]);
 
   const totalItems = allRows.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / params.limit));
@@ -142,9 +141,7 @@ export default function SafetyWeeklyReportsView() {
         name: tTable("name"),
         sortable: false,
         minWidth: 240,
-        render: (row: SafetyWeeklyReportRow) => (
-          <span>{row.name || "—"}</span>
-        ),
+        render: (row: SafetyWeeklyReportRow) => <span>{row.name || "—"}</span>,
       },
       {
         key: "fromDate",
@@ -256,14 +253,16 @@ export default function SafetyWeeklyReportsView() {
           <SafetyWeeklyReportsTableLayout.TopActions
             state={state}
             customActions={
-              <Button
-                variant="contained"
-                color="primary"
-                size="small"
-                onClick={() => setCreateOpen(true)}
-              >
-                {t("createReport")}
-              </Button>
+              canCreate ? (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="small"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  {t("createReport")}
+                </Button>
+              ) : undefined
             }
           >
             <Stack

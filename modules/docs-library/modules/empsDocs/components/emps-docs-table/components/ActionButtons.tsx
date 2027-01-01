@@ -168,7 +168,11 @@ export const ActionButtons = ({ document, isFolder }: ActionButtonsProps) => {
             onClick={() => handleAction("delete")}
             disabled={
               !Boolean(document.can_delete) ||
-              !can(PERMISSIONS.library.file.delete)
+              !can(
+                isFolder
+                  ? PERMISSIONS.library.folder.delete
+                  : PERMISSIONS.library.file.delete,
+              )
             }
             className="flex items-center gap-2 text-destructive focus:text-destructive"
           >

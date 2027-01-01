@@ -22,6 +22,8 @@ const ClientCompaniesTable = ({ sub_entity_id, registration_form_id }: PropsT) =
     ...companiesConfig,
     url: `${baseURL}/companies/clients`,
     tableId: TABLE_ID,
+    // No export endpoint for this list
+    enableExport: false,
   };
 
   return (

@@ -12,18 +12,8 @@ import LeaveBalancesPanel from "./components/LeaveBalancesPanel";
  * `leave-policy.assign` permission.
  */
 export default function LeavesTab({ userId }: { userId: string }) {
-  // Spec gates this section on `leave-policy.assign`. That permission key is
-  // not registered in the backend catalog yet, so accept the existing
-  // `LEAVE_POLICY_VIEW` as a fallback (OR) until it ships.
   return (
-    <Can
-      check={[
-        [
-          PERMISSIONS.vacations.settings.leavePolicy.assign,
-          PERMISSIONS.vacations.settings.leavePolicy.view,
-        ],
-      ]}
-    >
+    <Can check={[PERMISSIONS.vacations.settings.leavePolicy.assign]}>
       <LeaveBalancesPanel userId={userId} />
     </Can>
   );

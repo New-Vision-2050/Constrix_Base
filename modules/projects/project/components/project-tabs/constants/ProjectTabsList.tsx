@@ -47,6 +47,13 @@ import DistrictsTab from "../tabs/districts";
 import { useConstructionsNestedTabs } from "./useConstructionsNestedTabs";
 import WorkOrdersTab from "../tabs/work-orders";
 import SafetyTab from "../tabs/safety";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
+import {
+  PROJECT_SECTIONS,
+  type ProjectSection,
+} from "@/modules/projects/project/constants/projectPermissionKeys";
+import { resolveProjectSectionAccess } from "@/modules/projects/project/utils/projectSectionAccess";
 
 const STAKEHOLDERS_GROUP_ID = "project-tab-stakeholders";
 const DOCUMENT_MANAGEMENT_GROUP_ID = "project-tab-document-management";
@@ -174,13 +181,52 @@ function passesProjectTypeVisibility(
   }
 }
 
+type CompanyProjectAccess = {
+  canViewProjects: boolean;
+  canListRequirements: boolean;
+};
+
+/** Sections checked by their own keys, see `useProjectSectionAccess`. */
+function sectionOfTab(tabId: string): ProjectSection | null {
+  if (tabId === "project-tab-contractors") return PROJECT_SECTIONS.contractor;
+  if (tabId === "project-tab-safety") return PROJECT_SECTIONS.safety;
+  if (
+    tabId === "project-tab-work-orders" ||
+    tabId === "project-tab-work-orders-top" ||
+    tabId.startsWith("project-tab-department-")
+  ) {
+    return PROJECT_SECTIONS.workOrder;
+  }
+  return null;
+}
+
 function passesFlatPermission(
   tabId: string,
   projectId: string | undefined,
   flatPermissionsFetched: boolean,
   flatPerms: ReturnType<typeof useProjectMyPermissionsFlat>["data"],
+  companyAccess: CompanyProjectAccess,
 ): boolean {
+  if (tabId === "project-tab-document-requirements") {
+    return (
+      companyAccess.canListRequirements &&
+      (!projectId ||
+        !flatPermissionsFetched ||
+        hasAnyDocumentCycleTabPermission(flatPerms))
+    );
+  }
   if (!projectId || !flatPermissionsFetched) return true;
+  const section = sectionOfTab(tabId);
+  if (section) {
+    return resolveProjectSectionAccess({
+      section,
+      flat: flatPerms,
+      isFetched: flatPermissionsFetched,
+      isInsideProject: true,
+      canViewProjects: companyAccess.canViewProjects,
+      canUpdateProjects: false,
+    }).canView;
+  }
   switch (tabId) {
     case "project-tab-attachments":
       return hasAnyAttachmentsTabPermission(flatPerms);
@@ -189,7 +235,6 @@ function passesFlatPermission(
       return hasAnyStaffTabPermission(flatPerms);
     case "project-tab-document-cycle":
     case "project-tab-sequence-of-procedures":
-    case "project-tab-document-requirements":
       return hasAnyDocumentCycleTabPermission(flatPerms);
     case "project-tab-roles":
       return hasAnyRolesTabPermission(flatPerms);
@@ -208,6 +253,7 @@ function shouldShowTopLevelTab(
   projectId: string | undefined,
   flatPermissionsFetched: boolean,
   flatPerms: ReturnType<typeof useProjectMyPermissionsFlat>["data"],
+  companyAccess: CompanyProjectAccess,
 ): boolean {
   if (!passesProjectTypeVisibility(tabId, permissions)) return false;
   return passesFlatPermission(
@@ -215,6 +261,7 @@ function shouldShowTopLevelTab(
     projectId,
     flatPermissionsFetched,
     flatPerms,
+    companyAccess,
   );
 }
 
@@ -228,7 +275,12 @@ export function useProjectTabsList(): SystemTab[] {
   const { data: flatPerms, isFetched: flatPermissionsFetched } =
     useProjectMyPermissionsFlat(projectId);
 
+  const { can } = usePermissions();
+  const canViewProjects = can(PERMISSIONS.projectManagement.view);
+  const canListRequirements = can(PERMISSIONS.projectRequirement.list);
+
   return useMemo(() => {
+    const companyAccess = { canViewProjects, canListRequirements };
     const projectDataTab: SystemTab = {
       id: "project-tab-data",
       title: tProject("tabs.projectDetails"),
@@ -249,8 +301,7 @@ export function useProjectTabsList(): SystemTab[] {
       content: <MaintenanceEmergencyTab />,
     };
     const stakeholderSubTabs = createStakeholderSubTabs(tProject);
-    const documentManagementSubTabs =
-      createDocumentManagementSubTabs(tProject);
+    const documentManagementSubTabs = createDocumentManagementSubTabs(tProject);
 
     const ownerCompanyId = projectData?.company_id;
     const currentCompanyId = authCompanyData?.payload?.id;
@@ -267,6 +318,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       );
     });
 
@@ -289,6 +341,7 @@ export function useProjectTabsList(): SystemTab[] {
           projectId,
           flatPermissionsFetched,
           flatPerms,
+          companyAccess,
         ),
     );
 
@@ -310,6 +363,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       ),
     );
 
@@ -347,6 +401,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       )
     ) {
       topLevel.push(attachmentsTab);
@@ -361,6 +416,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       )
     ) {
       topLevel.push(workOrdersTopTab);
@@ -375,6 +431,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       )
     ) {
       topLevel.push(safetyTab);
@@ -389,6 +446,7 @@ export function useProjectTabsList(): SystemTab[] {
         projectId,
         flatPermissionsFetched,
         flatPerms,
+        companyAccess,
       )
     ) {
       topLevel.push(maintenanceTab);
@@ -404,5 +462,7 @@ export function useProjectTabsList(): SystemTab[] {
     flatPerms,
     tProject,
     constructionsNestedTabs,
+    canViewProjects,
+    canListRequirements,
   ]);
 }

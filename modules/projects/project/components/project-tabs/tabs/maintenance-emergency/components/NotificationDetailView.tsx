@@ -224,7 +224,7 @@ export default function NotificationDetailView({
 
   const { data: flatPerms } = useProjectMyPermissionsFlat(projectId);
 
-  const canReassign = useMemo(
+  const canUpdate = useMemo(
     () =>
       !readOnly &&
       (isEngagement ||
@@ -373,7 +373,7 @@ export default function NotificationDetailView({
         <Typography variant="caption" color="text.secondary">
           {t("updatedAt")}: {formatDateTime(notification.updated_at)}
         </Typography>
-        {notification.employee_task && canReassign && (
+        {notification.employee_task && canUpdate && (
           <Button
             variant="contained"
             size="small"
@@ -496,7 +496,10 @@ export default function NotificationDetailView({
 
       {/* Details tab — editable sections */}
       {activeTab === 0 && (
-        <NotificationDetailEditable notification={notification} readOnly={readOnly} />
+        <NotificationDetailEditable
+          notification={notification}
+          readOnly={!canUpdate}
+        />
       )}
 
       {/* Attachments tab */}
@@ -600,7 +603,7 @@ export default function NotificationDetailView({
         />
       )}
 
-      {!readOnly && (
+      {canUpdate && (
         <ReassignTaskModal
           notification={notification}
           scope={notificationScope}

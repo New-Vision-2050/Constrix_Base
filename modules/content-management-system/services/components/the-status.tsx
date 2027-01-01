@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { CompanyDashboardServicesApi } from "@/services/api/company-dashboard/services";
 import { useTableReload } from "@/modules/table";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 interface TheStatusProps {
   theStatus: "active" | "inActive";
@@ -15,6 +17,7 @@ interface TheStatusProps {
 export default function TheStatus({ theStatus, id }: TheStatusProps) {
   const t = useTranslations("content-management-system.services");
   const { reloadTable } = useTableReload("service-list-table");
+  const { can } = usePermissions();
 
   const handleToggle = async (checked: boolean) => {
     try {
@@ -32,6 +35,13 @@ export default function TheStatus({ theStatus, id }: TheStatusProps) {
   };
 
   return (
-    <Switch checked={theStatus === "active"} onCheckedChange={handleToggle} />
+    <Switch
+      checked={theStatus === "active"}
+      disabled={!can([
+          PERMISSIONS.CMS.services.activate,
+          PERMISSIONS.CMS.services.update,
+        ])}
+      onCheckedChange={handleToggle}
+    />
   );
 }

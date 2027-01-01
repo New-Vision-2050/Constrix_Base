@@ -39,6 +39,8 @@ import LatestSubmissionPreview from "./LatestSubmissionPreview";
 import type { DocumentRequirementRow } from "../types";
 import { mapRequirementsSummaryToStats } from "@/modules/projects/project/query/mapRequirementsSummary";
 import { getUploadDisabledReasonKey } from "../utils/uploadStatus";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 const TableLayout = HeadlessTableLayout<DocumentRequirementRow>(
   "document-requirements-table",
@@ -107,6 +109,7 @@ function CompletionCell({ percent }: { percent: number }) {
 export default function DocumentRequirementsTable() {
   const t = useTranslations("project.documentRequirements");
   const { projectId } = useProject();
+  const { can } = usePermissions();
 
   const [filterSpecialization, setFilterSpecialization] = useState("");
   const [filterType, setFilterType] = useState("");
@@ -473,7 +476,6 @@ export default function DocumentRequirementsTable() {
       !!projectId &&
       (requirementsQuery.isLoading || requirementsQuery.isFetching),
     searchable: false,
-    onExport: async () => {},
     getRowSx: (_row: DocumentRequirementRow, index: number) => ({
       transition: "background-color 0.15s ease",
       ...(index % 2 === 1 && {
@@ -533,19 +535,21 @@ export default function DocumentRequirementsTable() {
             </Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Button
-              variant="contained"
-              startIcon={<Plus size={18} />}
-              onClick={() => setAddDialogOpen(true)}
-              sx={{
-                borderRadius: "10px",
-                textTransform: "none",
-                fontWeight: 600,
-                boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
-              }}
-            >
-              {t("addRequirement")}
-            </Button>
+            {can(PERMISSIONS.projectRequirement.create) && (
+              <Button
+                variant="contained"
+                startIcon={<Plus size={18} />}
+                onClick={() => setAddDialogOpen(true)}
+                sx={{
+                  borderRadius: "10px",
+                  textTransform: "none",
+                  fontWeight: 600,
+                  boxShadow: "0 4px 14px rgba(0,0,0,0.18)",
+                }}
+              >
+                {t("addRequirement")}
+              </Button>
+            )}
             <Button
               variant="outlined"
               color="primary"

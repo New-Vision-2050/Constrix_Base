@@ -24,6 +24,8 @@ import {
   buildWizardPayloadSummary,
   type WizardPayloadSummaryTranslators,
 } from "./report-wizard/payload-summary";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export type AttendanceReportDetailDialogProps = {
   open: boolean;
@@ -75,6 +77,8 @@ export default function AttendanceReportDetailDialog({
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<CreatedAttendanceReport | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const { can } = usePermissions();
+  const canDownload = can([PERMISSIONS.hrReports.report.download, PERMISSIONS.hrReports.report.view]);
 
   useEffect(() => {
     if (!open || !reportId) {
@@ -241,21 +245,23 @@ export default function AttendanceReportDetailDialog({
         <Button onClick={onClose} color="inherit">
           {t("viewReportClose")}
         </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          disabled={!reportId || downloading || loading || !detail}
-          onClick={() => void handleDownload()}
-          startIcon={
-            downloading ? (
-              <CircularProgress color="inherit" size={18} />
-            ) : (
-              <DownloadOutlinedIcon />
-            )
-          }
-        >
-          {downloading ? t("downloadReportLoading") : t("downloadReport")}
-        </Button>
+        {canDownload && (
+          <Button
+            variant="contained"
+            color="primary"
+            disabled={!reportId || downloading || loading || !detail}
+            onClick={() => void handleDownload()}
+            startIcon={
+              downloading ? (
+                <CircularProgress color="inherit" size={18} />
+              ) : (
+                <DownloadOutlinedIcon />
+              )
+            }
+          >
+            {downloading ? t("downloadReportLoading") : t("downloadReport")}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );

@@ -37,6 +37,7 @@ export const useRequestsTableConfig: (params?: Params) => TableConfig = (
   return {
     tableId: "requests-list-table",
     url: `${baseURL}/ecommerce/dashboard/orders`,
+    enableExport: can(PERMISSIONS.ecommerce.order.export),
     deleteUrl: `${baseURL}/ecommerce/dashboard/orders`,
     columns: [
       {
@@ -85,7 +86,7 @@ export const useRequestsTableConfig: (params?: Params) => TableConfig = (
       //   </DropdownMenuItem>
       // ),
       (row) => (
-        <DropdownMenuItem disabled={!can(PERMISSIONS.ecommerce.order.update)} onSelect={() => params?.onEdit?.(row.id)}>
+        <DropdownMenuItem disabled={!can([PERMISSIONS.ecommerce.order.updateStatus, PERMISSIONS.ecommerce.order.update])} onSelect={() => params?.onEdit?.(row.id)}>
           <>
             <EditIcon />
             {tCommon("edit")}

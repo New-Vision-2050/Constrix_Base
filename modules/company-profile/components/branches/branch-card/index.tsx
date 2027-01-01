@@ -19,6 +19,8 @@ import ChangeBranchDialog from "./change-branch-dialog";
 import { baseURL } from "@/config/axios-config";
 import { updateBranchFormConfig } from "../branches-info/update-branch-form-config";
 import AssignUsersToBranch from "./AssignUsersToBranch";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 interface BranchCardProps {
   branch: Branch;
@@ -33,11 +35,15 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
     useModal();
   const local = useLocale();
   const t = useTranslations("companyProfile.branches.card");
+  const { can } = usePermissions();
+  // Branches are edited here and in the organizational structure: either permission is enough
+  const canUpdate = can([
+    PERMISSIONS.companyProfile.branch.update,
+    PERMISSIONS.organization.branch.update,
+  ]);
   const isRTL = local === "ar";
   const isMainBranch = branch?.parent_id === null;
   const isMultipleBranch = branches.length > 1;
-
-  console.log("branchbranch", branch);
 
   const detailRows = [
     { label: t("branchManager"), value: branch.manager?.name ?? "-" },
@@ -68,19 +74,21 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
           >
             {isMainBranch ? t("main") : t("sub")}
           </Badge>
-          <DropdownMenu dir={isRTL ? "rtl" : "ltr"}>
-            <DropdownMenuTrigger className="text-foreground">
-              <MoreVertical size={24} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={handleOpen}
-                className="text-start block"
-              >
-                {t("edit")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {canUpdate && (
+            <DropdownMenu dir={isRTL ? "rtl" : "ltr"}>
+              <DropdownMenuTrigger className="text-foreground">
+                <MoreVertical size={24} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={handleOpen}
+                  className="text-start block"
+                >
+                  {t("edit")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
       <Card className="border bg-transparent rounded-lg overflow-hidden">
@@ -129,11 +137,13 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
                   ))}
                 </div>
                 {/* Edit Icon */}
-                <PencilIcon
-                  size={20}
-                  onClick={handleAssignUsersOpen}
-                  className="text-primary cursor-pointer"
-                />
+                {canUpdate && (
+                  <PencilIcon
+                    size={20}
+                    onClick={handleAssignUsersOpen}
+                    className="text-primary cursor-pointer"
+                  />
+                )}
                 <AssignUsersToBranch
                   branchId={branch?.id}
                   usersIds={branch?.users_can_access?.map((user) => user?.id) || []}
@@ -154,7 +164,7 @@ const BranchCard = ({ branch, branches, className = "",handleBranchesRefetch }: 
         isOpen={isOpen}
         onOpenChange={handleClose}
       />
-      {isMultipleBranch && isMainBranch && (
+      {canUpdate && isMultipleBranch && isMainBranch && (
         <ChangeBranchDialog branches={branches} branchId={branch?.id} />
       )}
     </div>

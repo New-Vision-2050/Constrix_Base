@@ -14,11 +14,15 @@ import DeleteConfirmationDialog from "@/components/shared/DeleteConfirmationDial
 import { Box, Button, MenuItem, Typography } from "@mui/material";
 import { EditIcon, Trash2 } from "lucide-react";
 import { getSubCategoryColumns, CategoryRow } from "./columns";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
 
 const SUB_CATEGORIES_QUERY_KEY = "sub-categories-list";
 const SubCategoriesTableLayout = HeadlessTableLayout<CategoryRow>("ssct");
 
 function SubCategoriesView() {
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.ecommerce.category.update);
+  const canDelete = can(PERMISSIONS.ecommerce.category.delete);
   const t = useTranslations();
   const queryClient = useQueryClient();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -64,37 +68,45 @@ function SubCategoriesView() {
 
   const columns = [
     ...getSubCategoryColumns(t),
-    {
-      key: "actions",
-      name: t("labels.actions"),
-      sortable: false,
-      render: (row: CategoryRow) => (
-        <CustomMenu
-          renderAnchor={({ onClick }) => (
-            <Button onClick={onClick}>{t("labels.actions")}</Button>
-          )}
-        >
-          <MenuItem
-            onClick={() => {
-              setEditingCategoryId(row.id);
-              setEditDialogOpen(true);
-            }}
-          >
-            <EditIcon className="w-4 h-4 ml-2" />
-            {t("labels.edit")}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setDeletingCategoryId(row.id);
-              setDeleteDialogOpen(true);
-            }}
-          >
-            <Trash2 className="w-4 h-4 ml-2" />
-            {t("labels.delete")}
-          </MenuItem>
-        </CustomMenu>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [
+          {
+            key: "actions",
+            name: t("labels.actions"),
+            sortable: false,
+            render: (row: CategoryRow) => (
+              <CustomMenu
+                renderAnchor={({ onClick }) => (
+                  <Button onClick={onClick}>{t("labels.actions")}</Button>
+                )}
+              >
+                {canUpdate && (
+                  <MenuItem
+                    onClick={() => {
+                      setEditingCategoryId(row.id);
+                      setEditDialogOpen(true);
+                    }}
+                  >
+                    <EditIcon className="w-4 h-4 ml-2" />
+                    {t("labels.edit")}
+                  </MenuItem>
+                )}
+                {canDelete && (
+                  <MenuItem
+                    onClick={() => {
+                      setDeletingCategoryId(row.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    {t("labels.delete")}
+                  </MenuItem>
+                )}
+              </CustomMenu>
+            ),
+          },
+        ]
+      : []),
   ];
 
   const state = SubCategoriesTableLayout.useTableState({

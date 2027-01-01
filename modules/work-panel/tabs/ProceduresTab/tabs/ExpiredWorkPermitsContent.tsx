@@ -10,7 +10,6 @@ import CustomMenu from "@/components/headless/custom-menu";
 import { useWorkPanelContext } from "@/modules/work-panel/context/WorkPanelContext";
 import { InfoAlertApi } from "@/services/api/work-panel/info-alert";
 import { InfoAlertItem } from "@/services/api/work-panel/info-alert/types/response";
-import { downloadFromResponse } from "@/utils/downloadFromResponse";
 import { useRouter } from "@i18n/navigation";
 
 const QUERY_KEY = "expired-work-permits";
@@ -125,9 +124,6 @@ export default function ExpiredWorkPermitsContent() {
     onRetry: () => retryTableLoad(),
     searchable: true,
     filtered: params.search !== "",
-    onExport: async () => {
-      downloadFromResponse(await InfoAlertApi.export());
-    },
   });
 
   return (

@@ -26,10 +26,10 @@ import {
 } from "@/modules/projects/project/query/useProjectDistricts";
 import type { DistrictRow } from "./types";
 import AddDistrictDialog from "./AddDistrictDialog";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
-const DistrictsTableLayout = HeadlessTableLayout<DistrictRow>(
-  "districts",
-);
+const DistrictsTableLayout = HeadlessTableLayout<DistrictRow>("districts");
 
 function formatDateTime(value: string | null | undefined): string {
   if (!value) return "";
@@ -38,6 +38,8 @@ function formatDateTime(value: string | null | undefined): string {
 
 export default function DistrictsTab() {
   const { projectId } = useProject();
+  const { can } = usePermissions();
+  const canManage = can(PERMISSIONS.projectType.update);
   const queryClient = useQueryClient();
   const t = useTranslations("project.districtsTab");
   const tTable = useTranslations("project.districtsTab.table");
@@ -47,8 +49,9 @@ export default function DistrictsTab() {
   const [districtToEdit, setDistrictToEdit] = useState<DistrictRow | null>(
     null,
   );
-  const [districtToDelete, setDistrictToDelete] =
-    useState<DistrictRow | null>(null);
+  const [districtToDelete, setDistrictToDelete] = useState<DistrictRow | null>(
+    null,
+  );
 
   const params = DistrictsTableLayout.useTableParams({
     initialPage: 1,
@@ -124,47 +127,55 @@ export default function DistrictsTab() {
           </span>
         ),
       },
-      {
-        key: "actions",
-        name: tTable("actions"),
-        sortable: false,
-        render: (row: DistrictRow) => (
-          <CustomMenu
-            renderAnchor={({ onClick }) => (
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                onClick={onClick}
-              >
-                {tTable("action")}
-              </Button>
-            )}
-          >
-            <MenuItem
-              onClick={() => {
-                setDistrictToEdit(row);
-              }}
-            >
-              <EditIcon className="w-4 h-4 me-2" />
-              {tTable("edit")}
-            </MenuItem>
-            <MenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                setDistrictToDelete(row);
-              }}
-              disabled={deleteMutation.isPending}
-              sx={{ color: "error.main" }}
-            >
-              <Trash2 className="w-4 h-4 me-2" />
-              {tTable("delete")}
-            </MenuItem>
-          </CustomMenu>
-        ),
-      },
+      ...(canManage
+        ? [
+            {
+              key: "actions",
+              name: tTable("actions"),
+              sortable: false,
+              render: (row: DistrictRow) => (
+                <CustomMenu
+                  renderAnchor={({ onClick }) => (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={onClick}
+                    >
+                      {tTable("action")}
+                    </Button>
+                  )}
+                >
+                  {canManage && (
+                    <MenuItem
+                      onClick={() => {
+                        setDistrictToEdit(row);
+                      }}
+                    >
+                      <EditIcon className="w-4 h-4 me-2" />
+                      {tTable("edit")}
+                    </MenuItem>
+                  )}
+                  {canManage && (
+                    <MenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDistrictToDelete(row);
+                      }}
+                      disabled={deleteMutation.isPending}
+                      sx={{ color: "error.main" }}
+                    >
+                      <Trash2 className="w-4 h-4 me-2" />
+                      {tTable("delete")}
+                    </MenuItem>
+                  )}
+                </CustomMenu>
+              ),
+            },
+          ]
+        : []),
     ],
-    [tTable, emptyDash, deleteMutation.isPending],
+    [tTable, emptyDash, deleteMutation.isPending, canManage],
   );
 
   const state = DistrictsTableLayout.useTableState({
@@ -177,7 +188,6 @@ export default function DistrictsTab() {
     getRowId: (row: DistrictRow) => String(row.id),
     loading: districtsQuery.isLoading,
     searchable: true,
-    onExport: async () => {},
   });
 
   const handleSaved = () => {
@@ -213,12 +223,14 @@ export default function DistrictsTab() {
               ) : undefined
             }
             customActions={
-              <Button
-                variant="contained"
-                onClick={() => setAddDialogOpen(true)}
-              >
-                {t("addDistrict")}
-              </Button>
+              canManage ? (
+                <Button
+                  variant="contained"
+                  onClick={() => setAddDialogOpen(true)}
+                >
+                  {t("addDistrict")}
+                </Button>
+              ) : undefined
             }
           />
         }

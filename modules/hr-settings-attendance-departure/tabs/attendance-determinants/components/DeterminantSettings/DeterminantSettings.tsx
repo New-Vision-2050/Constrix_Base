@@ -10,6 +10,8 @@ import { TimingSettingsSection, AttendanceSettingsSection } from "./tabs/shifts"
 import { SelectedEmployees } from "./tabs/employees";
 import { MapSettingsSection } from "./tabs/maps";
 import { NotificationsSettingsSection } from "./tabs/notifications";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export default function DeterminantSettings({
   constraint,
@@ -20,6 +22,9 @@ export default function DeterminantSettings({
     "HRSettingsAttendanceDepartureModule.attendanceDeterminants.determinantSettings.tabs",
   );
   const isRtl = useIsRtl();
+  const { can } = usePermissions();
+  // Without the update permission the tabs are read only.
+  const readOnly = !can(PERMISSIONS.attendance.settings.update);
 
   return (
     <Tabs
@@ -40,11 +45,15 @@ export default function DeterminantSettings({
       </TabsList>
 
       <TabsContent value="determinant-details" className="pt-2">
-        <DeterminantDetailsTab constraint={constraint} />
+        <fieldset disabled={readOnly} className="min-w-0">
+          <DeterminantDetailsTab constraint={constraint} />
+        </fieldset>
       </TabsContent>
       <TabsContent value="shifts" className="pt-2">
-        <TimingSettingsSection constraintId={constraint.id} />
-        <AttendanceSettingsSection constraintId={constraint.id} />
+        <fieldset disabled={readOnly} className="min-w-0">
+          <TimingSettingsSection constraintId={constraint.id} />
+          <AttendanceSettingsSection constraintId={constraint.id} />
+        </fieldset>
       </TabsContent>
       <TabsContent value="employees-settings" className="pt-2">
         <SelectedEmployees constraintId={constraint.id} />
@@ -53,7 +62,9 @@ export default function DeterminantSettings({
         <MapSettingsSection constraintId={constraint.id} />
       </TabsContent>
       <TabsContent value="notifications-settings" className="pt-2">
-        <NotificationsSettingsSection constraintId={constraint.id} />
+        <fieldset disabled={readOnly} className="min-w-0">
+          <NotificationsSettingsSection constraintId={constraint.id} />
+        </fieldset>
       </TabsContent>
     </Tabs>
   );

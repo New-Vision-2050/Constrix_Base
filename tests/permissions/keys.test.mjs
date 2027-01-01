@@ -16,18 +16,7 @@ const backend = new Set(
 );
 
 // Asked for by a screen but not in the backend. Each has nothing behind it today.
-const NOT_IN_BACKEND = {
-  CLIENT_CREATE: "old clients screen, replaced by the DYNAMIC.* sections",
-  CLIENT_EXPORT: "old clients screen",
-  CLIENT_UPDATE: "old clients screen",
-  CLIENT_VIEW: "old clients screen",
-  ORGANIZATION_DEPARTMENT_ACTIVATE: "the switch has no API yet",
-  ORGANIZATION_MANAGEMENT_ACTIVATE: "the switch has no API yet",
-  PROJECT_TERM_CREATE: "the screen shows sample data",
-  PROJECT_TERM_DELETE: "the screen shows sample data",
-  PROJECT_TERM_UPDATE: "the screen shows sample data",
-  ROLE_EXPORT: "roles have no export API",
-};
+const NOT_IN_BACKEND = {};
 
 const used = new Map();
 const groups = new Map();

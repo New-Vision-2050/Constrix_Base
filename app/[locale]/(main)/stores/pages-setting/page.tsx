@@ -6,4 +6,10 @@ function PagesSettingPage() {
   return <PagesSettingView />;
 }
 
-export default withServerPermissionsPage(PagesSettingPage, [Object.values(PERMISSIONS.ecommerce.banner)]);
+export default withServerPermissionsPage(PagesSettingPage, [
+  [
+    ...Object.values(PERMISSIONS.ecommerce.banner),
+    PERMISSIONS.ecommerce.feature.list,
+    PERMISSIONS.ecommerce.storeBranch.list,
+  ],
+]);

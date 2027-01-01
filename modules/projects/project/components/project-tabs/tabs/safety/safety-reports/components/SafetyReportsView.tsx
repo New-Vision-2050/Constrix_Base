@@ -25,10 +25,11 @@ import {
   type SafetyReportRow,
 } from "../types";
 import SafetyReportStatusBadge from "./SafetyReportStatusBadge";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
-const SafetyReportsTableLayout = HeadlessTableLayout<SafetyReportRow>(
-  "safety-reports",
-);
+const SafetyReportsTableLayout =
+  HeadlessTableLayout<SafetyReportRow>("safety-reports");
 
 function filterSafetyReports(
   rows: SafetyReportRow[],
@@ -85,6 +86,7 @@ function filterSafetyReports(
 
 export default function SafetyReportsView() {
   const { projectId } = useProject();
+  const { canExport } = useProjectSectionAccess(PROJECT_SECTIONS.safety);
   const t = useTranslations("project.safetyTab.reports");
   const tTable = useTranslations("project.safetyTab.reports.table");
   const tFilters = useTranslations("project.safetyTab.reports.filters");
@@ -98,14 +100,13 @@ export default function SafetyReportsView() {
   });
 
   const reportsQuery = useSafetyReports(projectId);
-  const allRows = useMemo(
-    () => reportsQuery.data ?? [],
-    [reportsQuery.data],
-  );
+  const allRows = useMemo(() => reportsQuery.data ?? [], [reportsQuery.data]);
 
   const contractorOptions = useMemo(
     () =>
-      [...new Set(allRows.map((row) => row.contractorName).filter(Boolean))].sort(),
+      [
+        ...new Set(allRows.map((row) => row.contractorName).filter(Boolean)),
+      ].sort(),
     [allRows],
   );
 
@@ -117,7 +118,11 @@ export default function SafetyReportsView() {
 
   const engineerOptions = useMemo(
     () =>
-      [...new Set(allRows.map((row) => row.consultantEngineer).filter(Boolean))].sort(),
+      [
+        ...new Set(
+          allRows.map((row) => row.consultantEngineer).filter(Boolean),
+        ),
+      ].sort(),
     [allRows],
   );
 
@@ -350,13 +355,15 @@ export default function SafetyReportsView() {
                 >
                   {t("clearFilters")}
                 </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<FileDownloadOutlined />}
-                  onClick={handleExport}
-                >
-                  {t("export")}
-                </Button>
+                {canExport && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<FileDownloadOutlined />}
+                    onClick={handleExport}
+                  >
+                    {t("export")}
+                  </Button>
+                )}
               </Stack>
             }
           />

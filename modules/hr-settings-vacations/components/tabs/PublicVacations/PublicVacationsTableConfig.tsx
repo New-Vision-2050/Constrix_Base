@@ -33,6 +33,7 @@ export const getPublicVacationTableConfig = (filters?: TableFilters) => {
 
   return {
     url: `${baseURL}/public-holidays${query ? `?${query}` : ""}`,
+    enableExport: can(PERMISSIONS.vacations.settings.publicHoliday.export),
     tableId: "public-vacations-table",
     apiParams,
     dataPath: "payload",

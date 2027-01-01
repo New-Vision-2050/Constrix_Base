@@ -11,11 +11,16 @@ import { UpdateSubTableAttributes } from "./UpdateSubTableAttributes";
 import { Entity } from "../types/entity";
 import SubTableStatus from "../components/sub-tables/SubTableStatus";
 import { UpdateSubTableSettings } from "./UpdateSubTableSettings";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 // Create a component that uses the translations
-export const SubTableConfig = (slug: string) => {
+export const SubTableConfig = (
+  slug: string,
+  can: (permission: string | string[]) => boolean,
+) => {
   return {
     url: `${baseURL}/sub_entities/super_entity/sub_tables`,
+    enableExport: can(PERMISSIONS.subEntity.export),
     apiParams: {
       super_entity_id: slug,
     },
@@ -128,7 +133,10 @@ export const SubTableConfig = (slug: string) => {
     searchFieldParamName: "fields",
     allowSearchFieldSelection: true,
     formConfig: GetCompanyUserFormConfig,
-    executions: [
+    // No permission to edit: the row has no menu.
+    executions: !can(PERMISSIONS.subEntity.update)
+      ? []
+      : [
       {
         label: "محتويات الجدول",
         action: "openEmployeeTableContentDialog",

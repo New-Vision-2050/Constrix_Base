@@ -24,12 +24,6 @@ export default function CRMSettingsEntryPoint() {
         permission: PERMISSIONS.crm.settings.update,
       },
       {
-        id: "clientsPermissions",
-        title: t("clientsPermissions"),
-        content: <>clientsPermissions</>,
-        permission: PERMISSIONS.crm.clients.update,
-      },
-      {
         id: "terms",
         title: t("terms"),
         content: <TermsSettings />,
@@ -45,6 +39,7 @@ export default function CRMSettingsEntryPoint() {
         id: "proceduresSettings",
         title: t("proceduresSettings"),
         content: <ProceduresSettings />,
+        permission: PERMISSIONS.procedureSettings.crm.view,
       },
     ],
     [t],
@@ -52,7 +47,9 @@ export default function CRMSettingsEntryPoint() {
 
   const crmSettingsTabs = useMemo(
     () =>
-      allTabs.filter((tab) => (tab.permission ? can(tab.permission) : true)),
+      allTabs
+        .filter((tab) => can(tab.permission))
+        .map(({ permission: _permission, ...tab }) => tab),
     [allTabs, can],
   );
 

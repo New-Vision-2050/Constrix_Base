@@ -3,6 +3,8 @@ import { baseURL } from "@/config/axios-config";
 import { TableConfig } from "@/modules/table";
 import { EditIcon, Settings2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 type Params = {
   onEdit?: (id: string) => void;
@@ -13,10 +15,12 @@ export const useCategoriesListTableConfig: (params?: Params) => TableConfig = (
   params
 ) => {
   const t = useTranslations();
+  const { can } = usePermissions();
 
   return {
     tableId: "categories-list-table",
     url: `${baseURL}/ecommerce/categories`,
+    enableExport: can(PERMISSIONS.ecommerce.category.export),
     deleteUrl: `${baseURL}/ecommerce/categories`,
     columns: [
       {
@@ -51,7 +55,7 @@ export const useCategoriesListTableConfig: (params?: Params) => TableConfig = (
       ),
     ],
     executionConfig: {
-      canDelete: true,
+      canDelete: can(PERMISSIONS.ecommerce.category.delete),
     },
   };
 };

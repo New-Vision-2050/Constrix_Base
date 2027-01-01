@@ -33,6 +33,7 @@ export const usePaymentMethodListTableConfig: (
   return {
     tableId: "payment-methods-list-table",
     url: `${baseURL}/ecommerce/dashboard/payment_methods`,
+    enableExport: false,
     deleteUrl: `${baseURL}/ecommerce/dashboard/payment_methods`,
     columns: [
       {

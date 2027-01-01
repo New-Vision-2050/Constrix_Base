@@ -39,10 +39,11 @@ import {
 } from "../constants/safetyViolations";
 import WorkOrderTypeBadge from "./WorkOrderTypeBadge";
 import PercentageCell from "./PercentageCell";
+import { useProjectSectionAccess } from "@/modules/projects/project/query/useProjectSectionAccess";
+import { PROJECT_SECTIONS } from "@/modules/projects/project/constants/projectPermissionKeys";
 
-const SafetyVisitsTableLayout = HeadlessTableLayout<SafetyVisitRow>(
-  "safety-visits",
-);
+const SafetyVisitsTableLayout =
+  HeadlessTableLayout<SafetyVisitRow>("safety-visits");
 
 const EXCEL_FILE_ACCEPT =
   ".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -74,6 +75,9 @@ function formatGrade(value: number): string {
 
 export default function SafetyVisitsView() {
   const { projectId } = useProject();
+  const { canCreate, canExport } = useProjectSectionAccess(
+    PROJECT_SECTIONS.safety,
+  );
   const t = useTranslations("project.safetyTab.visits");
   const tTable = useTranslations("project.safetyTab.visits.table");
   const tFilters = useTranslations("project.safetyTab.visits.filters");
@@ -297,22 +301,20 @@ export default function SafetyVisitsView() {
             : "";
 
         return (
-          <Tooltip
-            title={tooltip}
-            disableHoverListener={!tooltip}
-            arrow
-          >
+          <Tooltip title={tooltip} disableHoverListener={!tooltip} arrow>
             <span>
-              <Button
-                size="small"
-                variant="contained"
-                color="primary"
-                disabled={!canDownload}
-                onClick={() => setReportDialogRow(row)}
-                startIcon={<FileDownloadOutlined fontSize="small" />}
-              >
-                {tTable("downloadReport")}
-              </Button>
+              {canExport && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="primary"
+                  disabled={!canDownload}
+                  onClick={() => setReportDialogRow(row)}
+                  startIcon={<FileDownloadOutlined fontSize="small" />}
+                >
+                  {tTable("downloadReport")}
+                </Button>
+              )}
             </span>
           </Tooltip>
         );
@@ -320,7 +322,7 @@ export default function SafetyVisitsView() {
     };
 
     return [...baseColumns, ...violationColumns, actionsColumn];
-  }, [tTable]);
+  }, [tTable, canExport]);
 
   const state = SafetyVisitsTableLayout.useTableState({
     data: rows,
@@ -405,7 +407,9 @@ export default function SafetyVisitsView() {
               select
               label={tFilters("engineer")}
               value={filters.consultantEngineer}
-              onChange={(e) => updateFilter("consultantEngineer", e.target.value)}
+              onChange={(e) =>
+                updateFilter("consultantEngineer", e.target.value)
+              }
               fullWidth
               size="small"
             >
@@ -463,21 +467,23 @@ export default function SafetyVisitsView() {
                   hidden
                   onChange={handleImportFileChange}
                 />
-                <Button
-                  variant="outlined"
-                  color="info"
-                  startIcon={
-                    isImporting ? (
-                      <CircularProgress size={18} color="inherit" />
-                    ) : (
-                      <FileUploadOutlined />
-                    )
-                  }
-                  disabled={isImporting}
-                  onClick={handleImportClick}
-                >
-                  {t("uploadExcel")}
-                </Button>
+                {canCreate && (
+                  <Button
+                    variant="outlined"
+                    color="info"
+                    startIcon={
+                      isImporting ? (
+                        <CircularProgress size={18} color="inherit" />
+                      ) : (
+                        <FileUploadOutlined />
+                      )
+                    }
+                    disabled={isImporting}
+                    onClick={handleImportClick}
+                  >
+                    {t("uploadExcel")}
+                  </Button>
+                )}
                 <Button
                   variant="outlined"
                   color="primary"
@@ -485,21 +491,25 @@ export default function SafetyVisitsView() {
                 >
                   {t("clearFilters")}
                 </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<FileDownloadOutlined />}
-                  onClick={handleExport}
-                >
-                  {t("export")}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<Plus className="w-4 h-4" />}
-                  onClick={handleAddWorkOrder}
-                >
-                  {t("addWorkOrder")}
-                </Button>
+                {canExport && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<FileDownloadOutlined />}
+                    onClick={handleExport}
+                  >
+                    {t("export")}
+                  </Button>
+                )}
+                {canCreate && (
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<Plus className="w-4 h-4" />}
+                    onClick={handleAddWorkOrder}
+                  >
+                    {t("addWorkOrder")}
+                  </Button>
+                )}
               </Stack>
             }
           />

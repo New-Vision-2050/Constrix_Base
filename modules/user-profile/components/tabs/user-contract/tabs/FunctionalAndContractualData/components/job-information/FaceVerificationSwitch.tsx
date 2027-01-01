@@ -12,6 +12,8 @@ import useFaceVerificationException, {
   faceVerificationEnabledToException,
   faceVerificationExceptionQueryKey,
 } from "../../hooks/useFaceVerificationException";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 type Props = {
   userId?: string;
@@ -20,6 +22,8 @@ type Props = {
 export default function FaceVerificationSwitch({ userId }: Props) {
   const tJobData = useTranslations("UserProfile.nestedTabs.jobData");
   const queryClient = useQueryClient();
+  const { can } = usePermissions();
+  const canUpdate = can(PERMISSIONS.profile.employmentInfo.update);
   const { data, isLoading } = useFaceVerificationException(userId);
 
   const faceVerificationEnabled = exceptionToFaceVerificationEnabled(
@@ -60,7 +64,7 @@ export default function FaceVerificationSwitch({ userId }: Props) {
   });
 
   const handleToggle = (nextValue: boolean) => {
-    if (!userId || isLoading || mutation.isPending) return;
+    if (!canUpdate || !userId || isLoading || mutation.isPending) return;
 
     const previous = checked;
     setChecked(nextValue);
@@ -78,7 +82,9 @@ export default function FaceVerificationSwitch({ userId }: Props) {
         ) : null}
         <Switch
           checked={checked}
-          disabled={!userId || isLoading || mutation.isPending}
+          disabled={
+            !canUpdate || !userId || isLoading || mutation.isPending
+          }
           onCheckedChange={handleToggle}
           aria-label={tJobData("faceVerification")}
         />

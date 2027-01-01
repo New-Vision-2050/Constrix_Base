@@ -4,8 +4,12 @@ import { baseURL } from "@/config/axios-config";
 import { University } from "@/modules/settings/types/University";
 import { universityFormEditConfig } from "../components/form/editConfig";
 import Execution from "@/app/[locale]/(main)/companies/cells/execution";
+import { usePermissions } from "@/lib/permissions/client/permissions-provider";
+import { PERMISSIONS } from "@/lib/permissions/permission-names";
 
 export const UniversitiesTableConfig = () => {
+  const { can } = usePermissions();
+
   return {
     url: `${baseURL}/universities`,
     tableId: "universities-table",
@@ -36,8 +40,8 @@ export const UniversitiesTableConfig = () => {
             formConfig={universityFormEditConfig}
             tableName="universities-table"
             buttonLabel="الإجراءات"
-            showEdit
-            showDelete
+            showEdit={can(PERMISSIONS.academicData.update)}
+            showDelete={can(PERMISSIONS.academicData.delete)}
           />
         ),
       },
@@ -51,6 +55,8 @@ export const UniversitiesTableConfig = () => {
     enablePagination: true,
     defaultItemsPerPage: 5,
     enableSearch: true,
+    // No export endpoint for this list
+    enableExport: false,
     enableColumnSearch: true,
     searchFields: ["name"],
     searchParamName: "q",

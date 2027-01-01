@@ -12,4 +12,9 @@ function SocialMediaPage() {
   return <ListSocialMediaView />;
 }
 
-export default withServerPermissionsPage(SocialMediaPage, [PERMISSIONS.ecommerce.socialMedia.view]);
+export default withServerPermissionsPage(SocialMediaPage, [
+  [
+    PERMISSIONS.ecommerce.socialMedia.list,
+    PERMISSIONS.ecommerce.socialMedia.view,
+  ],
+]);
