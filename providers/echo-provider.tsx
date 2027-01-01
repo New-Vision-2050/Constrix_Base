@@ -93,13 +93,6 @@ export function EchoProvider({
       console.log("[Echo] ✅ WebSocket connected to", wsHost);
     });
 
-    // Log every incoming message across all channels
-    instance.connector.pusher.bind_global(
-      (eventName: string, data: unknown) => {
-        console.log("[Echo] 📨 Event:", eventName, data);
-      },
-    );
-
     instance.connector.pusher.connection.bind("disconnected", () => {
       console.log("[Echo] ❌ WebSocket disconnected from", wsHost);
     });
@@ -110,20 +103,10 @@ export function EchoProvider({
 
     setEchoInstance(instance);
 
-    // Subscribe to connection-test channel and log all events
-    instance
-      .channel("connection-test")
-      .listenToAll((eventName: string, data: unknown) => {
-        console.log("[Echo] 📡 [connection-test]", eventName, data);
-      });
-
-    // Subscribe to company channel and log all events
+    // Private: the API opens it to the people of the company
     const companyChannel = `company.${companyId}`;
     instance
-      .channel(companyChannel)
-      .listenToAll((eventName: string, data: unknown) => {
-        console.log(`[Echo] 📡 [${companyChannel}]`, eventName, data);
-      })
+      .private(companyChannel)
       .listen(".resource.shared", (e: ResourceSharedPayload) => {
         toast.info(`${e.shared_by.name} shared "${e.resource_name}" with you`, {
           description: [
@@ -136,7 +119,6 @@ export function EchoProvider({
       });
 
     return () => {
-      instance.leave("connection-test");
       instance.leave(companyChannel);
       instance.disconnect();
     };

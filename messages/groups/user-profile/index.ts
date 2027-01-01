@@ -814,6 +814,10 @@ export const userProfileMessages = new MessagesGroup({
         "Are you sure you want to delete this bank?",
         "هل أنت متأكد أنك تريد حذف هذا البنك؟",
       ),
+      bankSaveFailed: _m(
+        "The bank account was not changed. Please try again",
+        "لم يتم تعديل الحساب البنكي. حاول مرة أخرى",
+      ),
       bankTypeUpdatedSuccess: _m(
         "Bank account type updated successfully",
         "تم تحديث نوع الحساب البنكي بنجاح",

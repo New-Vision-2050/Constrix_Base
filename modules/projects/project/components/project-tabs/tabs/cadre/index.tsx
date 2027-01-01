@@ -369,6 +369,7 @@ export default function CadreTab() {
         <ExportCadreAttendanceDialog
           open={openExport}
           onClose={() => setOpenExport(false)}
+          projectId={projectId}
           employees={allRows}
           preselected={exportPreselected}
         />

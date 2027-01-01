@@ -220,6 +220,7 @@ export default function MapSettingsSection({
 }) {
   const { can } = usePermissions();
   const canUpdate = can(PERMISSIONS.attendance.settings.update);
+  const canDelete = can(PERMISSIONS.attendance.settings.delete);
   const t = useTranslations(
     "HRSettingsAttendanceDepartureModule.attendanceDeterminants.determinantSettings.maps",
   );
@@ -442,7 +443,7 @@ export default function MapSettingsSection({
           } p-2 text-sm tabular-nums`}>{row.latitude}</div>
         ),
       },
-      ...(canUpdate
+      ...(canUpdate || canDelete
         ? [
             {
               key: "actions",
@@ -468,17 +469,19 @@ export default function MapSettingsSection({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-[10rem]">
-                      <DropdownMenuItem
-                        onSelect={() => openEditMap(row)}
-                      >
-                        {t("editAction")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onSelect={() => openDeleteConfirm(row)}
-                      >
-                        {t("deleteAction")}
-                      </DropdownMenuItem>
+                      {canUpdate && (
+                        <DropdownMenuItem onSelect={() => openEditMap(row)}>
+                          {t("editAction")}
+                        </DropdownMenuItem>
+                      )}
+                      {canDelete && (
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => openDeleteConfirm(row)}
+                        >
+                          {t("deleteAction")}
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -487,7 +490,7 @@ export default function MapSettingsSection({
           ]
         : []),
     ],
-    [isRTL, openDeleteConfirm, openEditMap, t, canUpdate],
+    [isRTL, openDeleteConfirm, openEditMap, t, canUpdate, canDelete],
   );
 
   const state = MapLocationsTable.useTableState({

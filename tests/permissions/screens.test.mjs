@@ -46,3 +46,28 @@ describe("a status switch asks for the permission of its own API", () => {
     });
   }
 });
+
+describe("a menu with an edit and a delete asks for each of them", () => {
+  const menus = {
+    "modules/user-profile/components/tabs/user-contract/tabs/PersonalData/components/content-manager/BankingDataSection/bank-data/index.tsx":
+      "profile.bankInfo",
+    "modules/hr-settings-attendance-departure/tabs/attendance-determinants/components/DeterminantSettings/tabs/maps/MapSettingsSection.tsx":
+      "attendance.settings",
+  };
+
+  for (const [path, feature] of Object.entries(menus)) {
+    it(path, () => {
+      const asked = [...read(path).matchAll(/\bcan\(PERMISSIONS\.([\w.]+)\)/g)].map((m) => m[1]);
+      assert.deepEqual(asked.sort(), [`${feature}.delete`, `${feature}.update`]);
+    });
+  }
+});
+
+it("listens to live updates on private channels only", () => {
+  const found = sourceFiles.flatMap(({ path, code }) =>
+    [...code.matchAll(/\b(?:echo|instance)\b\s*\??\s*\.channel\(/gi)].map(
+      (match) => `${path}:${lineOf(code, match.index)}`,
+    ),
+  );
+  assert.deepEqual(found, []);
+});

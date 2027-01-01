@@ -14,6 +14,8 @@ type PropsT = {
     icon?: JSX.Element;
     items: DropdownItemT[];
     disabledEdit?: boolean;
+    /** Whether the menu shows. Follows `disabledEdit` unless its items need other permissions. */
+    showMenu?: boolean;
   };
 };
 
