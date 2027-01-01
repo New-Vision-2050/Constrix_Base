@@ -13,8 +13,10 @@ function ListCouponsPage() {
 }
 
 export default withServerPermissionsPage(ListCouponsPage, [
-  PERMISSIONS.ecommerce.coupon.list,
-  PERMISSIONS.ecommerce.featureDeal.list,
-  PERMISSIONS.ecommerce.flashDeal.list,
-  PERMISSIONS.ecommerce.dealDay.list
+  [
+    PERMISSIONS.ecommerce.coupon.list,
+    PERMISSIONS.ecommerce.featureDeal.list,
+    PERMISSIONS.ecommerce.flashDeal.list,
+    PERMISSIONS.ecommerce.dealDay.list,
+  ],
 ]);

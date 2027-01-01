@@ -1,6 +1,6 @@
 import { ReactNode, ComponentType } from "react";
 import { getPermissions } from "./get-permissions";
-import { createCan, CanCheckArguments } from "../can";
+import { createPermissionCheckers, CanCheckArguments } from "../can";
 
 interface WithServerPermissionsOptions {
   fallback?: ReactNode;
@@ -44,10 +44,11 @@ export function withServerPermissions<P extends object>(
       await getPermissions();
 
     // Create permission checker functions
-    const can = createCan(permissions);
-    const strictCan = createCan(
-      isSuperAdmin || isCentralCompany ? permissions : "bypass"
-    );
+    const { can, strictCan } = createPermissionCheckers({
+      permissions,
+      isSuperAdmin,
+      isCentralCompany,
+    });
 
     // Handle permission checking based on strict mode
     const hasPermission = options.strict

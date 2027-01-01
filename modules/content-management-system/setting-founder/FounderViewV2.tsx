@@ -149,7 +149,7 @@ export default function FounderViewV2() {
 
       {/* Add/Edit Dialog */}
       <Can
-        check={[PERMISSIONS.CMS.founder.create, PERMISSIONS.CMS.founder.update]}
+        check={[[PERMISSIONS.CMS.founder.create, PERMISSIONS.CMS.founder.update]]}
       >
         <AddFounderDialog
           open={addDialogOpen || Boolean(editingFounderId)}

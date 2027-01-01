@@ -73,7 +73,7 @@ const TheStatus = ({
           id={`${id}-switcher`}
           checked={isActive}
           onCheckedChange={handleChange}
-          disabled={!can(PERMISSIONS.package.update)}
+          disabled={!can(PERMISSIONS.ecommerce.brand.activate)}
         />
       </div>
       <Dialog open={showDialog} onOpenChange={setShowDialog}>

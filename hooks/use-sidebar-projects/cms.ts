@@ -98,7 +98,12 @@ export function getCmsProject({
         url: ROUTER.CMS.PROJECTS,
         icon: LayoutDashboardIcon,
         isActive: pageName === ROUTER.CMS.PROJECTS,
-        show: !isCentralCompany && can(Object.values(PERMISSIONS.CMS.projects)),
+        show:
+          !isCentralCompany &&
+          can([
+            ...Object.values(PERMISSIONS.CMS.projects),
+            ...Object.values(PERMISSIONS.CMS.projectsTypes),
+          ]),
       },
       {
         name: t("Sidebar.CMS.News"),
