@@ -22,8 +22,10 @@ export const AttendanceReportsApi = {
   create: (body: CreateReportApiBody) =>
     baseApi.post<AttendanceReportMutationRaw>("reports", body),
 
+  /** With `project_id`, who may see the team of that project gets a report about its people. */
   createEmployeesReport: (body: {
     user_ids: string[];
+    project_id?: string;
     date_from: string;
     date_to: string;
     branch_id?: string | null;

@@ -29,6 +29,7 @@ const UNSET = "";
 type Props = {
   open: boolean;
   onClose: () => void;
+  projectId?: string;
   employees: Employee[];
   /** Rows ticked in the table when export was pressed. */
   preselected?: Employee[];
@@ -37,6 +38,7 @@ type Props = {
 export default function ExportCadreAttendanceDialog({
   open,
   onClose,
+  projectId,
   employees,
   preselected = [],
 }: Props) {
@@ -73,6 +75,7 @@ export default function ExportCadreAttendanceDialog({
       const ids = [...new Set(source.map((e) => e.user.id))];
       const res = await AttendanceReportsApi.createEmployeesReport({
         user_ids: ids,
+        project_id: projectId,
         date_from: dateFrom,
         date_to: dateTo,
         branch_id: branchId || null,

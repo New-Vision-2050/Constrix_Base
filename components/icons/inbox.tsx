@@ -19,7 +19,7 @@ function InboxIconWithCount() {
 
   useEffect(() => {
     Echo?.echo
-      ?.channel(Echo?.companyChannelName)
+      ?.private(Echo?.companyChannelName)
       .listen(".resource.shared", () => {
         pendingSharesCountQuery.refetch();
         console.log(
